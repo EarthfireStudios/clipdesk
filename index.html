@@ -101,6 +101,7 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 .seg{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:15px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--solid);color:var(--onsolid);padding:12px 16px;border-radius:8px;z-index:9;font-size:15px}
 dialog{border:0;border-radius:12px;background:var(--panel);color:var(--ink);max-width:min(400px,calc(100vw - 32px));padding:20px}
+#cdL button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;background:var(--bg);text-align:left}#cdL small{display:block;font-size:13px;opacity:.75;font-weight:400}#cdL b{font-weight:600}#cdL span:last-child{white-space:nowrap}
 dialog::backdrop{background:#000a}
 dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -137,13 +138,13 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 
 <main id="pSet" hidden>
   <h2>How it cuts</h2>
-  <p class="soft">These apply to videos you add next. To apply them to one you already have, open it and tap Auto cut.</p>
+  <p class="soft">These apply to videos you add next. To apply them to one you already have, open it, tap Auto cut and choose how tight.</p>
   <div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
   <div class="field"><label for="pad">Space left around your words</label><output id="padO"></output><input id="pad" type="range" min="0.02" max="0.3" step="0.02"></div>
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">14</b></div>
+  <div class="field"><span>Version</span><b id="ver">15</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -178,12 +179,13 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 </section>
 <input id="refind" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" tabindex="-1" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0">
 <div id="toast" role="status" hidden></div>
+<dialog id="cd" aria-labelledby="cdT"><p id="cdT" style="margin:0 0 4px;font-weight:600">Which pauses should be cut?</p><p class="soft" style="margin:0 0 12px">This replaces your edits and clip order on this video. You can undo it.</p><div id="cdL" style="display:grid;gap:8px"></div><button id="cdN" style="width:100%;margin-top:16px;background:none">Cancel</button></dialog>
 <dialog id="ask"><p id="askT"></p><div class="row"><button id="askN">Cancel</button><button id="askY" class="main"></button></div></dialog>
 
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="14"</script>
+<script>window.VER="15"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -337,7 +339,7 @@ function carve(S,a,b,on){
   for(const t of[a,b])for(let i=0;i+1<S.length;i++)if(S[i].on===S[i+1].on&&near(S[i].b,S[i+1].a)&&Math.abs(S[i].b-t)<EPS*2){S[i]={a:S[i].a,b:S[i+1].b,on:S[i].on};S.splice(i+1,1);break}
 }
 function swapTake(S,i){const{w,alt}=S[i];carve(S,w.a,w.b,true);carve(S,alt.a,alt.b,false);const k=S.findIndex(s=>!s.on&&s.a<alt.a+EPS*2&&s.b>alt.b-EPS*2);if(k>=0)Object.assign(S[k],{w:alt,alt:w});return Math.max(0,k)}
-const autoCut=(v)=>{const S=findCuts(v.lv,v.dur,set);return noScraps(splitAt(set.rep&&v.fp?dropRepeats(S,v.fp,v.lv):S,v.joins),v)};
+const autoCut=(v,p)=>{const S=findCuts(v.lv,v.dur,{...set,...p});return noScraps(splitAt(set.rep&&v.fp?dropRepeats(S,v.fp,v.lv):S,v.joins),v)};
 /* where one filmed clip meets the next, the breathing room before a word can be left as a tiny silent clip of its own: cut it too */
 function noScraps(S,v){
   if(!v.lv||!v.joins?.length)return S;const th=hushOf(v.lv,set);
@@ -852,11 +854,17 @@ $('opts').onclick=()=>{halt();$('ren').value=cur.name;$('raw').hidden=!cur.filme
 $('od').onclose=()=>{const n=$('ren').value.trim();if(cur&&n&&n!==cur.name){cur.name=n;$('edName').textContent=n;saveMeta(cur);draw()}};
 $('rep').onclick=$('rep2').onclick=async()=>{const x=['Clip Desk playback report',window.VER||'',navigator.userAgent,`session ${navigator.audioSession?.type}, mic mode ${set.micPlain?'ordinary':'clean'}`,state(),...logs].join('\n');try{await navigator.clipboard.writeText(x);toast('Copied. Paste it into your chat with Claude.')}catch{toast('Could not copy. Send a screenshot of this instead: '+state()+' '+logs.slice(-3).join(', '))}$('od').close()};
 $('renOk').onclick=()=>$('od').close();$('ren').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('od').close()}};
-$('recut').onclick=$('auto').onclick=async()=>{halt();$('od').close();if(!await ask('Replace your edits and clip order on this video with fresh automatic cuts? You can undo this.','Auto cut')||!cur)return;
+/* choose how tight, seeing how long the video would end up with each */
+const askCut=()=>new Promise(ok=>{const v=cur,L=$('cdL'),own=!Object.values(PRESET).some(isPreset);let got=null;L.textContent='';
+  for(const[p,name,about]of[[PRESET.long,'Long pauses only','Keeps the natural breaks'],[PRESET.normal,'Normal','Good for most videos'],[PRESET.tight,'Tight','Fast, almost no gaps'],...(own?[[{},'My settings','From the Settings page']]:[])]){
+    const b=document.createElement('button'),l=document.createElement('span'),t=document.createElement('b'),m=document.createElement('small'),n=document.createElement('span');t.textContent=name;m.textContent=about;l.append(t,m);
+    if(!set.rep||v.fp||!v.lv){n.textContent=fmt(kept({segs:autoCut(v,p)}));n.setAttribute('aria-label','would be '+n.textContent+' long')}b.append(l,n);b.onclick=()=>{got=p;$('cd').close()};L.append(b)}
+  $('cdN').onclick=()=>$('cd').close();$('cd').onclose=()=>ok(got);$('cd').showModal()});
+$('recut').onclick=$('auto').onclick=async()=>{halt();$('od').close();const how=await askCut();if(!how||!cur)return;
   const v=cur;if(set.rep&&!v.fp&&v.lv){ /* added before Clip Desk could hear repeats */
     toast('Listening for repeated words.');let inp;try{inp=await open(v);const at=await inp.getPrimaryAudioTrack();if(at)await hearAll(v,at)}catch(e){note('listen failed',e.message)}finally{inp?.dispose()}if(cur!==v)return}
-  change(()=>{trim=false;cur.segs=autoCut(cur);sel=0});
-  const c=cur.segs.filter(s=>!s.on),two=c.filter(s=>s.alt).length;if(two)return toast(`${two} repeated ${two>1?'parts':'part'} cut, ${fmt(cur.dur-kept(cur))} taken out in all. Tap an orange dot to compare the takes.`);toast(c.length?`${c.length} ${c.length>1?'pauses':'pause'} cut, ${fmt(cur.dur-kept(cur))} taken out.`:cur.segs[0].flag?cur.segs[0].flag+'.':'No pauses that long were found. Try Tight on the Videos page.')};
+  change(()=>{trim=false;cur.segs=autoCut(cur,how);sel=0});
+  const c=cur.segs.filter(s=>!s.on),two=c.filter(s=>s.alt).length;if(two)return toast(`${two} repeated ${two>1?'parts':'part'} cut, ${fmt(cur.dur-kept(cur))} taken out in all. Tap an orange dot to compare the takes.`);toast(c.length?`${c.length} ${c.length>1?'pauses':'pause'} cut, ${fmt(cur.dur-kept(cur))} taken out.`:cur.segs[0].flag?cur.segs[0].flag+'.':'No pauses that long were found. Tap Auto cut again and try Tight.')};
 $('swap').onclick=()=>{halt();change(()=>{sel=swapTake(cur.segs,sel)});toast('Switched to the other take. Press Play to hear it, or Undo to go back.')};
 $('flag').onclick=()=>{const S=cur.segs;if(S[sel].flag){delete S[sel].flag;saveMeta(cur)}for(let k=1;k<=S.length;k++){const i=(sel+k)%S.length;if(S[i].flag){pick(i);return}}paint()};
 /* what an export was made from, so one that is still up to date is not made twice */
