@@ -142,7 +142,8 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><span class="soft">Dec 26, c9bd</span></div>
+  <div class="field"><span>Version</span><b id="ver">8</b></div>
+  <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
   <p class="soft small">Videos stay in this browser on this device and are not uploaded. Your browser can clear them, so keep your originals.</p>
@@ -181,7 +182,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="Dec 26, c9bd"</script>
+<script>window.VER="8"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -952,20 +953,25 @@ const camSay=(t,why='')=>{$('camMsgT').textContent=t;$('camWhy').textContent=why
 /* where the page is open, for the small code on the error screen */
 const whereAmI=()=>{const u=navigator.userAgent,v=/Version\/([\d.]+)/.exec(u)?.[1];return matchMedia('(display-mode: standalone)').matches||navigator.standalone?'installed app':v&&/Safari\//.test(u)?'Safari '+v:/Chrome\/|CriOS\//.test(u)?'Chrome':'inside an app'};
 /* size the live picture ourselves: iPhones can keep it small when the camera turns upright after starting */
-function camFit(){const b=$('camView'),W=b.clientWidth,H=b.clientHeight,w=cv.videoWidth,h=cv.videoHeight;if(!W||!w)return;const k=Math.min(W/w,H/h),x=w*k,y=h*k;Object.assign(cv.style,{width:x+'px',height:y+'px',left:(W-x)/2+'px',top:(h>w?0:(H-y)/2)+'px'})}
+/* Some iPhones say the camera picture is square when it is really tall, and then draw it squashed. Go by the last clip that was filmed, else by the shape that was asked for */
+function camShape(){const w=cv.videoWidth,h=cv.videoHeight;if(!w||Math.abs(w/h-1)>.05)return[w,h];const k=set.camShape?.[set.camF],tall=innerHeight>=innerWidth;if(k)return tall===(k<1)||k===1?[k*1000,1000]:[1000,k*1000];return tall?[9,16]:[16,9]}
+function camFit(){const b=$('camView'),W=b.clientWidth,H=b.clientHeight,[w,h]=camShape();if(!W||!w)return;const k=Math.min(W/w,H/h),x=w*k,y=h*k;Object.assign(cv.style,{width:x+'px',height:y+'px',left:(W-x)/2+'px',top:(h>w?0:(H-y)/2)+'px'})}
 cv.addEventListener('resize',camFit);cv.addEventListener('loadedmetadata',camFit);cv.addEventListener('playing',camFit);new ResizeObserver(camFit).observe($('camView'));
 const takeLen=v=>v.takes.reduce((n,t)=>n+t.dur,0);
 /* live microphone level. Some iPhones hand over a silent microphone in the clean, unprocessed mode: if nothing at all arrives, switch to the ordinary mode by itself */
 let ears=null,micT=0;
-function micWatch(f,s){
-  clearInterval(micT);const t=s.getAudioTracks()[0],c=t?.getSettings?.()||{};note('mic',t?t.readyState:'none','muted',t?.muted,'ordinary',!!set.micPlain,c.sampleRate,'echo',c.echoCancellation,'session',navigator.audioSession?.type);f.deaf=!t;
-  $('mic').hidden=true;$('mic').classList.toggle('off',f.deaf);if(!t){$('mic').hidden=false;return camDraw()}
-  try{ears??=new AudioContext();ears.resume().catch(()=>{});const my=ears,n=my.createAnalyser(),src=my.createMediaStreamSource(new MediaStream([t])),d=new Float32Array(n.fftSize=1024);src.connect(n);let began=0,heard=false;
-    micT=setInterval(()=>{if(film!==f||f.stream!==s||ears!==my)return clearInterval(micT);if(my.state!=='running')return;
-      began||=performance.now();n.getFloatTimeDomainData(d);let p=0;for(const x of d)p+=x*x;const l=Math.sqrt(p/d.length);if(l>2e-5&&!heard){heard=true;note('mic heard',l.toFixed(5));if(f.deaf){f.deaf=false;$('mic').classList.remove('off');camDraw()}}
-      $('mic').hidden=false;$('mic').querySelector('i').style.width=clamp((20*Math.log10(l+1e-9)+65)*2,0,100)+'%';
-      if(!heard&&!f.deaf&&performance.now()-began>2500){note('mic silent');if(!f.swapped&&!f.rec&&!f.saving&&f.look==null){f.swapped=true;set.micPlain=!set.micPlain;saveSet();camStart()}else{f.deaf=true;$('mic').classList.add('off');camDraw()}}
-    },100)}catch(e){note('mic level',e.name)}
+/* On some iPhones this meter reads nothing while the recording itself has sound. So it never stops anyone filming: it starts itself again a few times, then hides. Whether a clip has sound is checked in the clip */
+function micWatch(f,s,go=0){
+  clearInterval(micT);ears?.close().catch(()=>{});ears=null;const t=s.getAudioTracks()[0],c=t?.getSettings?.()||{};note('mic',t?t.readyState:'none','muted',t?.muted,'ordinary',!!set.micPlain,c.sampleRate,'echo',c.echoCancellation,'session',navigator.audioSession?.type,'meter',go+1);f.deaf=!t;
+  const bar=$('mic').querySelector('i');bar.style.width='0';$('mic').hidden=!!t;$('mic').classList.toggle('off',f.deaf);if(!t){$('mic').hidden=false;return camDraw()}
+  t.onmute=()=>note('mic muted by phone');t.onunmute=()=>note('mic unmuted');
+  try{ears=new AudioContext();const my=ears;my.resume().catch(()=>{});const n=my.createAnalyser(),src=my.createMediaStreamSource(new MediaStream([t])),d=new Float32Array(n.fftSize=2048);src.connect(n);let last=performance.now(),heard=false;
+    micT=setInterval(()=>{if(film!==f||f.stream!==s||ears!==my)return clearInterval(micT);const now=performance.now();let l=0;
+      if(my.state==='running'){n.getFloatTimeDomainData(d);for(const x of d)l+=x*x;l=Math.sqrt(l/d.length)}else my.resume().catch(()=>{});
+      if(l>2e-5){last=now;if(!heard){heard=true;$('mic').hidden=false;note('mic heard',l.toFixed(5),my.sampleRate)}bar.style.width=clamp((20*Math.log10(l)+70)*2,0,100)+'%';return}
+      bar.style.width='0';if(now-last<1500)return;$('mic').hidden=true;note('meter reads nothing',my.state,f.rec?'while filming':'');
+      if(go<3)micWatch(f,s,go+1);else clearInterval(micT)
+    },100)}catch(e){note('mic level',e.name);$('mic').hidden=true}
 }
 /* loudest moment of a recording, 0 to 90, or -1 when it has no sound track. Stops as soon as it hears something */
 async function loudest(b){const M=await lib(),i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(b)});let top=0;
@@ -1004,7 +1010,7 @@ function camDraw(){
   const w=cv.videoWidth,h=cv.videoHeight;$('camQ').textContent=film.ready&&w?`${Math.min(w,h)>=2160?'4K':Math.min(w,h)+'p'} picture`:FQ[set.camQ].name;
   $('camNext').hidden=$('camDone').hidden=rec||!n;$('camNext').disabled=$('camDone').disabled=busy;$('camX').disabled=rec||busy;
   $('camOwn').hidden=!film.dead||rec||busy;$('camFile').setAttribute('capture',set.camF);
-  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.deaf&&!film.dead?'The microphone is not picking anything up, so this would film without sound.':n?'Record more, or tap a line above to check a clip.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
+  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':n?'Record more, or tap a line above to check a clip.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
 }
 /* small grey picture used to tell which way up a recording is */
 function thumb(src,w,h,rot){const N=24,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.translate(N/2,N/2);g.rotate(rot*Math.PI/180);g.drawImage(src,-N/2,-N/2,N,N);const d=g.getImageData(0,0,N,N).data,o=[];for(let i=0;i<d.length;i+=4)o.push(d[i]*.3+d[i+1]*.6+d[i+2]*.1);const m=o.reduce((a,b)=>a+b)/o.length;return o.map(x=>x-m)}
@@ -1014,7 +1020,7 @@ function recStart(){
   const f=film;if(!f?.ready||f.rec||f.saving)return;const q=FQ[set.camQ],mimeType=recType(),chunks=[];let r;
   try{r=new MediaRecorder(f.stream,{...(mimeType&&{mimeType}),videoBitsPerSecond:Math.min(cv.videoWidth,cv.videoHeight)>1100?q.rate:Math.min(q.rate,20e6),audioBitsPerSecond:192000});
     r.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
-    const up={w:cv.videoWidth,h:cv.videoHeight,pic:null};try{up.pic=thumb(cv,0,0,0)}catch{}
+    const up={w:cv.videoWidth,h:cv.videoHeight,pic:null,cam:set.camF};try{up.pic=thumb(cv,0,0,0)}catch{}
     r.onerror=e=>{note('record error',e.error?.name);recStop()};
     r.onstop=()=>recSave(f,new Blob(chunks,{type:(r.mimeType||mimeType||'video/mp4').split(';')[0]}),up);
     r.start(1000);
@@ -1028,10 +1034,10 @@ async function recSave(f,blob,up){
   try{
     if(!blob.size)throw new Error('nothing was recorded');
     let t={type:blob.type},b=blob;
-    try{const x=await joinTakes([blob],up);b=x.blob;Object.assign(t,x.info)}catch(e){note('tidy failed',e.name,e.message);t.dur=(await clipLen(blob))||1}
+    try{const x=await joinTakes([blob],up);b=x.blob;Object.assign(t,x.info);if(up?.cam&&t.w&&t.h&&Math.abs(up.w/up.h-1)<=.05){(set.camShape??={})[up.cam]=t.w/t.h;saveSet()}}catch(e){note('tidy failed',e.name,e.message);t.dur=(await clipLen(blob))||1}
     try{const l=await loudest(b);t.loud=Math.round(l);note('clip sound',t.loud);
       if(l<12){const o=b===blob?l:await loudest(blob);note('as recorded',Math.round(o));if(o>=12){b=blob;t.turned=0}
-        else if(up){toast('This clip has no sound. Tap Restart camera, check that the green Mic bar moves when you talk, then film it again.');set.micPlain=!set.micPlain;saveSet();f.dead=true;f.ready=false;f.deaf=true}else toast('This clip has no sound.')}}catch(e){note('sound check',e.name,e.message)}
+        else if(up){toast('This clip has no sound. Tap Restart camera, then film it again.');set.micPlain=!set.micPlain;saveSet();f.dead=true;f.ready=false;f.deaf=true}else toast('This clip has no sound.')}}catch(e){note('sound check',e.name,e.message)}
     if(t.dur<.3){toast('That clip was too short to keep.');return}
     t.id=(v.takeN=(v.takeN||0)+1);t.size=b.size;t.type=b.type;note('clip',t.dur.toFixed(1)+'s',(t.w||0)+'x'+(t.h||0),(b.size*8/t.dur/1e6).toFixed(1)+'Mbps','turned',t.turned||0,t.codec||'');
     if(!vids.includes(v)){vids.push(v);navigator.storage?.persist?.().catch(()=>{})}
@@ -1061,7 +1067,10 @@ async function joinTakes(blobs,up){
     const P=[];for(const i of ins){const v=await i.getPrimaryVideoTrack(),a=await i.getPrimaryAudioTrack();if(!v)throw new Error('no picture in the recording');
       const t0=Math.min(await v.getFirstTimestamp(),a?await a.getFirstTimestamp():1e9);P.push({v,a,t0,len:Math.max(await v.computeDuration(),a?await a.computeDuration():0)-t0,vc:await v.getDecoderConfig(),ac:a?await a.getDecoderConfig():null})}
     let rot=P[0].v.rotation,turned=0;
-    if(up?.w&&(up.w<up.h)!==(P[0].v.displayWidth<P[0].v.displayHeight)){ /* saved sideways: turn it the way it looked on screen */
+    if(up?.w&&Math.abs(up.w/up.h-1)<=.05){ /* the screen could not say which way up it was, so compare the pictures; only turn when it is clearly better */
+      try{const c=await new M.CanvasSink(P[0].v,{poolSize:1}).getCanvas(await P[0].v.getFirstTimestamp());if(c&&up.pic){const u=[0,90,270].map(x=>unlike(up.pic,thumb(c.canvas,0,0,x))),b=u[1]<u[2]?1:2;note('square camera',P[0].v.displayWidth+'x'+P[0].v.displayHeight,u.map(x=>x.toFixed(0)).join(' '));if(u[b]<u[0]*.6)turned=b===1?90:270}}catch(e){note('turn check',e.message)}
+      rot=(rot+turned)%360}
+    else if(up?.w&&(up.w<up.h)!==(P[0].v.displayWidth<P[0].v.displayHeight)){ /* saved sideways: turn it the way it looked on screen */
       let best=90;try{const c=await new M.CanvasSink(P[0].v,{poolSize:1}).getCanvas(await P[0].v.getFirstTimestamp());if(c&&up.pic)best=[90,270].sort((x,y)=>unlike(up.pic,thumb(c.canvas,0,0,x))-unlike(up.pic,thumb(c.canvas,0,0,y)))[0]}catch(e){note('turn check',e.message)}
       turned=best;rot=(rot+best)%360}
     const bytes=d=>d?[...new Uint8Array(d.buffer||d,d.byteOffset||0,d.byteLength)].join():'',sig=p=>[p.vc?.codec,p.v.codedWidth,p.v.codedHeight,p.v.rotation,bytes(p.vc?.description),p.a?.codec,p.ac?.sampleRate,p.ac?.numberOfChannels,bytes(p.ac?.description)].join('|');
@@ -1110,7 +1119,7 @@ $('camDel').onclick=async()=>{const f=film,v=f.v,i=f.look,t=v.takes[i];rv.pause(
 const newFilm=()=>({id:crypto.randomUUID(),name:niceName('00000000000000000000'),flip:false,filmed:true,status:'filming',at:Date.now(),takes:[]});
 function camOpen(v){
   if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');
-  film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();camStart();$('camX').focus({preventScroll:true});
+  film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();if(mix)freshPlayer();camStart();$('camX').focus({preventScroll:true});
 }
 async function camClose(){if(film?.rec||film?.saving)return;lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v)}
 /* clips become one ordinary video, then the pauses are cut like any other */
@@ -1167,6 +1176,13 @@ if('serviceWorker'in navigator){let had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false;had=true});
   $('updGo').onclick=()=>{if(busy||vids.some(v=>v.storing||v.status==='joining'))return toast('Still working on a video. Try again when it is done.');location.reload()};
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(e=>note('offline copy failed',e.message))}
+$('verGo').onclick=async()=>{const b=$('verGo');b.disabled=true;b.textContent='Checking';
+  try{const p=await(await fetch('./?fresh='+Date.now(),{cache:'no-store'})).text(),n=p.match(/window\.VER="(\d+)"/)?.[1];if(!n)throw 0;
+    if(+n<=+window.VER)toast(`You have the newest version, ${window.VER}.`);
+    else if(busy||vids.some(v=>v.storing||v.status==='joining'))toast(`Version ${n} is ready. Try again when your video is done.`);
+    else{navigator.serviceWorker?.getRegistration().then(g=>g?.update()).catch(()=>{});toast(`Getting version ${n}.`);await wait(700);return location.reload()}}
+  catch{toast('Could not check. Make sure you are online and try again.')}
+  b.disabled=false;b.textContent='Check for updates'};
 if(whereAmI()!=='installed app'){
   const ios=/iPhone|iPad/.test(navigator.userAgent)||(handheld&&/Mac/.test(navigator.userAgent));
   if(ios){$('instT').textContent='In Safari, tap Share, then Add to Home Screen, and leave Open as Web App on. Then open it from the new icon. Videos you add here do not move to the app.';$('inst').hidden=false}
