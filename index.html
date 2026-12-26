@@ -191,7 +191,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">22</b></div>
+  <div class="field"><span>Version</span><b id="ver">23</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -243,7 +243,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="22"</script>
+<script>window.VER="23"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -966,8 +966,8 @@ function show(i){sel=i;pi=i;pos=lay()[i].e0;jump(cur.segs[i].a+.001);paint()}
 async function edit(v){
   if(!v)return;if(!v.file){toast('Opening.');if(!await ensure(v)){shutIf();lost(v);return toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}$('toast').hidden=true}
   if(cur!==v)boxWas=boxOf(v);cur=v;$('ed').hidden=false;$('ed').classList.remove('big');$('big').textContent='Full view';$('edName').textContent=v.name;URL.revokeObjectURL(url);url=URL.createObjectURL(v.file);vid.src=url;vid.load();ownOpen(v);
-  const f=v.segs.findIndex(s=>s.flag);stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;vo=ovm=false;vsel=osel=null;label();ovClear();for(const id of new Set((v.ov||[]).map(q=>q.id)))picFile(v,id).then(b=>{if(!b&&cur===v)toast('A video on top is no longer stored here. Delete it and add it again.')});for(const q of v.vo||[])voLoad(v,q.id).then(b=>{if(!b&&cur===v)toast('A voiceover on this video is no longer stored here. Delete it and record it again.')});note('open',v.name.length,'gain',v.gain||1);
-  const i=f>=0?f:Math.max(0,v.segs.findIndex(s=>s.on));vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
+  stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;vo=ovm=false;vsel=osel=null;label();ovClear();for(const id of new Set((v.ov||[]).map(q=>q.id)))picFile(v,id).then(b=>{if(!b&&cur===v)toast('A video on top is no longer stored here. Delete it and add it again.')});for(const q of v.vo||[])voLoad(v,q.id).then(b=>{if(!b&&cur===v)toast('A voiceover on this video is no longer stored here. Delete it and record it again.')});note('open',v.name.length,'gain',v.gain||1);
+  const i=Math.max(0,v.segs.findIndex(s=>s.on)); /* always the first frame; the Check button goes to spots to look at */vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
 }
 const shutIf=()=>{if(cur)shut()};
 function shut(){if(rec)voStop();halt();ownShut();ovClear();vbuf.clear();if(cur&&mine(cur))showBox(boxOf(cur));cur=null;freshPlayer();session('playback');lift=drag=null;$('ed').hidden=true;draw()}
@@ -1287,13 +1287,13 @@ function camDraw(){
   if(!film)return;const v=film.v,n=v.takes.length,rec=!!film.rec,k=film.look,busy=film.saving;
   $('camName').textContent=rec?'Recording':v.name;$('camTime').textContent=rec?fmt((performance.now()-film.t0)/1000):n?`${n} clip${n>1?'s':''}, ${fmt(takeLen(v))}`:'';$('camTime').classList.toggle('live',rec);
   $('camLines').replaceChildren(...v.takes.map((t,i)=>{const b=btn('','',()=>look(i),`Review clip ${i+1}, ${fmt(t.dur)}`);b.style.flexGrow=Math.max(.6,t.dur);b.className=k===i?'on':'';b.disabled=rec||busy;return b}));
-  ringDraw();$('camCut').hidden=rec||!n;$('camCut').disabled=busy;const gone=film.gone?.length&&!rec&&!busy;$('camGone').hidden=!gone;$('camHint').hidden=!!gone;if(gone)$('camGone').firstChild.textContent=`Clip ${n+1} deleted`;
+  ringDraw();$('camCut').disabled=!rec&&!busy&&!n;const gone=film.gone?.length&&!rec&&!busy;$('camGone').hidden=!gone;$('camHint').hidden=!!gone;if(gone)$('camGone').firstChild.textContent=`Clip ${n+1} deleted`;
   const seen=k!=null;$('camLook').hidden=!seen;$('camLive').hidden=seen;rv.hidden=!seen;
   if(seen)$('camLookT').textContent=`Clip ${k+1} of ${n}, ${fmt(v.takes[k].dur)}`;
   $('rec').disabled=!rec&&(!film.ready||busy);$('rec').className=rec?'on':'';$('rec').setAttribute('aria-label',rec?'Stop recording':'Record');
-  $('camFlip').style.visibility=$('camQ').style.visibility=rec?'hidden':'visible'; /* keep the space, so the picture does not move when recording starts */$('camFlip').textContent=film.dead?'Restart camera':set.camF==='user'?'Back camera':'Front camera';
+  $('camFlip').disabled=$('camQ').disabled=rec||busy; /* every button stays where it is, so nothing jumps when recording starts or stops */$('camFlip').textContent=film.dead?'Restart camera':set.camF==='user'?'Back camera':'Front camera';
   const w=cv.videoWidth,h=cv.videoHeight;$('camQ').textContent=film.ready&&w?`${Math.min(w,h)>=2160?'4K':Math.min(w,h)+'p'} picture`:FQ[set.camQ].name;
-  $('camDone').hidden=rec||!n;$('camNext').hidden=rec||!n||!!v.addTo||!!v.to&&v.to.k!=='m';$('camNext').disabled=$('camDone').disabled=busy;$('camX').disabled=rec||busy;
+  $('camNext').hidden=!!v.addTo||!!v.to&&v.to.k!=='m';$('camNext').disabled=$('camDone').disabled=!rec&&!busy&&!n;$('camX').disabled=rec||busy;
   $('camOwn').hidden=!film.dead||rec||busy;$('camFile').setAttribute('capture',set.camF);
   $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':v.to&&v.to.k!=='m'&&!film.dead?`Each clip you record becomes its own ${v.to.k==='h'?'hook':'ending'}.`:n?'Record more, or tap a line at the top to watch a clip.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
 }
@@ -1315,7 +1315,7 @@ function recStart(){
 }
 function recStop(){const f=film,r=f?.rec;if(!r)return;clearInterval(camT);f.held=(performance.now()-f.t0)/1000;f.rec=null;f.saving=true;f.lock?.release().catch(()=>{});f.lock=null;try{if(r.state!=='inactive')r.stop()}catch{}camDraw()}
 async function recSave(f,blob,up){
-  const v=f.v;f.saving=true;f.rec=null;clearInterval(camT);camDraw();
+  const v=f.v;let kept=false;f.saving=true;f.rec=null;clearInterval(camT);camDraw();
   try{
     if(!blob.size)throw new Error('nothing was recorded');
     let t={type:blob.type},b=blob;
@@ -1326,13 +1326,15 @@ async function recSave(f,blob,up){
     if(t.dur<.3){toast('That clip was too short to keep.');return}
     t.id=(v.takeN=(v.takeN||0)+1);t.size=b.size;t.type=b.type;note('clip',t.dur.toFixed(1)+'s',(t.w||0)+'x'+(t.h||0),(b.size*8/t.dur/1e6).toFixed(1)+'Mbps','turned',t.turned||0,t.codec||'');
     if(!vids.includes(v)){vids.push(v);navigator.storage?.persist?.().catch(()=>{})}
-    v.takes.push(t);(v.live??=new Map()).set(t.id,b);
+    v.takes.push(t);kept=true;(v.live??=new Map()).set(t.id,b);
     try{if(!fdb)throw new Error('no storage');let n=0;for(let o=0;o<b.size;o+=PIECE){const a=await b.slice(o,o+PIECE).arrayBuffer();await ftx('readwrite',s=>s.put(a,pk(v.id,'t'+t.id,n)));n++}t.n=n;v.live.delete(t.id)}
     catch(e){note('clip not stored',e.name);toast('This clip could not be saved on this device. Finish the video before you close the page. Storage may be low.')}
     await saveMeta(v);
   }catch(e){note('clip lost',e.name,e.message);toast('That clip did not record: '+e.message+'. Please film it again.')}
-  finally{f.saving=false;camDraw()}
+  finally{f.saving=false;const go=f.then;f.then=null;camDraw();if(go&&kept&&film===f&&(!f.dead||go===cutLast))go()}
 }
+/* a button tapped while recording, or while a clip is being saved: stop, keep the clip, then do it */
+function afterClip(fn){return()=>{const f=film;if(!f)return;if(f.rec||f.saving){f.then=fn;recStop();camDraw()}else fn()}}
 const clipLen=async b=>{const M=await lib(),i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(b)});try{return await i.computeDuration()}finally{i.dispose()}};
 async function takeBlob(v,t,live){
   const b=live?.get(t.id);if(b)return b;if(!t.n||!fdb)throw new Error('a clip is missing');const a=[];
@@ -1453,8 +1455,9 @@ const camAgain=()=>{lookEnd();camDraw();if(film&&!film.stream&&!film.no)camStart
 $('camBack').onclick=camAgain;
 /* a deleted clip is kept until filming goes on, so it can be brought back */
 function goneFor(f){const L=f?.gone;if(!L?.length)return;f.gone=[];for(const{t}of L){f.v.live?.delete(t.id);delParts(f.v.id,'t'+t.id)}}
-$('camCut').onclick=async()=>{const f=film,v=f.v;if(f.rec||f.saving||!v.takes.length)return;const t=v.takes.pop();(f.gone??=[]).push({t});note('last clip deleted');camDraw();
+const cutLast=async()=>{const f=film,v=f.v;if(f.rec||f.saving||!v.takes.length)return;const t=v.takes.pop();(f.gone??=[]).push({t});note('last clip deleted');camDraw();
   if(v.takes.length)await saveMeta(v);else{vids=vids.filter(x=>x!==v);await keep('meta',s=>s.delete(v.id))}};
+$('camCut').onclick=afterClip(cutLast);
 $('camUndo').onclick=async()=>{const f=film,v=f.v,x=f.gone?.pop();if(!x)return;v.takes.push(x.t);if(!vids.includes(v))vids.push(v);camDraw();await saveMeta(v)};
 $('camDel').onclick=async()=>{const f=film,v=f.v,i=f.look,t=v.takes[i];rv.pause();if(!await ask(`Delete clip ${i+1}? You cannot get it back.`,'Delete')||film!==f||v.takes[i]!==t)return;lookEnd();goneFor(f);v.takes.splice(i,1);v.live?.delete(t.id);await delParts(v.id,'t'+t.id);if(v.takes.length)await saveMeta(v);else{await forget(v)}camAgain()};
 const newFilm=()=>({id:crypto.randomUUID(),name:niceName('00000000000000000000'),flip:false,filmed:true,status:'filming',at:Date.now(),takes:[]});
@@ -1480,8 +1483,8 @@ $('film').onclick=()=>{showBox('draft');camOpen()};$('camX').onclick=camClose;
 $('rec').onclick=()=>film.rec?recStop():recStart();
 $('camFlip').onclick=()=>{film.no=false;if(!film.dead){set.camF=set.camF==='user'?'environment':'user';saveSet()}camStart()};
 $('camQ').onclick=()=>{set.camQ=set.camQ===2160?1080:2160;saveSet();toast(set.camQ===2160?'Asking for 4K. Files are more than twice as big.':'Using 1080p, the size TikTok shows.');camStart()};
-$('camDone').onclick=async()=>{const{v}=film;if(v.takes.length)pend.push(v);camClose()};
-$('camNext').onclick=()=>{const{v}=film;goneFor(film);lookEnd();const f=film={...film,look:null};pend.push(v);draw();f.v={...newFilm(),...(v.to?{to:v.to}:{})};camDraw();toast(`${v.name} is done. Film the next one.`)};
+$('camDone').onclick=afterClip(()=>{const{v}=film;if(v.takes.length)pend.push(v);camClose()});
+$('camNext').onclick=afterClip(()=>{const{v}=film;goneFor(film);lookEnd();const f=film={...film,look:null};pend.push(v);draw();f.v={...newFilm(),...(v.to?{to:v.to}:{})};camDraw();toast(`${v.name} is done. Film the next one.`)});
 document.addEventListener('visibilitychange',()=>{if(!film)return;if(document.hidden)recStop();else if(!film.rec&&!film.no&&!film.saving&&(film.dead||film.stream?.getTracks().some(t=>t.readyState==='ended')))camStart();else cv.play().catch(()=>{})});
 const splitAt=(S,J)=>{for(const j of J||[]){const i=S.findIndex(s=>s.a+.05<j&&s.b-.05>j);if(i<0)continue;const s=S[i],n={...s,a:j};delete n.flag;s.b=j;S.splice(i+1,0,n)}return S};
 $('raw').onclick=async()=>{
