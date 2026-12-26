@@ -167,7 +167,7 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">18</b></div>
+  <div class="field"><span>Version</span><b id="ver">19</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -199,7 +199,7 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
     <div id="ovTools" hidden><div class="row" id="ovTop"><label class="pick go"><span>Choose video or photo</span><input id="ovFile" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm" multiple></label><button id="ovDone">Done</button></div>
       <div class="row" id="ovRow"><button id="ovHear">Play</button><button id="ovSize"></button><button id="ovDel">Delete</button></div></div>
     <div id="onTools" class="edge" hidden><span class="small">Start</span><button data-e="s" data-d="1">Cut more</button><button data-e="s" data-d="-1">Add back</button><span class="small">End</span><button data-e="e" data-d="-1">Cut more</button><button data-e="e" data-d="1">Add back</button></div>
-    <div class="row" id="mv"><button class="ico" id="mvL" aria-label="Move this clip earlier">Earlier</button><button class="ico" id="mvR" aria-label="Move this clip later">Later</button><button id="swap" class="ico main" hidden aria-label="Use this take">Use this</button><button class="ico" id="auto">Auto cut</button><button class="ico" id="ovOpen" aria-label="Put a video or photo on top">On top</button><button class="ico" id="voOpen">Voice</button><button class="ico" id="flag"></button></div>
+    <div class="row" id="mv"><button class="ico" id="mvL" aria-label="Move this clip earlier">Earlier</button><button class="ico" id="mvR" aria-label="Move this clip later">Later</button><button id="swap" class="ico main" hidden aria-label="Use this take">Use this</button><button class="ico" id="auto">Auto cut</button><button class="ico" id="ovOpen" aria-label="Put a video or photo on top">On top</button><button class="ico" id="voOpen" aria-label="Voice over">V.O.</button><button class="ico" id="flag"></button></div>
   </div>
 </section>
 <input id="refind" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" tabindex="-1" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0">
@@ -214,7 +214,7 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="18"</script>
+<script>window.VER="19"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
