@@ -142,7 +142,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><span class="soft">Dec 26, f8c4</span></div>
+  <div class="field"><span>Version</span><span class="soft">Dec 26, c9bd</span></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
   <p class="soft small">Videos stay in this browser on this device and are not uploaded. Your browser can clear them, so keep your originals.</p>
@@ -181,7 +181,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="Dec 26, f8c4"</script>
+<script>window.VER="Dec 26, c9bd"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -344,10 +344,34 @@ function amplify(chans,gain){
 }
 
 async function open(v){if(!await ensure(v)){const e=new Error('gone');e.lost=true;throw e}trimMem(v);const M=await lib();return new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(v.file)})}
+/* A live recording can have small holes in its sound. Decoders close them up, which makes the sound run ahead of the picture, so each unbroken stretch is read on its own and kept at its true time */
+const stretches=new WeakMap();
+async function unbroken(M,at){
+  let R=stretches.get(at);if(R)return R;R=[];let r=null;const K=[];
+  for await(const k of new M.EncodedPacketSink(at).packets(undefined,undefined,{metadataOnly:true}))K.push([k.timestamp,k.duration]);
+  /* an MP4 hides a hole by calling the piece before it longer than it is, so go by the usual length */
+  const usual=/^(aac|opus|mp3)$/.test(at.codec)&&K.length>3?K.map(k=>k[1]).sort((x,y)=>x-y)[K.length>>1]:Infinity;
+  for(const[t,d]of K){if(!r||Math.abs(t-r.b)>.008)R.push(r={a:t,b:t});r.b+=d>usual+.004?usual:d}
+  stretches.set(at,R);return R}
+async function*heard(M,at,a=-Infinity,b=Infinity){
+  const R=await unbroken(M,at),sr=at.sampleRate;
+  for(const r of R){const x=Math.max(a,r.a),y=Math.min(b,r.b);if(y-x<1e-4)continue;
+    if(R.length===1){yield*new M.AudioBufferSink(at).buffers(a===-Infinity?undefined:a,b===Infinity?undefined:b);return}
+    const dec=[],pk=new M.EncodedPacketSink(at);let first=await pk.getPacket(x)||await pk.getFirstPacket();if(!first)continue;
+    /* two packets of run-up inside the stretch, so the decoder is settled */
+    const from=Math.max(r.a,x-.06);first=await pk.getPacket(from+1e-4)||first;
+    for await(const o of decodeRun(M,at,pk,first,r,y))if(o.timestamp+o.buffer.duration>x)yield o}
+}
+async function*decodeRun(M,at,pk,first,r,end){
+  const q=[];let err=null,wake=()=>{};const d=new AudioDecoder({output:x=>{q.push(x);wake()},error:e=>{err=e;wake()}});d.configure(await at.getDecoderConfig());
+  let t=null;const out=x=>{const n=x.numberOfFrames,b=new AudioBuffer({length:n,numberOfChannels:x.numberOfChannels,sampleRate:x.sampleRate});for(let c=0;c<x.numberOfChannels;c++){const f=new Float32Array(n);x.copyTo(f,{planeIndex:c,format:'f32-planar'});b.copyToChannel(f,c)}t??=x.timestamp/1e6;const o={buffer:b,timestamp:t};t+=n/x.sampleRate;x.close();return o};
+  try{for(let k=first;k&&k.timestamp<end&&k.timestamp<r.b-1e-4;k=await pk.getNextPacket(k)){if(k.timestamp<r.a-1e-4)continue;if(err)throw err;d.decode(k.toEncodedAudioChunk());while(d.decodeQueueSize>20){await wait(2);if(err)throw err}while(q.length)yield out(q.shift())}
+    await d.flush();if(err)throw err;while(q.length)yield out(q.shift())}finally{while(q.length)q.shift().close();if(d.state!=='closed')d.close()}
+}
 /* read the sound once: how loud each moment is, and the voice print used to find repeated words */
 async function hearAll(v,at,show){
   const M=await lib(),n=Math.ceil(v.dur/HOP),sum=new Float64Array(n),cnt=new Uint32Array(n);let i=0,pr=null;
-  for await(const{buffer:b,timestamp:ts}of new M.AudioBufferSink(at).buffers()){
+  for await(const{buffer:b,timestamp:ts}of heard(M,at)){
     const d=b.getChannelData(0),sr=b.sampleRate;(pr??=printer(sr,n)).add(d,ts);
     for(let j=0;j<d.length;j++){const x=Math.floor((ts+j/sr)/HOP);if(x>=0&&x<n){sum[x]+=d[j]*d[j];cnt[x]++}}
     if(++i%40===0){show?.(Math.min(.99,ts/v.dur));await wait(0)}
@@ -390,7 +414,7 @@ async function render(v){
     const vs=new M.CanvasSource(cv,{codec:vc,bitrate:1e7,keyFrameInterval:2});out.addVideoTrack(vs);
     let as;if(snd){as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addAudioTrack(as)}
     await out.start();
-    const sink=new M.CanvasSink(vt,{width:W,height:H,fit:'cover',poolSize:2}),asink=at&&new M.AudioBufferSink(at);
+    const sink=new M.CanvasSink(vt,{width:W,height:H,fit:'cover',poolSize:2}),asink=at&&{buffers:(a,b)=>heard(M,at,a,b)};
     const total=kept(v);let samples=0,off=0,shown=0;
     /* at every join the end of one clip fades out under the start of the next, so the cut cannot be heard */
     const runs=mergeOn(v.segs);let tail=null;
@@ -614,7 +638,7 @@ async function toSamples(blob){
   try{const b=await new OfflineAudioContext(1,1,VR).decodeAudioData(await blob.arrayBuffer()),d=b.getChannelData(0).slice();if(b.numberOfChannels>1){const r=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(d[i]+r[i])/2}return d}catch(e){note('decode',e.name)}
   const M=await lib(),inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(blob)});
   try{const t=await inp.getPrimaryAudioTrack();if(!t)throw new Error('There is no sound in this file');const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(await t.computeDuration()*VR)),VR);
-    for await(const{buffer,timestamp}of new M.AudioBufferSink(t).buffers()){const s=oc.createBufferSource();s.buffer=buffer;s.connect(oc.destination);s.start(Math.max(0,timestamp))}return(await oc.startRendering()).getChannelData(0)}finally{inp.dispose()}
+    for await(const{buffer,timestamp}of heard(M,t)){const s=oc.createBufferSource();s.buffer=buffer;s.connect(oc.destination);s.start(Math.max(0,timestamp))}return(await oc.startRendering()).getChannelData(0)}finally{inp.dispose()}
 }
 const toBuffer=d=>{const b=new AudioBuffer({length:Math.max(1,d.length),numberOfChannels:1,sampleRate:VR});b.copyToChannel(d,0);return b};
 async function voKeep(v,d){ /* store the samples and return the new voice's id */
@@ -775,8 +799,12 @@ $('zin').onclick=()=>{px=clampPx(px*1.6);paint()};$('zout').onclick=()=>{px=clam
 /* whole video, or close up on the selected clip */
 $('fit').onclick=()=>{if(!fitted()){px=fitPx();paint();return}const s=cur.segs[sel];px=clampPx(Math.max(fitPx()*1.6,(wave.clientWidth-60)/Math.max(.3,s.b-s.a)));if(!going&&s.on){const l=lay()[sel];seekE((l.e0+l.e1)/2)}paint()};
 $('play').onclick=()=>{if(going)return halt();trim=false;raw=false;stopAt=null;const k=kept(cur);if(!k)return;seekE(pos>=k-.05?0:pos);start()};
+/* how far the picture trails the sound's clock while playing, for the report */
+let slip=[];
+function slipNote(){if(slip.length>5){const a=slip.map(x=>x*1000).sort((x,y)=>x-y);note('picture behind clock, ms: usual',a[a.length>>1].toFixed(0),'most',a.at(-1).toFixed(0),'least',a[0].toFixed(0),'mixer',mix?`${mix.sampleRate} ${((mix.baseLatency||0)*1000).toFixed(0)}+${((mix.outputLatency||0)*1000).toFixed(0)}`:'none')}slip=[]}
 function wire(){
-  vid.onpause=()=>{note('paused',going?'unasked':'ok');
+  const me=vid;if(me.requestVideoFrameCallback){const f=(now,m)=>{if(vid!==me)return;if(going&&!me.paused&&!me.seeking&&slip.length<4000)slip.push(me.currentTime-m.mediaTime);me.requestVideoFrameCallback(f)};me.requestVideoFrameCallback(f)}
+  vid.onpause=()=>{slipNote();note('paused',going?'unasked':'ok');
     if(!vid.paused||fixing||vid.ended||!going)return;if(rec&&again)return voStop(); /* an old pause can arrive after a new start */
     if(!again&&performance.now()-began<2000){again=true;return play()}
     halt();paint()};
@@ -1040,16 +1068,26 @@ async function joinTakes(blobs,up){
     const same=P.every(p=>sig(p)===sig(P[0])),G=gather(M);let off=0;const joins=[];
     out=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:G.target});
     if(same){
-      const vs=new M.EncodedVideoPacketSource(P[0].v.codec),as=P[0].a&&new M.EncodedAudioPacketSource(P[0].a.codec);out.addVideoTrack(vs,{rotation:rot});if(as)out.addAudioTrack(as);await out.start();
+      /* the picture is copied as it is. The sound is laid down again without holes, so no player can let it slip */
+      const sr=P[0].a?.sampleRate,ch=Math.min(2,P[0].a?.numberOfChannels||1);let redo=false,holes=0;
+      if(P[0].a)for(const p of P){const R=await unbroken(M,p.a);holes+=R.length-1;const z=R.at(-1);redo||=R.length!==1||R[0].a-p.t0>.004||(P.length>1&&p.t0+p.len-z.b>.004);note('clip timing','picture at',(await p.v.getFirstTimestamp()-p.t0).toFixed(3),'sound at',((R[0]?.a??0)-p.t0).toFixed(3),'to',((z?.b??0)-p.t0).toFixed(3),'of',p.len.toFixed(3),'holes',R.length-1)}
+      const rc=redo?await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:ch,sampleRate:sr,bitrate:192000}).catch(()=>null):null;if(redo)note('sound laid again',rc||'not possible',holes);
+      const vs=new M.EncodedVideoPacketSource(P[0].v.codec),as=P[0].a&&(rc?new M.AudioBufferSource({codec:rc,bitrate:192000}):new M.EncodedAudioPacketSource(P[0].a.codec));out.addVideoTrack(vs,{rotation:rot});if(as)out.addAudioTrack(as);await out.start();
+      let done=0;const lay=async p=>{ /* p.len seconds of sound, silence where there is none */
+        const end=Math.round((off+p.len)*sr),base=Math.round(off*sr),N=sr;let pos=done,buf=Array.from({length:ch},()=>new Float32Array(N));
+        const send=async n=>{if(n<=0)return;const b=new AudioBuffer({length:n,numberOfChannels:ch,sampleRate:sr});buf.forEach((d,c)=>b.copyToChannel(d.subarray(0,n),c));await as.add(b);pos+=n;buf.forEach(d=>d.fill(0))};
+        for await(const{buffer:b,timestamp:t}of heard(M,p.a)){let at=base+Math.round((t-p.t0)*sr),i=0;if(at<pos){i=pos-at;at=pos}
+          while(i<b.length&&at<end){while(at>=pos+N)await send(N);const n=Math.min(b.length-i,pos+N-at,end-at);for(let c=0;c<ch;c++)buf[c].set(b.getChannelData(Math.min(c,b.numberOfChannels-1)).subarray(i,i+n),at-pos);i+=n;at+=n}}
+        while(pos<end)await send(Math.min(N,end-pos));done=end};
       for(const p of P){const put=async(track,src,cfg)=>{for await(const k of new M.EncodedPacketSink(track).packets())await src.add(k.clone({timestamp:Math.max(0,k.timestamp-p.t0+off)}),{decoderConfig:cfg})};
-        await Promise.all([put(p.v,vs,p.vc),as&&put(p.a,as,p.ac)]);off+=p.len;joins.push(off)}
+        await Promise.all([put(p.v,vs,p.vc),as&&(rc?lay(p):put(p.a,as,p.ac))]);off+=p.len;joins.push(off)}
     }else{
       note('clips differ, making again');const top=P.reduce((a,b)=>b.v.displayWidth*b.v.displayHeight>a.v.displayWidth*a.v.displayHeight?b:a).v,W=top.displayWidth,H=top.displayHeight,sr=P.find(p=>p.a)?.a.sampleRate||48000,br=Math.min(W,H)>1100?45e6:20e6;
       const vc=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9'],{width:W,height:H,bitrate:br}),ac=await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:1,sampleRate:sr,bitrate:192000});if(!vc||!ac)throw new Error('this browser cannot join these clips');
       const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{alpha:false}),vs=new M.CanvasSource(c,{codec:vc,bitrate:br,keyFrameInterval:2}),as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addVideoTrack(vs);out.addAudioTrack(as);await out.start();
       for(const p of P){
         const n=Math.round(p.len*sr),buf=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:sr});
-        if(p.a){const oc=new OfflineAudioContext(1,n,sr);for await(const{buffer:b,timestamp:t}of new M.AudioBufferSink(p.a).buffers()){const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start(Math.max(0,t-p.t0))}buf.copyToChannel((await oc.startRendering()).getChannelData(0),0)}
+        if(p.a){const oc=new OfflineAudioContext(1,n,sr);for await(const{buffer:b,timestamp:t}of heard(M,p.a)){const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start(Math.max(0,t-p.t0))}buf.copyToChannel((await oc.startRendering()).getChannelData(0),0)}
         await as.add(buf);
         for await(const x of new M.CanvasSink(p.v,{width:W,height:H,fit:'cover',poolSize:2}).canvases()){g.drawImage(x.canvas,0,0);await vs.add(off+Math.max(0,x.timestamp-p.t0),x.duration)}
         off+=n/sr;joins.push(off)}
