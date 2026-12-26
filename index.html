@@ -101,6 +101,7 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 .seg{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:15px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--solid);color:var(--onsolid);padding:12px 16px;border-radius:8px;z-index:9;font-size:15px}
 dialog{border:0;border-radius:12px;background:var(--panel);color:var(--ink);max-width:min(400px,calc(100vw - 32px));padding:20px}
+#adL button{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;width:100%;padding:6px 10px;min-height:60px;background:var(--bg);text-align:left}#adL i{width:36px;height:48px;border-radius:4px;background:#000 center/cover}#adL small{display:block;font-size:13px;opacity:.75;font-weight:400}
 #cdL button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;background:var(--bg);text-align:left}#cdL small{display:block;font-size:13px;opacity:.75;font-weight:400}#cdL b{font-weight:600}#cdL span:last-child{white-space:nowrap}
 dialog::backdrop{background:#000a}
 dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid)}
@@ -144,7 +145,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">16</b></div>
+  <div class="field"><span>Version</span><b id="ver">17</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -181,13 +182,17 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 </section>
 <input id="refind" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" tabindex="-1" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0">
 <div id="toast" role="status" hidden></div>
+<dialog id="ad" aria-labelledby="adT"><p id="adT" style="margin:0 0 4px;font-weight:600">Add a clip to the end</p><p class="soft" style="margin:0 0 12px">Then press and hold it to drag it where you want.</p>
+<div style="display:grid;gap:8px"><button id="adFilm" class="go">Film it now</button><label class="pick" style="background:var(--bg)"><span>Choose from your photos</span><input id="adFile" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm" multiple></label></div>
+<div id="adD"><p style="margin:16px 0 8px;font-weight:600">Or use one of your drafts</p><div id="adL" style="display:grid;gap:8px;max-height:34dvh;overflow:auto"></div></div><button id="adN" style="width:100%;margin-top:12px;background:none">Cancel</button></dialog>
+<dialog id="bd" aria-labelledby="bdT"><p id="bdT" style="margin:0 0 8px;font-weight:600">Adding your clip</p><progress id="bdP" max="1" value="0" style="width:100%"></progress><p class="soft" id="bdW" style="margin:8px 0 12px">Keep the app open until this is done.</p><button id="bdN" style="width:100%;background:var(--bg)">Stop</button></dialog>
 <dialog id="cd" aria-labelledby="cdT"><p id="cdT" style="margin:0 0 4px;font-weight:600">Which pauses should be cut?</p><p class="soft" style="margin:0 0 12px">This replaces your edits and clip order on this video. You can undo it.</p><div id="cdL" style="display:grid;gap:8px"></div><button id="cdN" style="width:100%;margin-top:16px;background:none">Cancel</button></dialog>
 <dialog id="ask"><p id="askT"></p><div class="row"><button id="askN">Cancel</button><button id="askY" class="main"></button></div></dialog>
 
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="16"</script>
+<script>window.VER="17"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -221,7 +226,7 @@ async function putParts(v,kind,blob){
 }
 async function getParts(v,kind){
   const m=v[kind==='out'?'outStored':'stored'];if(!m||!fdb)return null;const a=[];
-  try{for(let i=0;i<m.n;i++){const b=await ftx('readonly',s=>s.get(pk(v.id,kind,i)));if(!b)return null;a.push(new Blob([b]))}}catch(e){note('load failed',kind,e.name);return null}
+  try{for(let i=0;i<m.n;i++){const b=await ftx('readonly',s=>s.get(pk(v.id,m.k||kind,i)));if(!b)return null;a.push(new Blob([b]))}}catch(e){note('load failed',kind,e.name);return null}
   const b=new Blob(a,{type:m.type});return b.size===m.size?b:null;
 }
 const alive=async b=>{try{return!!b&&b.size>0&&(await b.slice(0,16).arrayBuffer()).byteLength>0}catch{return false}};
@@ -871,7 +876,7 @@ let hold=null,pinch=null;const pts=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(
 /* the playhead never moves: it stays in the middle and the timeline slides under it.
    Fully zoomed out, the video is half the width, so all of it stays in view wherever you are. */
 const ox=()=>hold!=null?hold:wave.clientWidth/2-pos*px;
-const fitPx=()=>(wave.clientWidth/2-14)/Math.max(.1,kept(cur)),fitted=()=>px<=fitPx()*1.03,clampPx=v=>clamp(v,Math.min(8,fitPx()),700);
+const PLUS=44,plusOn=()=>!vo&&!ovm&&!rec&&!lift,fitPx=()=>(wave.clientWidth/2-PLUS-16)/Math.max(.1,kept(cur)),fitted=()=>px<=fitPx()*1.03,clampPx=v=>clamp(v,Math.min(8,fitPx()),700);
 const onIdx=()=>cur.segs.flatMap((s,i)=>s.on?[i]:[]);
 const at=e=>{const L=lay().filter(l=>cur.segs[l.i].on);if(!L.length)return null;const l=L.find(l=>e<l.e1-1e-4);if(l)return{i:l.i,t:cur.segs[l.i].a+Math.max(0,e-l.e0)};const z=L.at(-1);return{i:z.i,t:cur.segs[z.i].b-.03}};
 const snap=()=>JSON.stringify({s:cur.segs,vo:cur.vo||[],ov:cur.ov||[]}),unsnap=x=>{x=JSON.parse(x);if(Array.isArray(x))cur.segs=x;else{cur.segs=x.s;cur.vo=x.vo;cur.ov=x.ov||[]}vsel=null;if(!oq())osel=null};
@@ -1030,6 +1035,7 @@ function paint(){
     if(q.flag){g.fillStyle=HOT;g.beginPath();g.arc(Math.max(a,0)+7,7,4.5,0,7);g.fill()}
     if(i===sel&&!ovm){const big=trim&&b-a>=GRIP;g.fillStyle=HOT;if(big)for(const e of[a,b])box(e-7,TOP,14,ch,5);g.fillRect(a,TOP,b-a,3);g.fillRect(a,bot-3,b-a,3);if(big){g.fillStyle='#fff';for(const e of[a,b])g.fillRect(e-1,mid-9,2,18)}}
   });
+  if(plusOn()){const X=x(kept(cur))+7;if(X<W){g.fillStyle=panel;box(X,TOP,PLUS,ch,8);g.fillStyle=ink;g.fillRect(X+PLUS/2-9,mid-1.25,18,2.5);g.fillRect(X+PLUS/2-1.25,mid-9,2.5,18)}}
   S.forEach((q,i)=>{if(q.on)return;const X=x(L[i].e0);if(X<-9||X>W+9)return;const me=i===sel; /* marker: something was cut at this join */
     g.fillStyle=q.flag||me?HOT:soft;box(X-(me?8:5),H-18,me?16:10,me?16:10,me?8:5);if(me){g.fillStyle='#fff';box(X-3,H-13,6,6,3)}});
   if(ovLane()){ /* videos and photos on top, on their own layer */
@@ -1083,6 +1089,7 @@ wave.onpointerdown=e=>{
   if(Y>hb&&Y<hb+ovLane()){const E=eAt(X),w=20/px,m=oq();let side=null;if(m){const s=voStart(m),z=Math.min(kept(cur),s+voLen(m)),ds=Math.abs(E-s),de=Math.abs(E-z);if((z-s)*px>=GRIP&&Math.min(ds,de)<w)side=ds<de?'s':'e'}
     const q=side?m:ovOrder(ovs(),cur.segs).findLast(o=>{const s=voStart(o);return E>=s&&E<s+voLen(o)});drag={x:X,pos,ox:ox(),moved:false,lane:'ov',hit:q};if(q&&q.k===osel&&ovm)Object.assign(drag,{ov:JSON.stringify(cur.ov),k:q.k,end:side,e:voStart(q)});return}
   if(Y>hb){const q=voHit(eAt(X));drag={x:X,pos,moved:false,lane:true,hit:q};if(q&&vo&&q===vsel)Object.assign(drag,{vo:q,was:q.at,e:voStart(q)});return}
+  if(plusOn()&&Y<hb-20&&X>ox()+kept(cur)*px+(trim?16:4)&&X<ox()+kept(cur)*px+PLUS+14){drag={x:X,pos,ox:ox(),moved:false,plus:true};return}
   const s=cur.segs[sel],l=lay()[sel],E=eAt(X),w=20/px,ds=Math.abs(E-l.e0),de=Math.abs(E-l.e1),low=Y>hb-24,grip=(l.e1-l.e0)*px>=GRIP;
   drag={x:X,low,pos,ox:ox(),moved:false,side:trim&&s.on&&grip&&!low&&Math.min(ds,de)<w?(ds<=de&&!(E>l.e1)?'s':'e'):null,before:JSON.stringify(cur.segs),sel};
   if(!drag.side&&!low&&!vo&&!ovm)drag.t=setTimeout(()=>{if(drag&&!drag.moved)liftClip()},380);
@@ -1105,6 +1112,7 @@ const lay0=d=>{let e=0;const S=JSON.parse(d.before);for(let i=0;i<=d.sel;i++)if(
 wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;if(!trim)sel=at(pos)?.i??sel;paint()}return}hold=null;const d=drag,f=lift;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);const[X]=local(e);
   if(d.ov&&d.moved){const n=cur.ov,p=pos;cur.ov=JSON.parse(d.ov);pos=d.pos;voChange(()=>{cur.ov=ovOrder(n,cur.segs)});if(d.end)seekE(p);paint();return}
   if(d.lane==='ov'&&!d.moved){if(d.hit){ovm=true;vo=trim=false;vsel=null;osel=d.hit.k;const s=voStart(d.hit);if(pos<s||pos>=s+voLen(d.hit))seekE(s+.02)}else{osel=null;seekE(eAt(X))}paint();return}
+  if(d.plus&&!d.moved)return addAsk();
   if(d.lane&&d.lane!=='ov'&&!d.moved){if(d.hit)ovm=false,osel=null;if(d.hit){vo=true;trim=false;vsel=d.hit}else{vsel=null;seekE(eAt(X))}paint();return}
   if(d.vo){const t=d.vo.at;d.vo.at=d.was;voChange(()=>{const q=d.vo;q.at=t;cur.vo.sort((a,b)=>voStart(a)-voStart(b))});vsel=d.vo;paint();return}
   if((vo||ovm)&&!d.moved){vsel=null;osel=null;seekE(eAt(X));sel=at(pos)?.i??sel;paint();return}
@@ -1120,7 +1128,7 @@ wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;
 /* trackpad: pinch zooms, two-finger swipe scrolls */
 wave.addEventListener('wheel',e=>{if(!cur||rec)return;e.preventDefault();halt();const[X]=local(e);if(e.ctrlKey||e.metaKey)zoomAt({px,pos,e:eAt(X)},Math.exp(-e.deltaY*.01),X);else seekE(pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/px);if(!trim)sel=at(pos)?.i??sel;paint()},{passive:false});
 wave.onpointercancel=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size)pinch=null;return}hold=null;const d=drag;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);if(d.vo)d.vo.at=d.was;if(d.ov)cur.ov=JSON.parse(d.ov);if(d.side){cur.segs=JSON.parse(d.before);sel=d.sel;show(sel)}else paint()};
-addEventListener('keydown',e=>{if(!cur||rec||$('ask').open||$('cd').open||$('od').open||$('vd').open||/INPUT|SELECT/.test(e.target.tagName))return;
+addEventListener('keydown',e=>{if(!cur||rec||$('ask').open||$('ad').open||$('bd').open||$('cd').open||$('od').open||$('vd').open||/INPUT|SELECT/.test(e.target.tagName))return;
   if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();halt();trim=false;seekE(pos+(e.key==='ArrowLeft'?-.1:.1));sel=at(pos)?.i??sel;paint()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
@@ -1203,7 +1211,7 @@ function camDraw(){
   $('rec').disabled=!rec&&(!film.ready||busy);$('rec').className=rec?'on':'';$('rec').setAttribute('aria-label',rec?'Stop recording':'Record');
   $('camFlip').style.visibility=$('camQ').style.visibility=rec?'hidden':'visible'; /* keep the space, so the picture does not move when recording starts */$('camFlip').textContent=film.dead?'Restart camera':set.camF==='user'?'Back camera':'Front camera';
   const w=cv.videoWidth,h=cv.videoHeight;$('camQ').textContent=film.ready&&w?`${Math.min(w,h)>=2160?'4K':Math.min(w,h)+'p'} picture`:FQ[set.camQ].name;
-  $('camNext').hidden=$('camDone').hidden=rec||!n;$('camNext').disabled=$('camDone').disabled=busy;$('camX').disabled=rec||busy;
+  $('camDone').hidden=rec||!n;$('camNext').hidden=rec||!n||!!v.addTo;$('camNext').disabled=$('camDone').disabled=busy;$('camX').disabled=rec||busy;
   $('camOwn').hidden=!film.dead||rec||busy;$('camFile').setAttribute('capture',set.camF);
   $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':n?'Record more, or tap a line at the top to watch a clip.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
 }
@@ -1269,7 +1277,7 @@ async function joinTakes(blobs,up){
       let best=90;try{const c=await new M.CanvasSink(P[0].v,{poolSize:1}).getCanvas(await P[0].v.getFirstTimestamp());if(c&&up.pic)best=[90,270].sort((x,y)=>unlike(up.pic,thumb(c.canvas,0,0,x))-unlike(up.pic,thumb(c.canvas,0,0,y)))[0]}catch(e){note('turn check',e.message)}
       turned=best;rot=(rot+best)%360}
     const bytes=d=>d?[...new Uint8Array(d.buffer||d,d.byteOffset||0,d.byteLength)].join():'',sig=p=>[p.vc?.codec,p.v.codedWidth,p.v.codedHeight,p.v.rotation,bytes(p.vc?.description),p.a?.codec,p.ac?.sampleRate,p.ac?.numberOfChannels,bytes(p.ac?.description)].join('|');
-    const same=P.every(p=>sig(p)===sig(P[0])),G=gather(M);let off=0;const joins=[];
+    const same=P.every(p=>sig(p)===sig(P[0]))&&!up?.flip?.some(Boolean),G=gather(M),all=P.reduce((n,p)=>n+p.len,0);let off=0;const joins=[];
     out=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:G.target});
     if(same){
       /* the picture is copied as it is. The sound is laid down again without holes, so no player can let it slip */
@@ -1283,22 +1291,73 @@ async function joinTakes(blobs,up){
         for await(const{buffer:b,timestamp:t}of heard(M,p.a)){let at=base+Math.round((t-p.t0)*sr),i=0;if(at<pos){i=pos-at;at=pos}
           while(i<b.length&&at<end){while(at>=pos+N)await send(N);const n=Math.min(b.length-i,pos+N-at,end-at);for(let c=0;c<ch;c++)buf[c].set(b.getChannelData(Math.min(c,b.numberOfChannels-1)).subarray(i,i+n),at-pos);i+=n;at+=n}}
         while(pos<end)await send(Math.min(N,end-pos));done=end};
-      for(const p of P){const put=async(track,src,cfg)=>{for await(const k of new M.EncodedPacketSink(track).packets())await src.add(k.clone({timestamp:Math.max(0,k.timestamp-p.t0+off)}),{decoderConfig:cfg})};
+      for(const p of P){const put=async(track,src,cfg)=>{for await(const k of new M.EncodedPacketSink(track).packets()){if(track===p.v)await up?.show?.((off+k.timestamp-p.t0)/all);await src.add(k.clone({timestamp:Math.max(0,k.timestamp-p.t0+off)}),{decoderConfig:cfg})}};
         await Promise.all([put(p.v,vs,p.vc),as&&(rc?lay(p):put(p.a,as,p.ac))]);off+=p.len;joins.push(off)}
     }else{
-      note('clips differ, making again');const top=P.reduce((a,b)=>b.v.displayWidth*b.v.displayHeight>a.v.displayWidth*a.v.displayHeight?b:a).v,W=top.displayWidth,H=top.displayHeight,sr=P.find(p=>p.a)?.a.sampleRate||48000,br=Math.min(W,H)>1100?45e6:20e6;
+      note('clips differ, making again');const top=up?.first?P[0].v:P.reduce((a,b)=>b.v.displayWidth*b.v.displayHeight>a.v.displayWidth*a.v.displayHeight?b:a).v,W=top.displayWidth,H=top.displayHeight,sr=P.find(p=>p.a)?.a.sampleRate||48000,br=Math.min(W,H)>1100?45e6:20e6;
       const vc=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9'],{width:W,height:H,bitrate:br}),ac=await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:1,sampleRate:sr,bitrate:192000});if(!vc||!ac)throw new Error('this browser cannot join these clips');
       const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{alpha:false}),vs=new M.CanvasSource(c,{codec:vc,bitrate:br,keyFrameInterval:2}),as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addVideoTrack(vs);out.addAudioTrack(as);await out.start();
-      for(const p of P){
+      for(const[pi,p]of P.entries()){if(up?.flip?.[pi])g.setTransform(-1,0,0,1,W,0);else g.setTransform(1,0,0,1,0,0);
         const n=Math.round(p.len*sr),buf=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:sr});
         if(p.a){const oc=new OfflineAudioContext(1,n,sr);for await(const{buffer:b,timestamp:t}of heard(M,p.a)){const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start(Math.max(0,t-p.t0))}buf.copyToChannel((await oc.startRendering()).getChannelData(0),0)}
         await as.add(buf);
-        for await(const x of new M.CanvasSink(p.v,{width:W,height:H,fit:'cover',poolSize:2}).canvases()){g.drawImage(x.canvas,0,0);await vs.add(off+Math.max(0,x.timestamp-p.t0),x.duration)}
+        for await(const x of new M.CanvasSink(p.v,{width:W,height:H,fit:'cover',poolSize:2}).canvases()){g.drawImage(x.canvas,0,0);await vs.add(off+Math.max(0,x.timestamp-p.t0),x.duration);await up?.show?.((off+x.timestamp-p.t0)/all)}
         off+=n/sr;joins.push(off)}
     }
     await out.finalize();const tall=turned?[P[0].v.displayHeight,P[0].v.displayWidth]:[P[0].v.displayWidth,P[0].v.displayHeight];
-    return{blob:await G.blob(),joins:joins.slice(0,-1),info:{dur:off,w:tall[0],h:tall[1],codec:P[0].v.codec,turned}};
+    return{blob:await G.blob(),joins:joins.slice(0,-1),parts:P.map((p,i)=>({t0:p.t0,from:i?joins[i-1]:0,to:joins[i]})),info:{dur:off,w:tall[0],h:tall[1],codec:P[0].v.codec,turned}};
   }catch(e){try{await out?.cancel()}catch{}throw e}finally{ins.forEach(i=>i.dispose())}
+}
+/* ---------- adding a clip to the end of a video ----------
+   The new clip is joined onto the recording itself, so afterwards it is a clip like any other. Everything already there keeps its place.
+   L holds {blob, flip: how it should look, d: the draft it came from}. Nothing of the video changes until all of it is ready and stored */
+const shiftAll=(o,d)=>{const m=s=>{s.a=Math.max(0,s.a+d);s.b+=d;for(const k of['w','alt'])if(s[k]){s[k].a+=d;s[k].b+=d}};(Array.isArray(o)?o:o.s).forEach(m);for(const k of['vo','ov'])for(const q of o[k]||[])q.at+=d;return o};
+async function still(f,W,H){ /* a photo as three seconds of video */
+  const u=URL.createObjectURL(f),im=new Image(),M=await lib();try{im.src=u;await im.decode();const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{alpha:false}),k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+    const vc=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9'],{width:W,height:H,bitrate:2e7});if(!vc)throw new Error('this browser cannot make video');const out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()}),v=new M.CanvasSource(c,{codec:vc,bitrate:2e7,keyFrameInterval:2});out.addVideoTrack(v);await out.start();for(let i=0;i<90;i++)await v.add(i/30,1/30);await out.finalize();return new Blob([out.target.buffer],{type:'video/mp4'})}finally{URL.revokeObjectURL(u)}
+}
+const isPhoto=f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name||'');
+let adding=false;
+async function addOn(v,L){
+  if(adding||cur!==v||!L.length)return false;adding=true;halt();if(vo||ovm)layer('');let stop=false,lock,last=0,held=false,newK=null;const D=$('bd');$('bdT').textContent=L.length>1?`Adding ${L.length} clips`:'Adding your clip';$('bdP').value=0;$('bdN').disabled=false;$('bdN').onclick=()=>{stop=true;$('bdN').disabled=true};D.oncancel=e=>e.preventDefault();D.showModal();
+  const check=()=>{if(stop)throw Object.assign(new Error('stopped'),{stopped:true})},step2=async p=>{check();const n=performance.now();if(n-last>120){last=n;$('bdP').value=clamp(p,0,1);await wait(0)}};
+  try{
+    try{lock=await navigator.wakeLock?.request('screen')}catch{}
+    while(busy){check();await wait(200)}busy=held=true;if(!await ensure(v))throw new Error('the saved copy of this video is gone');
+    const even=x=>Math.round(x/2)*2,B=[v.file],F=[false];for(const x of L){B.push(isPhoto(x.blob)?await still(x.blob,even(v.w),even(v.h)):x.blob);F.push(!!x.flip!==!!v.flip);check()}
+    const R=await joinTakes(B,{first:true,flip:F,show:p=>step2(p*.85)}),M=await lib(),inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(R.blob)}),n={dur:0};
+    try{n.dur=await inp.computeDuration();const a=await inp.getPrimaryAudioTrack();if(a)await hearAll(n,a,p=>{$('bdP').value=.85+p*.1})}finally{inp.dispose()}check();
+    /* how each new clip sits in the longer recording */
+    const d0=-R.parts[0].t0,joins=(v.joins||[]).map(j=>j+d0),S=[];
+    L.forEach((x,i)=>{const p=R.parts[i+1];joins.push(p.from);
+      if(x.d){const k=p.from-p.t0;joins.push(...(x.d.joins||[]).map(j=>j+k));const c=shiftAll(JSON.parse(JSON.stringify(x.d.segs)),k);c.forEach(s=>delete s.flag);c[0].a=c[0].a<p.from+.05?p.from:c[0].a;c.at(-1).b=Math.min(c.at(-1).b,p.to);S.push(...c);return}
+      let a=p.from,b=p.to;if(set.auto&&n.lv&&!isPhoto(x.blob)){const on=findCuts(n.lv.slice(Math.round(a/HOP),Math.round(b/HOP)),b-a,set).filter(s=>s.on);if(on.length){b=Math.min(p.to,a+on.at(-1).b);a+=on[0].a}}
+      if(a-p.from>EPS)S.push({a:p.from,b:a,on:false});else a=p.from;const tail=p.to-b>EPS;S.push({a,b:tail?b:p.to,on:true});if(tail)S.push({a:b,b:p.to,on:false})});
+    let stored=v.stored;
+    if(fdb){newK='s'+Date.now().toString(36);let k=0;for(let o=0;o<R.blob.size;o+=PIECE){const b=await R.blob.slice(o,o+PIECE).arrayBuffer();await ftx('readwrite',t=>t.put(b,pk(v.id,newK,k)));k++;await step2(.95+.05*o/R.blob.size)}stored={n:k,size:R.blob.size,type:'video/mp4',k:newK}}
+    if(!vids.includes(v)||cur!==v)throw new Error('the video was closed');$('bdN').disabled=true;
+    /* everything is ready: change over in one go */
+    const oldK=v.stored?v.stored.k||'src':null,first=v.segs.length;if(Math.abs(d0)>1e-6){shiftAll({s:v.segs,vo:v.vo,ov:v.ov},d0);for(const k of['undo','redo'])v[k]=v[k].map(x=>JSON.stringify(shiftAll(JSON.parse(x),d0)))}
+    const before=snap();Object.assign(v,{file:R.blob,stored,dur:n.dur,lv:n.lv||null,fp:n.fp||null,joins,segs:[...v.segs,...S]});v.undo.push(before);v.redo=[];sel=0;touched();await saveMeta(v);newK=null;if(oldK&&oldK!==stored?.k)delParts(v.id,oldK);
+    await edit(v);const i=v.segs.findIndex((s,k)=>k>=first&&s.on);px=fitPx();if(i>=0)show(i);note('added to the end',L.length,R.info.dur.toFixed(1));
+    toast(`Added to the end. Press and hold ${L.length>1?'a clip':'it'}, then drag it where you want.`);return true;
+  }catch(e){if(newK)delParts(v.id,newK);if(!e.stopped)note('add failed',e.name,e.message);toast(e.stopped?'Stopped. Your video is as it was.':/quota|storage/i.test(e.name+e.message)?'There is not enough room on this device to add it. Your video is as it was.':'That could not be added. Your video is as it was. '+(document.hidden||hidden?'Keep the app open while it works.':'Try a different one.'));return false}
+  finally{adding=false;if(held)busy=false;D.close();try{lock?.release()}catch{}pump()}
+}
+function addAsk(){
+  if(!cur||adding||rec)return;halt();const v=cur,L=vids.filter(x=>x!==v&&x.segs&&!x.addTo&&kept(x)>.1&&!/cutting|exporting|queued|missing|filming|joining|waiting/.test(x.status)).reverse();
+  $('adD').hidden=!L.length;$('adL').replaceChildren(...L.map(d=>{const b=el('button'),t=el('i'),m=el('span');if(d.thumb)t.style.backgroundImage=`url(${d.thumb})`;const c=d.segs.filter(s=>s.on).length;m.append(d.name,el('small','',`${fmt(kept(d))}, ${c} ${c>1?'clips':'clip'}`));b.append(t,m);
+    b.onclick=async()=>{$('ad').close();if(!await ensure(d)){lost(d);return toast('The saved copy of that draft is gone.')}await addOn(v,[{blob:d.file,flip:d.flip,d}])};return b}));
+  $('ad').showModal();
+}
+$('adN').onclick=()=>$('ad').close();
+$('adFile').onchange=async e=>{const F=[...e.target.files],v=cur;e.target.value='';$('ad').close();if(F.length&&v)await addOn(v,F.map(f=>({blob:f,flip:isPhoto(f)?false:set.flip})))};
+$('adFilm').onclick=()=>{const v=cur;$('ad').close();if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');shut();camOpen({...newFilm(),name:`Clip for ${v.name}`,addTo:v.id})};
+/* clips filmed for a video that is already there */
+async function finishOnto(v,t){
+  v.status='joining';draw();let ok=false;
+  try{const L=[];for(const k of v.takes)L.push({blob:await takeBlob(v,k,v.live),flip:t.flip});await edit(t);ok=cur===t&&await addOn(t,L)}catch(e){note('add failed',e.name,e.message)}
+  if(ok)await forget(v);else{v.status='filming';v.err='Not added yet. Tap Finish to try again.';saveMeta(v)}draw();
 }
 let lookUrl='';
 function lookEnd(){rv.pause();rv.removeAttribute('src');rv.load();URL.revokeObjectURL(lookUrl);lookUrl='';if(film)film.look=null}
@@ -1321,10 +1380,10 @@ function camOpen(v){
   if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');
   film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();if(mix)freshPlayer();camStart();$('camX').focus({preventScroll:true});
 }
-async function camClose(){if(film?.rec||film?.saving)return;goneFor(film);lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v)}
+async function camClose(){if(film?.rec||film?.saving)return;const home=film?.v.addTo&&!pend.includes(film.v)?vids.find(x=>x.id===film.v.addTo):null;goneFor(film);lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v);if(home&&!cur&&!film)edit(home)}
 /* clips become one ordinary video, then the pauses are cut like any other */
 async function finish(v){
-  if(v.status!=='filming'||!v.takes.length)return;v.status='joining';v.err='';draw();
+  if(v.status!=='filming'||!v.takes.length)return;if(v.addTo){const t=vids.find(x=>x.id===v.addTo&&x.segs&&!/cutting|exporting|queued|missing/.test(x.status));if(t)return finishOnto(v,t);delete v.addTo}v.status='joining';v.err='';draw();
   try{
     const bs=[];for(const t of v.takes)bs.push(await takeBlob(v,t,v.live));
     const r=bs.length>1?await joinTakes(bs):{blob:bs[0],joins:[]};if(!vids.includes(v))return;
