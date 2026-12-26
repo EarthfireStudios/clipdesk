@@ -142,7 +142,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">8</b></div>
+  <div class="field"><span>Version</span><b id="ver">9</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -182,7 +182,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="8"</script>
+<script>window.VER="9"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -577,19 +577,58 @@ let aim=null,going=false,tries=0,fixing=false,began=0,again=false,seen={t:-1,at:
 /* short record of what the player did, for Copy report */
 const logs=[],note=(...a)=>{logs.push((performance.now()/1000).toFixed(2)+' '+a.join(' '));if(logs.length>140)logs.shift()};
 const state=()=>`t${vid.currentTime.toFixed(2)} paused:${vid.paused} seeking:${vid.seeking} ready:${vid.readyState} net:${vid.networkState} sound:${gainN?mix.state:'direct'} ${((cur?.file?.size||0)/1e6).toFixed(0)}MB ${cur?.w}x${cur?.h}`;
-const jump=t=>{if(Math.abs(vid.currentTime-t)<.015)return;aim={t,at:performance.now()};vid.currentTime=t};
+const jump=t=>{if(Math.abs(vid.currentTime-t)<.015)return;aim={t,at:performance.now()};frame.n=0;ownStop(.06);vid.currentTime=t};
 const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen';$('voHear').textContent=going?'Stop':'Listen'};
-const halt=()=>{going=false;raw=false;stopE=null;voQuiet();vid.pause();label()};
+const halt=()=>{going=false;raw=false;stopE=null;voQuiet();ownStop();vid.pause();label()};
 /* the preview only goes through the sound mixer when a video is not at its original volume */
 let mix=null,gainN=null,limit=null,noMix=false;
+/* The video's own sound, played by the app instead of by the video. An iPhone that sends a video through the mixer loses step at every jump,
+   so the sound is read from the file and lined up with the picture that is really on screen, again after each jump */
+const PCS=2,OWNMAX=20;let own=null,frame={t:0,at:0,n:0},drift=[];
+function ownOpen(v){ownShut();if(!v.lv||!window.AudioDecoder||!window.EncodedAudioChunk||!vid.requestVideoFrameCallback)return;own={v,got:new Map(),line:Promise.resolve(),on:null,play:[],bad:false,jumps:0,fixes:0};const n=v.segs.filter(s=>s.on).slice(0,4);for(const s of n)ownGet(Math.floor(s.a/PCS))}
+function ownShut(){const o=own;own=null;if(!o)return;o.gone=true;ownStop(0,o);o.line.finally(()=>o.inp?.dispose())}
+function ownGet(i){
+  const o=own;if(!o||o.bad||i<0||i*PCS>=o.v.dur)return null;let x=o.got.get(i);if(x){o.got.delete(i);o.got.set(i,x);return x.b}
+  o.got.set(i,x={b:null});for(const k of o.got.keys()){if(o.got.size<=OWNMAX)break;o.got.delete(k)}
+  o.line=o.line.then(async()=>{if(o.gone||o.got.get(i)!==x)return;
+    const M=await lib();if(!o.at){o.inp=await open(o.v);o.at=await o.inp.getPrimaryAudioTrack();if(!o.at)throw new Error('no sound track')}
+    const sr=o.at.sampleRate,ch=Math.min(2,o.at.numberOfChannels),a=i*PCS,n=Math.round(PCS*sr),b=new AudioBuffer({length:n,numberOfChannels:ch,sampleRate:sr});
+    for await(const{buffer:q,timestamp:ts}of heard(M,o.at,a,a+PCS)){const k=Math.round((ts-a)*sr),f=Math.max(0,-k),e=Math.min(q.length,n-k);if(e>f)for(let c=0;c<ch;c++)b.copyToChannel(q.getChannelData(Math.min(c,q.numberOfChannels-1)).subarray(f,e),c,k+f)}
+    x.b=b}).catch(e=>{if(o.gone||o.bad)return;o.bad=true;note('own sound failed',e.name,e.message);if(own===o&&gainN?.own){ownStop();gainN.disconnect();gainN=null;if(!rec)vid.muted=false}});
+  return null}
+/* stop what is playing. After a cut, sound that is about to end by itself is left to finish */
+function ownStop(keep=0,o=own){if(!o)return;const now=mix?.currentTime||0;for(const p of o.play)if(p.end>now+keep){try{p.g.gain.cancelScheduledValues(now);p.g.gain.setTargetAtTime(0,now,.003);p.n.stop(now+.02)}catch{}}o.play=[];o.on=null;drift=[]}
+/* where the sound may run to without the picture having to jump */
+function ownEnd(){const S=cur.segs;let e=cur.dur;if(!raw){let k=pi;for(;;){const n=S.findIndex((s,i)=>i>k&&s.on);if(n<0||!near(S[k].b,S[n].a))break;k=n}e=S[k].b}return stopAt!=null?Math.min(e,stopAt):e}
+function ownSync(){
+  const o=own;if(!o||!gainN?.own||rec||!going)return;const now=performance.now(),i0=Math.floor((aim?aim.t:vid.currentTime)/PCS);
+  ownGet(i0);ownGet(i0+1);if(!raw){const L=cur.segs;let c=0;for(let k=pi+1;k<L.length&&c<3;k++)if(L[k].on){c++;const q=Math.floor(L[k].a/PCS);ownGet(q);if((L[k].a/PCS)%1>.7)ownGet(q+1)}}
+  if(mix.state!=='running'||vid.paused||vid.seeking||aim||frame.n<1||now-frame.at>300){if(o.on&&(vid.paused||now-frame.at>300))ownStop();return}
+  const at=frame.t+(now-frame.at)/1000,late=Math.min(.12,mix.outputLatency||mix.baseLatency||0),c=mix.currentTime;
+  if(o.on){
+    /* the sound's place against the picture's */
+    if(frame.n!==o.seen){o.seen=frame.n;drift.push(o.on.t+(c-o.on.c)-late-at);if(drift.length>7)drift.shift()}
+    if(drift.length>=(o.on.sure?7:4)){const m=[...drift].sort((a,b)=>a-b)[drift.length>>1];if(Math.abs(m)>.04){o.fixes++;note('sound put right',(m*1000).toFixed(0)+' ms');ownStop()}else o.on.sure=true}
+  }
+  const end=ownEnd();
+  if(!o.on){const t=at+late+.012;if(t>=end-.005)return;if(!ownGet(Math.floor(t/PCS)))return;o.on={c:c+.012,t,to:t,sure:false};drift=[]}
+  while(o.on.to<end-1e-4&&o.on.to-(o.on.t+c-o.on.c)<1){
+    const a=o.on.to,i=Math.floor(a/PCS+1e-6),b=ownGet(i);if(!b)break;const e=Math.min(end,(i+1)*PCS),w=o.on.c+(a-o.on.t);
+    if(w<c-.005){o.on=null;break} /* it was not read in time: line up again */
+    const n=mix.createBufferSource(),v=mix.createGain(),z=w+e-a;n.buffer=b;n.connect(v).connect(gainN);
+    if(a===o.on.t){v.gain.setValueAtTime(0,w);v.gain.linearRampToValueAtTime(1,w+.006)}
+    if(e===end&&end<cur.dur-.01){v.gain.setValueAtTime(1,Math.max(w+.006,z-.006));v.gain.linearRampToValueAtTime(0,z)}
+    n.start(w,a-i*PCS,e-a);o.play.push({n,g:v,end:z});o.on.to=e;if(o.play.length>6)o.play.shift()}
+  if(o.on)o.on.limit=end;
+}
 function sound(){
-  if(rec)return;const v=cur?.gain||1,has=vos().length>0;session('playback');vid.muted=noMix&&has&&duckOf(cur)<.5;
+  if(rec)return;const v=cur?.gain||1,has=vos().length>0;session('playback');const mine=!!own&&!own.bad&&!noMix&&(!gainN||gainN.own);vid.muted=mine&&(v!==1||has||!!gainN)||noMix&&has&&duckOf(cur)<.5;
   if(!mix&&v===1&&!has)return;
   try{ /* all in one go inside the tap, before the video starts, so nothing is rewired while it plays */
     if(!mix){mix=new AudioContext();mix.onstatechange=()=>{note('sound',mix.state);if(going&&!rec&&(gainN||vos().length)&&mix.state!=='running')mix.resume().catch(()=>{})};
       limit=mix.createDynamicsCompressor();limit.threshold.value=-4;limit.ratio.value=20;limit.knee.value=2;limit.attack.value=.002;limit.release.value=.12;limit.connect(mix.destination)}
     if(mix.state!=='running')mix.resume().catch(()=>{});
-    if(!gainN&&!noMix&&(v!==1||has)){const src=mix.createMediaElementSource(vid);gainN=mix.createGain();src.connect(gainN).connect(limit)}
+    if(!gainN&&!noMix&&(v!==1||has)){gainN=mix.createGain();gainN.own=mine;if(!mine)mix.createMediaElementSource(vid).connect(gainN);gainN.connect(limit)}
     if(gainN){const t=v*(voActive()?duckOf(cur):1);gainN.to=t;gainN.gain.cancelScheduledValues(0);gainN.gain.value=t}
   }catch(e){note('sound failed',e.name,e.message)}
 }
@@ -597,7 +636,7 @@ function play(){
   Promise.resolve(vid.play()).catch(e=>{note('play refused',e.name,e.message);if(!cur||!going||e.name==='AbortError')return;
     if(e.name==='NotAllowedError'){halt();return toast('Ready. Press Play once more.')}rescue(e.message||e.name)});
 }
-function start(){sound();going=true;again=false;began=performance.now();seen={t:-1,at:began};label();note('start',state());play();loop()}
+function start(){sound();going=true;frame.n=0;again=false;began=performance.now();seen={t:-1,at:began};label();note('start',state());play();loop()}
 let raf=0;const loop=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
 /* playback broke. First a brand new player with plain sound, then a copy of the video held in memory, then say why */
 async function rescue(why){
@@ -607,7 +646,7 @@ async function rescue(why){
   const step=tries++;fixing=true;halt();
   try{
     let b=v.file;if(step===1)b=new Blob([await v.file.arrayBuffer()],{type:v.file.type||'video/mp4'});if(cur!==v)return;
-    if(gainN){noMix=true;gainN=null;if((v.gain||1)!==1)toast('The preview is back to its recorded volume so it can play. Your export will still be louder.')}
+    if(gainN){noMix=true;ownStop();gainN=null;if((v.gain||1)!==1)toast('The preview is back to its recorded volume so it can play. Your export will still be louder.')}
     const old=vid;vid=old.cloneNode(false);vid.removeAttribute('src');wire();old.onpause=old.onended=old.onerror=old.onloadedmetadata=null;old.replaceWith(vid);old.pause();old.removeAttribute('src');old.load();
     URL.revokeObjectURL(url);url=URL.createObjectURL(b);
     await new Promise((ok,no)=>{vid.onloadedmetadata=ok;fail=no;vid.src=url;vid.load();setTimeout(()=>no(new Error('the video took too long to load')),10000)});
@@ -629,7 +668,7 @@ const session=t=>{try{const a=navigator.audioSession;if(a&&a.type!==t){a.type=t;
 async function capture(c){const T=['play-and-record','auto','play-and-record','auto'];for(let i=0;;i++){session(T[i]);try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){note('capture',T[i],e.name);if(e.name!=='InvalidStateError'||i===T.length-1)throw e;await wait(350)}}}
 /* using the microphone can leave the old sound mixer silent, so start again with a new player and mixer */
 function freshPlayer(){
-  voQuiet();const old=vid;vid=old.cloneNode(false);vid.removeAttribute('src');vid.muted=false;wire();old.onpause=old.onended=old.onerror=old.onloadedmetadata=null;old.replaceWith(vid);old.pause();old.removeAttribute('src');old.load();
+  voQuiet();ownStop();const old=vid;vid=old.cloneNode(false);vid.removeAttribute('src');vid.muted=false;wire();old.onpause=old.onended=old.onerror=old.onloadedmetadata=null;old.replaceWith(vid);old.pause();old.removeAttribute('src');old.load();
   if(mix){mix.onstatechange=null;mix.close().catch(()=>{})}mix=gainN=limit=null;noMix=false;aim=null;if(cur){vid.onloadedmetadata=()=>{const h=at(pos);if(h)jump(h.t)};vid.src=url;vid.load()}
 }
 const voAuto=q=>{const m=cur.voices[q.id];return autoGain({lv:m.lv,segs:[{a:q.a,b:q.b,on:true}]})};
@@ -729,12 +768,12 @@ function seekE(e){pos=Math.max(0,Math.min(kept(cur),e));const h=at(pos);if(h){pi
 function show(i){sel=i;pi=i;pos=lay()[i].e0;jump(cur.segs[i].a+.001);paint()}
 async function edit(v){
   if(!v)return;if(!v.file){toast('Opening.');if(!await ensure(v)){shutIf();lost(v);return toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}$('toast').hidden=true}
-  cur=v;$('ed').hidden=false;$('ed').classList.remove('big');$('big').textContent='Full view';$('edName').textContent=v.name;URL.revokeObjectURL(url);url=URL.createObjectURL(v.file);vid.src=url;vid.load();
+  cur=v;$('ed').hidden=false;$('ed').classList.remove('big');$('big').textContent='Full view';$('edName').textContent=v.name;URL.revokeObjectURL(url);url=URL.createObjectURL(v.file);vid.src=url;vid.load();ownOpen(v);
   const f=v.segs.findIndex(s=>s.flag);stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;vo=false;vsel=null;label();for(const q of v.vo||[])voLoad(v,q.id).then(b=>{if(!b&&cur===v)toast('A voiceover on this video is no longer stored here. Delete it and record it again.')});note('open',v.name.length,'gain',v.gain||1);
   const i=f>=0?f:Math.max(0,v.segs.findIndex(s=>s.on));vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
 }
 const shutIf=()=>{if(cur)shut()};
-function shut(){if(rec)voStop();halt();session('auto');vbuf.clear();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
+function shut(){if(rec)voStop();halt();ownShut();session('auto');vbuf.clear();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
 function change(fn){
   const before=snap();fn();if(snap()===before)return false;
   cur.undo.push(before);if(cur.undo.length>60)cur.undo.shift();cur.redo=[];touched();return true;
@@ -802,9 +841,9 @@ $('fit').onclick=()=>{if(!fitted()){px=fitPx();paint();return}const s=cur.segs[s
 $('play').onclick=()=>{if(going)return halt();trim=false;raw=false;stopAt=null;const k=kept(cur);if(!k)return;seekE(pos>=k-.05?0:pos);start()};
 /* how far the picture trails the sound's clock while playing, for the report */
 let slip=[];
-function slipNote(){if(slip.length>5){const a=slip.map(x=>x*1000).sort((x,y)=>x-y);note('picture behind clock, ms: usual',a[a.length>>1].toFixed(0),'most',a.at(-1).toFixed(0),'least',a[0].toFixed(0),'mixer',mix?`${mix.sampleRate} ${((mix.baseLatency||0)*1000).toFixed(0)}+${((mix.outputLatency||0)*1000).toFixed(0)}`:'none')}slip=[]}
+function slipNote(){if(slip.length>5){const a=slip.map(x=>x*1000).sort((x,y)=>x-y);note('picture behind clock, ms: usual',a[a.length>>1].toFixed(0),'most',a.at(-1).toFixed(0),'least',a[0].toFixed(0),'jumps put right',own?.fixes??'-','own sound',!!gainN?.own,'mixer',mix?`${mix.sampleRate} ${((mix.baseLatency||0)*1000).toFixed(0)}+${((mix.outputLatency||0)*1000).toFixed(0)}`:'none')}slip=[]}
 function wire(){
-  const me=vid;if(me.requestVideoFrameCallback){const f=(now,m)=>{if(vid!==me)return;if(going&&!me.paused&&!me.seeking&&slip.length<4000)slip.push(me.currentTime-m.mediaTime);me.requestVideoFrameCallback(f)};me.requestVideoFrameCallback(f)}
+  const me=vid;if(me.requestVideoFrameCallback){const f=(now,m)=>{if(vid!==me)return;if(!me.seeking&&!me.paused&&(!aim||Math.abs(m.mediaTime-aim.t)<.6)){if(m.mediaTime>frame.t||!frame.n)frame.n++;frame.t=m.mediaTime;frame.at=Math.max(now,m.expectedDisplayTime||0)}if(going&&!me.paused&&!me.seeking&&slip.length<4000)slip.push(me.currentTime-m.mediaTime);me.requestVideoFrameCallback(f)};me.requestVideoFrameCallback(f)}
   vid.onpause=()=>{slipNote();note('paused',going?'unasked':'ok');
     if(!vid.paused||fixing||vid.ended||!going)return;if(rec&&again)return voStop(); /* an old pause can arrive after a new start */
     if(!again&&performance.now()-began<2000){again=true;return play()}
@@ -835,7 +874,7 @@ function tick(){
     if(landed&&!vid.seeking){landed=false;const c=clock();if(c!=null)lag=clamp(lag+(c-pos)*.5,0,.6)}
     if(stopE!=null&&pos>=stopE-.02){halt();paint();return}
   }
-  voSync();
+  voSync();ownSync();
   paint();loop();
 }
 const probe=document.body.appendChild(el('i'));probe.hidden=true;
