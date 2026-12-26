@@ -142,6 +142,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
+  <div class="field"><span>Version</span><span class="soft">Dec 26, f8c4</span></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
   <p class="soft small">Videos stay in this browser on this device and are not uploaded. Your browser can clear them, so keep your originals.</p>
@@ -180,6 +181,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
+<script>window.VER="Dec 26, f8c4"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -597,7 +599,14 @@ let vo=false,vsel=null,rec=null,stopE=null,lag=.12,landed=false;const vbuf=new M
 const vos=()=>cur?.vo||[],voLen=q=>q.b-q.a,duckOf=v=>DUCK[v.duck||'low'];
 const outAt=(S,t)=>{let e=0,m=null;for(const s of S){if(t>=s.a-1e-6&&t<s.b-1e-6){if(s.on)return e+Math.max(0,t-s.a);m??=e}if(s.on)e+=s.b-s.a}return m??(S.some(s=>t<s.b)?0:e)};
 const voStart=q=>outAt(cur.segs,q.at),voHit=e=>vos().find(q=>{const s=voStart(q);return e>=s&&e<s+voLen(q)});
-const session=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch{}};
+const session=t=>{try{const a=navigator.audioSession;if(a&&a.type!==t){a.type=t;note('session',a.type)}}catch(e){note('session refused',t,e.name)}};
+/* an iPhone set to playback only refuses the microphone, and can take a moment to change over */
+async function capture(c){const T=['play-and-record','auto','play-and-record','auto'];for(let i=0;;i++){session(T[i]);try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){note('capture',T[i],e.name);if(e.name!=='InvalidStateError'||i===T.length-1)throw e;await wait(350)}}}
+/* using the microphone can leave the old sound mixer silent, so start again with a new player and mixer */
+function freshPlayer(){
+  voQuiet();const old=vid;vid=old.cloneNode(false);vid.removeAttribute('src');vid.muted=false;wire();old.onpause=old.onended=old.onerror=old.onloadedmetadata=null;old.replaceWith(vid);old.pause();old.removeAttribute('src');old.load();
+  if(mix){mix.onstatechange=null;mix.close().catch(()=>{})}mix=gainN=limit=null;noMix=false;aim=null;if(cur){vid.onloadedmetadata=()=>{const h=at(pos);if(h)jump(h.t)};vid.src=url;vid.load()}
+}
 const voAuto=q=>{const m=cur.voices[q.id];return autoGain({lv:m.lv,segs:[{a:q.a,b:q.b,on:true}]})};
 const loudness=d=>{const n=Math.ceil(d.length/480),o=new Uint8Array(n);for(let i=0;i<n;i++){let s=0,k=0;for(let j=i*480;j<Math.min(d.length,i*480+480);j++){s+=d[j]*d[j];k++}o[i]=Math.max(0,Math.min(90,90+10*Math.log10(s/k+1e-10)))}return o};
 /* any sound file to plain samples */
@@ -654,10 +663,10 @@ function voSync(){
 async function voRecord(){
   if(rec)return voStop();if(!kept(cur))return;halt();trim=false;const v=cur;let e=pos>=kept(v)-.3?0:pos;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('The microphone is not available here. Use Add audio instead.');
-  const R=rec={e,t0:0,chunks:[]};seekE(e);paint();session('play-and-record');
-  const off=m=>{R.stream?.getTracks().forEach(t=>t.stop());if(rec===R)rec=null;$('count').hidden=true;session('playback');vid.muted=false;if(m)toast(m);if(cur)paint()};
+  const R=rec={e,t0:0,chunks:[]};seekE(e);paint();freshPlayer();
+  const off=m=>{R.stream?.getTracks().forEach(t=>t.stop());if(rec===R)rec=null;$('count').hidden=true;session('auto');freshPlayer();if(m)toast(m);if(cur)paint()};
   try{
-    R.stream=await navigator.mediaDevices.getUserMedia({audio:set.micPlain||{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(rec!==R||cur!==v)return off();
+    R.stream=await capture({audio:set.micPlain||{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(rec!==R||cur!==v)return off();
     for(let k=3;k;k--){$('count').textContent=k;$('count').hidden=false;await wait(700);if(rec!==R||cur!==v)return off()}
     $('count').hidden=true;const type=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));
     const r=R.r=new MediaRecorder(R.stream,{...(type&&{mimeType:type}),audioBitsPerSecond:192000});r.ondataavailable=x=>{if(x.data?.size)R.chunks.push(x.data)};
@@ -700,7 +709,7 @@ async function edit(v){
   const i=f>=0?f:Math.max(0,v.segs.findIndex(s=>s.on));vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
 }
 const shutIf=()=>{if(cur)shut()};
-function shut(){if(rec)voStop();halt();vbuf.clear();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
+function shut(){if(rec)voStop();halt();session('auto');vbuf.clear();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
 function change(fn){
   const before=snap();fn();if(snap()===before)return false;
   cur.undo.push(before);if(cur.undo.length>60)cur.undo.shift();cur.redo=[];touched();return true;
@@ -749,7 +758,7 @@ const setBig=b=>{$('ed').classList.toggle('big',b);$('big').textContent=b?'Show 
 $('big').onclick=()=>setBig(!$('ed').classList.contains('big'));
 $('opts').onclick=()=>{halt();$('ren').value=cur.name;$('raw').hidden=!cur.filmed;$('od').showModal()};
 $('od').onclose=()=>{const n=$('ren').value.trim();if(cur&&n&&n!==cur.name){cur.name=n;$('edName').textContent=n;saveMeta(cur);draw()}};
-$('rep').onclick=$('rep2').onclick=async()=>{const x=['Clip Desk playback report',navigator.userAgent,state(),...logs].join('\n');try{await navigator.clipboard.writeText(x);toast('Copied. Paste it into your chat with Claude.')}catch{toast('Could not copy. Send a screenshot of this instead: '+state()+' '+logs.slice(-3).join(', '))}$('od').close()};
+$('rep').onclick=$('rep2').onclick=async()=>{const x=['Clip Desk playback report',window.VER||'',navigator.userAgent,`session ${navigator.audioSession?.type}, mic mode ${set.micPlain?'ordinary':'clean'}`,state(),...logs].join('\n');try{await navigator.clipboard.writeText(x);toast('Copied. Paste it into your chat with Claude.')}catch{toast('Could not copy. Send a screenshot of this instead: '+state()+' '+logs.slice(-3).join(', '))}$('od').close()};
 $('renOk').onclick=()=>$('od').close();$('ren').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('od').close()}};
 $('recut').onclick=$('auto').onclick=async()=>{halt();$('od').close();if(!await ask('Replace your edits and clip order on this video with fresh automatic cuts? You can undo this.','Auto cut')||!cur)return;
   const v=cur;if(set.rep&&!v.fp&&v.lv){ /* added before Clip Desk could hear repeats */
@@ -923,26 +932,26 @@ let ears=null,micT=0;
 function micWatch(f,s){
   clearInterval(micT);const t=s.getAudioTracks()[0],c=t?.getSettings?.()||{};note('mic',t?t.readyState:'none','muted',t?.muted,'ordinary',!!set.micPlain,c.sampleRate,'echo',c.echoCancellation,'session',navigator.audioSession?.type);f.deaf=!t;
   $('mic').hidden=true;$('mic').classList.toggle('off',f.deaf);if(!t){$('mic').hidden=false;return camDraw()}
-  try{ears??=new AudioContext();ears.resume().catch(()=>{});const n=ears.createAnalyser(),src=ears.createMediaStreamSource(new MediaStream([t])),d=new Float32Array(n.fftSize=1024);src.connect(n);let began=0,heard=false;
-    micT=setInterval(()=>{if(film!==f||f.stream!==s){clearInterval(micT);src.disconnect();return}if(ears.state!=='running')return;
+  try{ears??=new AudioContext();ears.resume().catch(()=>{});const my=ears,n=my.createAnalyser(),src=my.createMediaStreamSource(new MediaStream([t])),d=new Float32Array(n.fftSize=1024);src.connect(n);let began=0,heard=false;
+    micT=setInterval(()=>{if(film!==f||f.stream!==s||ears!==my)return clearInterval(micT);if(my.state!=='running')return;
       began||=performance.now();n.getFloatTimeDomainData(d);let p=0;for(const x of d)p+=x*x;const l=Math.sqrt(p/d.length);if(l>2e-5&&!heard){heard=true;note('mic heard',l.toFixed(5));if(f.deaf){f.deaf=false;$('mic').classList.remove('off');camDraw()}}
       $('mic').hidden=false;$('mic').querySelector('i').style.width=clamp((20*Math.log10(l+1e-9)+65)*2,0,100)+'%';
-      if(!heard&&!f.deaf&&performance.now()-began>2500){note('mic silent');if(!set.micPlain&&!f.rec&&!f.saving&&f.look==null){set.micPlain=true;saveSet();camStart()}else{f.deaf=true;$('mic').classList.add('off');camDraw()}}
+      if(!heard&&!f.deaf&&performance.now()-began>2500){note('mic silent');if(!f.swapped&&!f.rec&&!f.saving&&f.look==null){f.swapped=true;set.micPlain=!set.micPlain;saveSet();camStart()}else{f.deaf=true;$('mic').classList.add('off');camDraw()}}
     },100)}catch(e){note('mic level',e.name)}
 }
 /* loudest moment of a recording, 0 to 90, or -1 when it has no sound track. Stops as soon as it hears something */
 async function loudest(b){const M=await lib(),i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(b)});let top=0;
   try{const a=await i.getPrimaryAudioTrack();if(!a)return-1;for await(const{buffer:x}of new M.AudioBufferSink(a).buffers()){const d=x.getChannelData(0);let p=0;for(const y of d)p+=y*y;top=Math.max(top,90+10*Math.log10(p/d.length+1e-10));if(top>40)break}return top}finally{i.dispose()}}
-async function camStop(){const s=film?.stream;clearInterval(micT);ears?.suspend().catch(()=>{});$('mic').hidden=true;if(film)film.stream=null;s?.getTracks().forEach(t=>{t.onended=null;t.stop()});cv.srcObject=null}
+async function camStop(){const s=film?.stream;clearInterval(micT);ears?.close().catch(()=>{});ears=null;$('mic').hidden=true;if(film)film.stream=null;s?.getTracks().forEach(t=>{t.onended=null;t.stop()});cv.srcObject=null}
 async function camStart(){
-  const f=film;await camStop();session('play-and-record');camSay('Starting the camera');f.ready=false;camDraw();const q=FQ[set.camQ]||FQ[1080];
+  const f=film;await camStop();camSay('Starting the camera');f.ready=false;camDraw();const q=FQ[set.camQ]||FQ[1080];
   /* some apps never answer the camera request, so do not wait forever */
   f.dead=false;clearTimeout(f.slow);f.slow=setTimeout(()=>{if(film!==f||f.ready||f.dead)return;note('camera slow');f.dead=true;camSay('The camera has not started. If you are asked for permission, tap Allow. Otherwise tap Film with phone camera below.','no answer');camDraw()},8000);
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){f.dead=true;camSay('The live camera is not available in this app. Tap Film with phone camera below.','no camera access');camDraw();return}
   if(!set.camOk){set.camAsk=true;saveSet()}
   try{
     /* always ask for the wide size: an iPhone turns it upright by itself, and asking for a tall one gives a worse picture */
-    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:set.camF},width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:30}},audio:set.micPlain||{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const s=await capture({video:{facingMode:{ideal:set.camF},width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:30}},audio:set.micPlain||{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(film!==f){s.getTracks().forEach(t=>t.stop());return}
     f.stream=s;cv.srcObject=s;await new Promise(r=>{if(cv.videoWidth)r();else{cv.onloadedmetadata=r;setTimeout(r,4000)}});await cv.play().catch(()=>{});
     if(film!==f)return;cv.classList.toggle('flip',set.camF==='user');camFit();
@@ -1065,7 +1074,7 @@ function camOpen(v){
   if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');
   film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();camStart();$('camX').focus({preventScroll:true});
 }
-async function camClose(){if(film?.rec||film?.saving)return;lookEnd();await camStop();session('playback');film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v)}
+async function camClose(){if(film?.rec||film?.saving)return;lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v)}
 /* clips become one ordinary video, then the pauses are cut like any other */
 async function finish(v){
   if(v.status!=='filming'||!v.takes.length)return;v.status='joining';v.err='';draw();
