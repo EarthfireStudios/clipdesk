@@ -143,7 +143,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">13</b></div>
+  <div class="field"><span>Version</span><b id="ver">14</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -183,7 +183,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="13"</script>
+<script>window.VER="14"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -226,19 +226,30 @@ function lost(v){if(v.status!=='missing')v.back=/waiting|cutting/.test(v.status)
 /* keep one video ready in memory, drop the others that are safely stored */
 const trimMem=v=>{for(const x of vids)if(x!==v&&x!==cur&&x.stored&&!/cutting|exporting/.test(x.status))x.file=null};
 
-const set=Object.assign({gap:.45,pad:.1,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
+const set=Object.assign({gap:.35,pad:.08,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
+/* the presets became tighter: move anyone who was on one of the old ones */
+if(!set.cutV){for(const[g,p,G,P]of[[.8,.1,.7,.1],[.45,.1,.35,.08],[.25,.06,.2,.06]])if(Math.abs(set.gap-g)<.001&&Math.abs(set.pad-p)<.001){set.gap=G;set.pad=P;break}set.cutV=2;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}}
 let vids=[],cur=null;
 
+/* What counts as quiet, from this recording's own levels. A phone's microphone can drop to nothing at all for moments, which says nothing about how quiet the room is,
+   so those moments are left out; and anything far below the voice is quiet however silent the rest is */
+function hushOf(lv,o,all){
+  const s=Array.from(lv).filter(x=>x>12).sort((x,y)=>x-y),q=p=>s[Math.min(s.length-1,Math.floor(p*s.length))]??0,dead=lv.length-s.length,lo=dead>lv.length*.02?Math.min(q(.08),q(.93)-38):q(.08),hi=q(.93);
+  const th=Math.max(lo+(hi-lo)*o.sens,hi-45+34*o.sens);return all?{lo,hi,th}:th}
 /* cutting: segments cover the whole recording, each kept (on) or cut */
 function findCuts(lv,dur,o){
   if(!lv||!lv.length)return[{a:0,b:dur,on:true,flag:'No sound found, so nothing was cut'}];
-  const s=Array.from(lv).sort((x,y)=>x-y),q=p=>s[Math.min(s.length-1,Math.floor(p*s.length))];
-  const lo=q(.08),hi=q(.93);
+  const{lo,hi,th}=hushOf(lv,o,true);
   if(hi-lo<8)return[{a:0,b:dur,on:true,flag:'Hard to tell speech from background noise, so nothing was cut'}];
-  const th=lo+(hi-lo)*o.sens;let runs=[],st=-1;
+  let runs=[],st=-1;
   for(let i=0;i<=lv.length;i++){const l=i<lv.length&&lv[i]>th;if(l&&st<0)st=i;if(!l&&st>=0){runs.push([st*HOP,i*HOP]);st=-1}}
+  /* a click or a breath in the middle of a pause must not save the pause */
+  const quietBy=runs.map((r,i)=>Math.min(r[0]-(runs[i-1]?.[1]??-9),(runs[i+1]?.[0]??1e9)-r[1])),specks=[];
+  runs=runs.filter((r,i)=>{const len=r[1]-r[0];if(len>.115||quietBy[i]<.12)return true;let top=0;for(let k=Math.round(r[0]/HOP);k<r[1]/HOP;k++)top=Math.max(top,lv[k]);
+    /* a short loud sound is far more likely the start of a word: keep it unless it is only a tick with nothing near it */
+    if(top>hi-17&&(len>.035||quietBy[i]<.25))return true;specks.push([r,top]);return false});
   let m=[];for(const r of runs){const p=m.at(-1);if(p&&r[0]-p[1]<o.gap)p[1]=r[1];else m.push([...r])}
-  const blips=m.filter(r=>r[1]-r[0]<.12);m=m.filter(r=>r[1]-r[0]>=.12);
+  const blips=m.filter(r=>r[1]-r[0]<.12).concat(specks.filter(x=>x[1]>hi-17).map(x=>x[0]));m=m.filter(r=>r[1]-r[0]>=.12);
   if(!m.length)return[{a:0,b:dur,on:true,flag:'No speech found, so nothing was cut'}];
   const k=[];for(const r of m){const a=Math.max(0,r[0]-o.pad),b=Math.min(dur,r[1]+o.pad*1.4),p=k.at(-1);if(p&&a-p[1]<.05)p[1]=b;else k.push([a,b])}
   const out=[];let t=0;
@@ -273,7 +284,7 @@ function printer(sr,n){
     const cutAt=Math.max(0,Math.min(buf.length,Math.round((next+.5)*hop)-N/2-base-2));buf=buf.slice(cutAt);base+=cutAt;
   }};
 }
-const talkOver=lv=>{const s=Array.from(lv).sort((x,y)=>x-y);const lo=s[Math.floor(s.length*.08)],hi=s[Math.floor(s.length*.93)];return lo+(hi-lo)*.35};
+const talkOver=lv=>hushOf(lv,{sens:.35});
 /* even out the microphone and room, then pack small enough to save with the draft */
 function packPrint(f,lv){
   const n=lv.length,th=talkOver(lv),o=new Int8Array(n*FD);
@@ -326,7 +337,14 @@ function carve(S,a,b,on){
   for(const t of[a,b])for(let i=0;i+1<S.length;i++)if(S[i].on===S[i+1].on&&near(S[i].b,S[i+1].a)&&Math.abs(S[i].b-t)<EPS*2){S[i]={a:S[i].a,b:S[i+1].b,on:S[i].on};S.splice(i+1,1);break}
 }
 function swapTake(S,i){const{w,alt}=S[i];carve(S,w.a,w.b,true);carve(S,alt.a,alt.b,false);const k=S.findIndex(s=>!s.on&&s.a<alt.a+EPS*2&&s.b>alt.b-EPS*2);if(k>=0)Object.assign(S[k],{w:alt,alt:w});return Math.max(0,k)}
-const autoCut=(v)=>{const S=findCuts(v.lv,v.dur,set);return splitAt(set.rep&&v.fp?dropRepeats(S,v.fp,v.lv):S,v.joins)};
+const autoCut=(v)=>{const S=findCuts(v.lv,v.dur,set);return noScraps(splitAt(set.rep&&v.fp?dropRepeats(S,v.fp,v.lv):S,v.joins),v)};
+/* where one filmed clip meets the next, the breathing room before a word can be left as a tiny silent clip of its own: cut it too */
+function noScraps(S,v){
+  if(!v.lv||!v.joins?.length)return S;const th=hushOf(v.lv,set);
+  for(let i=0;i<S.length;i++){const s=S[i];if(!s.on||s.b-s.a>.5||!v.joins.some(j=>near(j,s.a)||near(j,s.b)))continue;
+    let loud=0;for(let k=Math.round(s.a/HOP);k<Math.round(s.b/HOP)&&k<v.lv.length;k++)if(v.lv[k]>th)loud++;if(loud*HOP>.04||S.filter(x=>x.on).length<2)continue;
+    const p=S[i-1],n=S[i+1];if(p&&!p.on&&!p.flag&&!p.w){p.b=s.b;S.splice(i--,1)}else if(n&&!n.on&&!n.flag&&!n.w){n.a=s.a;S.splice(i--,1)}else{s.on=false;delete s.flag}}
+  return S}
 const kept=v=>(v.segs||[]).reduce((n,s)=>n+(s.on?s.b-s.a:0),0);
 const flags=v=>(v.segs||[]).filter(s=>s.flag).length;
 
@@ -567,7 +585,7 @@ document.querySelector('nav').onclick=e=>e.target.dataset.p&&go(e.target.dataset
 const showSet=()=>{for(const k of['gap','pad','sens','shape'])$(k).value=set[k];$('gapO').textContent=(+set.gap).toFixed(2)+' s';$('padO').textContent=(+set.pad).toFixed(2)+' s';$('sensO').textContent=set.sens<.3?'Only near silence':set.sens<.45?'Normal':'Quiet talking too';
   const own=!Object.values(PRESET).some(isPreset);$('autoNew').querySelector('[value=own]').hidden=!own;$('autoNew').value=!set.auto?'off':own?'own':Object.keys(PRESET).find(k=>isPreset(PRESET[k]))};
 /* auto cut strengths: each sets the pause length and the space around words shown in Settings */
-const PRESET={long:{gap:.8,pad:.1},normal:{gap:.45,pad:.1},tight:{gap:.25,pad:.06}},isPreset=p=>near(p.gap,set.gap)&&near(p.pad,set.pad);
+const PRESET={long:{gap:.7,pad:.1},normal:{gap:.35,pad:.08},tight:{gap:.2,pad:.06}},isPreset=p=>near(p.gap,set.gap)&&near(p.pad,set.pad);
 $('autoNew').onchange=e=>{const k=e.target.value;set.auto=k!=='off';Object.assign(set,PRESET[k]);try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}showSet()};
 for(const k of['gap','pad','sens','shape'])$(k).oninput=e=>{set[k]=k==='shape'?e.target.value:+e.target.value;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}showSet()};
 
