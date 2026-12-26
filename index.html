@@ -79,6 +79,9 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 .tr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 12px;gap:8px;font-variant-numeric:tabular-nums}
 .tr>:last-child{justify-self:end}
 #wave{display:block;width:100%;height:104px;touch-action:none;background:var(--panel);cursor:grab}
+#ed.vox #wave{height:144px}#voTools{display:grid;gap:6px}#voTools .pick{width:auto;min-height:44px;font-size:14px;padding:0 6px;background:var(--panel)}#voTools button{font-size:14px;line-height:1.15;padding:0 4px}
+#ed.rec .top,#ed.rec .zm,#ed.rec #play,#ed.rec #big{pointer-events:none;opacity:.35}
+#count{position:absolute;inset:0;margin:auto;width:120px;height:120px;border-radius:60px;background:#0c0d0ecc;color:#fff;font-size:64px;font-weight:600;display:grid;place-items:center}
 .zm{display:flex;gap:4px}.zm button{width:clamp(36px,10.6vw,48px);padding:0;font-size:15px}
 .big #wave,.big .tools,.big .zm{display:none!important}
 @media(max-height:700px) and (max-aspect-ratio:1/1){#ed #wave{height:88px}}
@@ -157,21 +160,23 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 
 <section id="ed" hidden aria-label="Editor">
   <div class="top"><button id="back" class="quiet">Close</button><button class="nmb" id="opts" aria-label="Rename and options"><span id="edName"></span></button><button id="undo" class="quiet ur">Undo</button><button id="redo" class="quiet ur">Redo</button><button id="approve" class="go">Approve</button></div>
-  <div id="stage"><video id="vid" playsinline preload="auto"></video><button id="big" aria-pressed="false">Full view</button></div>
+  <div id="stage"><video id="vid" playsinline preload="auto"></video><span id="count" role="status" hidden></span><button id="big" aria-pressed="false">Full view</button></div>
   <div class="tr"><span id="clock"></span><button id="play" class="main" style="width:80px">Play</button><span class="zm"><button id="zout" aria-label="Zoom out">−</button><button id="fit"></button><button id="zin" aria-label="Zoom in">+</button></span></div>
   <canvas id="wave" role="img" aria-label="Waveform. Drag to move through the video, tap a clip to show its trim handles, press and hold a clip to move it, pinch to zoom."></canvas>
   <div class="tools">
     <div class="seg"><button id="prev" class="icon" aria-label="Previous part">‹</button><span id="info" style="text-align:center" aria-live="polite"></span><button id="next" class="icon" aria-label="Next part">›</button></div>
-    <div class="row tl"><button id="split">Split</button><button id="toggle"></button><button id="hear">Listen</button><button id="flip" aria-pressed="false">Flip</button><button id="vol"></button></div>
+    <div class="row tl" id="tl"><button id="split">Split</button><button id="toggle"></button><button id="hear">Listen</button><button id="flip" aria-pressed="false">Flip</button><button id="vol"></button></div>
+    <div id="voTools" hidden><div class="row"><button id="voRec" class="go">Record</button><label class="pick" id="voAdd"><span>Add audio</span><input id="voFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label><button id="voDone">Done</button></div>
+      <div class="row" id="voRow"><button id="voHear">Listen</button><button id="voVol"></button><button id="voDuck"></button><button id="voDel">Delete</button></div></div>
     <div id="onTools" class="edge" hidden><span class="small">Start</span><button data-e="s" data-d="1">Cut more</button><button data-e="s" data-d="-1">Add back</button><span class="small">End</span><button data-e="e" data-d="-1">Cut more</button><button data-e="e" data-d="1">Add back</button></div>
-    <div class="row" id="mv"><button id="mvL">Move earlier</button><button id="mvR">Move later</button><button id="swap" class="main" hidden>Use this take</button><button id="auto">Auto cut</button><button id="flag"></button></div>
+    <div class="row" id="mv"><button id="mvL">Move earlier</button><button id="mvR">Move later</button><button id="swap" class="main" hidden>Use this take</button><button id="auto">Auto cut</button><button id="voOpen">Voice over</button><button id="flag"></button></div>
   </div>
 </section>
 <input id="refind" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" tabindex="-1" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0">
 <div id="toast" role="status" hidden></div>
 <dialog id="ask"><p id="askT"></p><div class="row"><button id="askN">Cancel</button><button id="askY" class="main"></button></div></dialog>
 
-<dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
+<dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
 <script type="module">
@@ -374,29 +379,36 @@ async function render(v){
     if(set.shape==='same'){const k=Math.min(1,1920/Math.max(v.w,v.h));W=Math.round(v.w*k/2)*2;H=Math.round(v.h*k/2)*2}
     const vc=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9','av1'],{width:W,height:H,bitrate:1e7});
     if(!vc)throw new Error('This browser cannot make video files');
-    const sr=at?at.sampleRate:0,ch=at?Math.min(2,at.numberOfChannels):0;
-    const ac=at?await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:ch,sampleRate:sr,bitrate:192000}):null;
-    if(at&&!ac)throw new Error('This browser cannot save sound. Update your iPhone to iOS 26 or later, or use Chrome on a computer');
+    const voices=v.vo||[],snd=!!at||voices.length>0,sr=at?at.sampleRate:snd?VR:0,ch=at?Math.min(2,at.numberOfChannels):1;
+    const ac=snd?await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:ch,sampleRate:sr,bitrate:192000}):null;
+    if(snd&&!ac)throw new Error('This browser cannot save sound. Update your iPhone to iOS 26 or later, or use Chrome on a computer');
     out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{alpha:false});if(v.flip)g.setTransform(-1,0,0,1,W,0);
     const vs=new M.CanvasSource(cv,{codec:vc,bitrate:1e7,keyFrameInterval:2});out.addVideoTrack(vs);
-    let as;if(at){as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addAudioTrack(as)}
+    let as;if(snd){as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addAudioTrack(as)}
     await out.start();
     const sink=new M.CanvasSink(vt,{width:W,height:H,fit:'cover',poolSize:2}),asink=at&&new M.AudioBufferSink(at);
     const total=kept(v);let samples=0,off=0,shown=0;
     /* at every join the end of one clip fades out under the start of the next, so the cut cannot be heard */
     const runs=mergeOn(v.segs);let tail=null;
+    /* voiceovers, brought to the video's sample rate and to their own volume */
+    const V=[];for(const q of voices){const b=await voLoad(v,q.id);if(!b)throw new Error('a voiceover is missing. Delete it and record it again');const n=Math.max(1,Math.round((q.b-q.a)*sr)),oc=new OfflineAudioContext(1,n,sr),x=oc.createBufferSource();x.buffer=b;x.connect(oc.destination);x.start(0,q.a);const d=(await oc.startRendering()).getChannelData(0).slice();amplify([d],q.g||1);const f=Math.min(Math.floor(sr*.01),n>>1);for(let i=0;i<f;i++){d[i]*=i/f;d[n-1-i]*=i/f}V.push({d,at:Math.round(outAt(v.segs,q.at)*sr)})}
+    const lower=duckOf(v),ramp=Math.round(sr*.12);
+    const addVoices=(ds,base,n)=>{const near=V.filter(o=>o.at<base+n+ramp&&o.at+o.d.length>base-ramp);if(!near.length)return;
+      for(let i=0;i<n;i++){const p=base+i;let k=1,z=0;for(const o of near){const j=p-o.at,far=j<0?-j:j-o.d.length+1;if(far<=0){z+=o.d[j];k=lower}else if(far<ramp)k=Math.min(k,lower+(1-lower)*far/ramp)}for(const d of ds)d[i]=d[i]*k+z}
+      amplify(ds,1)};
     for(const[ri,s]of runs.entries()){
       let len=s.b-s.a;
-      if(at){
+      if(snd){
         const n=Math.max(1,Math.round(len*sr)),x=Math.min(Math.round(sr*.03),n>>1),more=ri<runs.length-1?x:0,buf=new AudioBuffer({length:n,numberOfChannels:ch,sampleRate:sr}),raw=Array.from({length:ch},()=>new Float32Array(n+more));
-        for await(const{buffer:b,timestamp:ts}of asink.buffers(s.a,s.b+more/sr)){
+        if(at)for await(const{buffer:b,timestamp:ts}of asink.buffers(s.a,s.b+more/sr)){
           const at0=Math.round((ts-s.a)*sr),from=Math.max(0,-at0),to=Math.min(b.length,n+more-at0);
           if(to>from)for(let c=0;c<ch;c++)raw[c].set(b.getChannelData(Math.min(c,b.numberOfChannels-1)).subarray(from,to),at0+from);
         }
         if((v.gain||1)!==1)amplify(raw,v.gain);
         const edge=Math.min(Math.floor(sr*.006),n>>1),fin=tail?Math.min(x,tail[0].length):edge;
-        for(let c=0;c<ch;c++){const d=raw[c];for(let i=0;i<fin;i++)d[i]=d[i]*Math.sin(Math.PI/2*i/fin)+(tail?tail[c][i]*Math.cos(Math.PI/2*i/fin):0);if(!more)for(let i=0;i<edge;i++)d[n-1-i]*=i/edge;buf.copyToChannel(d.subarray(0,n),c)}
+        for(let c=0;c<ch;c++){const d=raw[c];for(let i=0;i<fin;i++)d[i]=d[i]*Math.sin(Math.PI/2*i/fin)+(tail?tail[c][i]*Math.cos(Math.PI/2*i/fin):0);if(!more)for(let i=0;i<edge;i++)d[n-1-i]*=i/edge}
+        if(V.length)addVoices(raw.map(d=>d.subarray(0,n)),samples,n);raw.forEach((d,c)=>buf.copyToChannel(d.subarray(0,n),c));
         tail=more?raw.map(d=>d.slice(n)):null;
         await as.add(buf);off=samples/sr;samples+=n;len=n/sr;
       }
@@ -407,7 +419,7 @@ async function render(v){
         g.drawImage(f.canvas,0,0);await vs.add(off+t,d);
         if(++shown%12===0){v.prog=Math.min(.99,(off+t)/total);paintProg(v);await wait(0)}
       }
-      if(!at)off+=len;
+      if(!snd)off+=len;
     }
     await out.finalize();
     return new Blob([out.target.buffer],{type:'video/mp4'});
@@ -538,20 +550,19 @@ let aim=null,going=false,tries=0,fixing=false,began=0,again=false,seen={t:-1,at:
 const logs=[],note=(...a)=>{logs.push((performance.now()/1000).toFixed(2)+' '+a.join(' '));if(logs.length>80)logs.shift()};
 const state=()=>`t${vid.currentTime.toFixed(2)} paused:${vid.paused} seeking:${vid.seeking} ready:${vid.readyState} net:${vid.networkState} sound:${gainN?mix.state:'direct'} ${((cur?.file?.size||0)/1e6).toFixed(0)}MB ${cur?.w}x${cur?.h}`;
 const jump=t=>{if(Math.abs(vid.currentTime-t)<.015)return;aim={t,at:performance.now()};vid.currentTime=t};
-const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen'};
-const halt=()=>{going=false;raw=false;vid.pause();label()};
+const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen';$('voHear').textContent=going?'Stop':'Listen'};
+const halt=()=>{going=false;raw=false;stopE=null;voQuiet();vid.pause();label()};
 /* the preview only goes through the sound mixer when a video is not at its original volume */
-let mix=null,gainN=null,noMix=false;
+let mix=null,gainN=null,limit=null,noMix=false;
 function sound(){
-  const v=cur?.gain||1;
-  if(gainN){gainN.gain.value=v;if(mix.state!=='running')mix.resume().catch(()=>{});return}
-  if(v===1||noMix)return;
+  if(rec)return;const v=cur?.gain||1,has=vos().length>0;session('playback');vid.muted=noMix&&has&&duckOf(cur)<.5;
+  if(!mix&&v===1&&!has)return;
   try{ /* all in one go inside the tap, before the video starts, so nothing is rewired while it plays */
-    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-    if(!mix){mix=new AudioContext();mix.onstatechange=()=>{note('sound',mix.state);if(going&&gainN&&mix.state!=='running')mix.resume().catch(()=>{})}}
-    mix.resume().catch(()=>{});
-    const src=mix.createMediaElementSource(vid),lim=mix.createDynamicsCompressor();gainN=mix.createGain();gainN.gain.value=v;
-    lim.threshold.value=-4;lim.ratio.value=20;lim.knee.value=2;lim.attack.value=.002;lim.release.value=.12;src.connect(gainN).connect(lim).connect(mix.destination);
+    if(!mix){mix=new AudioContext();mix.onstatechange=()=>{note('sound',mix.state);if(going&&!rec&&(gainN||vos().length)&&mix.state!=='running')mix.resume().catch(()=>{})};
+      limit=mix.createDynamicsCompressor();limit.threshold.value=-4;limit.ratio.value=20;limit.knee.value=2;limit.attack.value=.002;limit.release.value=.12;limit.connect(mix.destination)}
+    if(mix.state!=='running')mix.resume().catch(()=>{});
+    if(!gainN&&!noMix&&(v!==1||has)){const src=mix.createMediaElementSource(vid);gainN=mix.createGain();src.connect(gainN).connect(limit)}
+    if(gainN){const t=v*(voActive()?duckOf(cur):1);gainN.to=t;gainN.gain.cancelScheduledValues(0);gainN.gain.value=t}
   }catch(e){note('sound failed',e.name,e.message)}
 }
 function play(){
@@ -562,7 +573,7 @@ function start(){sound();going=true;again=false;began=performance.now();seen={t:
 let raf=0;const loop=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
 /* playback broke. First a brand new player with plain sound, then a copy of the video held in memory, then say why */
 async function rescue(why){
-  if(!cur||fixing)return;const v=cur,was=going,wasRaw=raw,h=at(pos),t=raw?cur.segs[sel].a:h?.t??0;note('rescue',tries,why,state());
+  if(!cur||fixing)return;if(rec){voStop();return}const v=cur,was=going,wasRaw=raw,h=at(pos),t=raw?cur.segs[sel].a:h?.t??0;note('rescue',tries,why,state());
   const big=v.file.size>4e8;
   if(tries>=(big?1:2)){halt();tries=0;return toast(`Playback failed: ${why}. Tap the video name, then Copy report, and paste it to Claude.`)}
   const step=tries++;fixing=true;halt();
@@ -577,6 +588,97 @@ async function rescue(why){
     if(e.name==='NotFoundError'||e.name==='NotReadableError'){shut();lost(v);toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}else{going=was;rescue(e.message)}}
 }
 let fail=null;
+/* ---------- voiceover ----------
+   v.voices holds the sound itself (48000 samples a second, one channel); v.vo says where each one sits.
+   A voiceover is tied to a moment in the recording (at), so it stays with the picture when you cut or move clips before it. */
+const VR=48000,DUCK={off:0,low:.15,full:1};
+let vo=false,vsel=null,rec=null,stopE=null,lag=.12,landed=false;const vbuf=new Map(),vplay=new Map();
+const vos=()=>cur?.vo||[],voLen=q=>q.b-q.a,duckOf=v=>DUCK[v.duck||'low'];
+const outAt=(S,t)=>{let e=0,m=null;for(const s of S){if(t>=s.a-1e-6&&t<s.b-1e-6){if(s.on)return e+Math.max(0,t-s.a);m??=e}if(s.on)e+=s.b-s.a}return m??(S.some(s=>t<s.b)?0:e)};
+const voStart=q=>outAt(cur.segs,q.at),voHit=e=>vos().find(q=>{const s=voStart(q);return e>=s&&e<s+voLen(q)});
+const session=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch{}};
+const voAuto=q=>{const m=cur.voices[q.id];return autoGain({lv:m.lv,segs:[{a:q.a,b:q.b,on:true}]})};
+const loudness=d=>{const n=Math.ceil(d.length/480),o=new Uint8Array(n);for(let i=0;i<n;i++){let s=0,k=0;for(let j=i*480;j<Math.min(d.length,i*480+480);j++){s+=d[j]*d[j];k++}o[i]=Math.max(0,Math.min(90,90+10*Math.log10(s/k+1e-10)))}return o};
+/* any sound file to plain samples */
+async function toSamples(blob){
+  try{const b=await new OfflineAudioContext(1,1,VR).decodeAudioData(await blob.arrayBuffer()),d=b.getChannelData(0).slice();if(b.numberOfChannels>1){const r=b.getChannelData(1);for(let i=0;i<d.length;i++)d[i]=(d[i]+r[i])/2}return d}catch(e){note('decode',e.name)}
+  const M=await lib(),inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(blob)});
+  try{const t=await inp.getPrimaryAudioTrack();if(!t)throw new Error('There is no sound in this file');const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(await t.computeDuration()*VR)),VR);
+    for await(const{buffer,timestamp}of new M.AudioBufferSink(t).buffers()){const s=oc.createBufferSource();s.buffer=buffer;s.connect(oc.destination);s.start(Math.max(0,timestamp))}return(await oc.startRendering()).getChannelData(0)}finally{inp.dispose()}
+}
+const toBuffer=d=>{const b=new AudioBuffer({length:Math.max(1,d.length),numberOfChannels:1,sampleRate:VR});b.copyToChannel(d,0);return b};
+async function voKeep(v,d){ /* store the samples and return the new voice's id */
+  const id=(v.voN=(v.voN||0)+1),m={len:d.length/VR,lv:loudness(d),n:0};(v.voices??={})[id]=m;vbuf.set(v.id+'|'+id,toBuffer(d));
+  const s=new Int16Array(d.length);for(let i=0;i<d.length;i++)s[i]=Math.max(-1,Math.min(1,d[i]))*32767;
+  try{if(!fdb)throw new Error('no storage');let n=0;for(let o=0;o<s.byteLength;o+=PIECE){const b=s.buffer.slice(o,o+PIECE);await ftx('readwrite',t=>t.put(b,pk(v.id,'v'+id,n)));n++}m.n=n}
+  catch(e){note('voice not stored',e.name);toast('This voiceover could not be saved on this device. Export before you close the app. Storage may be low.')}
+  return id;
+}
+async function voLoad(v,id){
+  const k=v.id+'|'+id,h=vbuf.get(k);if(h)return h;const m=v.voices?.[id];if(!m?.n||!fdb)return null;const a=[];
+  try{for(let i=0;i<m.n;i++){const b=await ftx('readonly',t=>t.get(pk(v.id,'v'+id,i)));if(!b)return null;a.push(b)}}catch(e){note('voice load',e.name);return null}
+  const s=new Int16Array(await new Blob(a).arrayBuffer()),d=new Float32Array(s.length);for(let i=0;i<d.length;i++)d[i]=s[i]/32767;const b=toBuffer(d);vbuf.set(k,b);return b;
+}
+/* put new samples on the timeline from output time e. The silence at both ends is left out */
+async function voPlace(v,d,e,over){
+  const lv=loudness(d),top=lv.reduce((a,b)=>Math.max(a,b),0);if(d.length<VR*.2||top<34)return toast('No sound was picked up. Check your microphone and try again.');
+  const id=await voKeep(v,d);if(cur!==v)return;const th=Math.min(talkOver(lv),top-12);let a=lv.findIndex(l=>l>th),b=lv.length-1;while(b>a&&lv[b]<=th)b--;
+  const q={id,at:0,a:Math.max(0,a*HOP-.1),b:Math.min(d.length/VR,b*HOP+.25),g:1};q.g=voAuto(q);const s=e+(over?q.a:0),z=s+voLen(q);
+  voChange(()=>{
+    let L=cur.vo||[];
+    if(over)L=L.flatMap(o=>{const x=voStart(o),y=x+voLen(o);if(y<=s||x>=z)return[o]; /* recorded over: the new take replaces the old one there */
+      const r=[];if(s-x>.2)r.push({...o,b:o.a+s-x});if(y-z>.2)r.push({...o,a:o.a+z-x,at:srcAt(z)});return r});
+    q.at=srcAt(s);cur.vo=[...L,q].sort((m,n)=>voStart(m)-voStart(n));
+  });
+  vsel=cur.vo.indexOf(q)>=0?q:null;paint();
+}
+const srcAt=e=>at(clamp(e,0,Math.max(0,kept(cur)-.05)))?.t??0;
+function voChange(fn){const p=pos,i=sel,id=vos().indexOf(vsel);if(!change(fn))return;sel=Math.min(i,cur.segs.length-1);vsel=vos()[id]||null;seekE(p)}
+/* preview: voices follow the picture, and the video's own sound drops while they talk */
+const voActive=()=>!raw&&!rec&&vos().some(q=>{const s=voStart(q);return pos>=s-.05&&pos<s+voLen(q)});
+function voQuiet(){for(const x of vplay.values())try{x.n.stop()}catch{}vplay.clear()}
+const clock=()=>{if(rec?.t0)return rec.e+(performance.now()-rec.t0)/1000;const x=vplay.values().next().value;return x&&vos().includes(x.q)?voStart(x.q)+mix.currentTime-x.t0:null};
+function voSync(){
+  if(gainN){const t=(cur.gain||1)*(rec?0:voActive()?duckOf(cur):1);if(gainN.to!==t){gainN.to=t;gainN.gain.setTargetAtTime(t,mix.currentTime,.04)}}
+  if(rec||raw||!mix||mix.state!=='running')return;
+  for(const q of vos()){
+    const s=voStart(q),want=pos-s,on=want>=0&&want<voLen(q)-.02,x=vplay.get(q);
+    if(!on){if(x){try{x.n.stop()}catch{}vplay.delete(q)}continue}
+    if(x&&Math.abs(mix.currentTime-x.t0-want)<.4)continue;
+    const b=vbuf.get(cur.id+'|'+q.id);if(!b)continue;if(x)try{x.n.stop()}catch{}
+    const n=mix.createBufferSource(),v=mix.createGain();n.buffer=b;v.gain.value=q.g||1;n.connect(v).connect(limit);n.start(0,q.a+want,voLen(q)-want);vplay.set(q,{n,v,q,t0:mix.currentTime-want});
+  }
+}
+/* recording: the video plays with its sound off while you talk */
+async function voRecord(){
+  if(rec)return voStop();if(!kept(cur))return;halt();trim=false;const v=cur;let e=pos>=kept(v)-.3?0:pos;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('The microphone is not available here. Use Add audio instead.');
+  const R=rec={e,t0:0,chunks:[]};seekE(e);paint();session('play-and-record');
+  const off=m=>{R.stream?.getTracks().forEach(t=>t.stop());if(rec===R)rec=null;$('count').hidden=true;session('playback');vid.muted=false;if(m)toast(m);if(cur)paint()};
+  try{
+    R.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(rec!==R||cur!==v)return off();
+    for(let k=3;k;k--){$('count').textContent=k;$('count').hidden=false;await wait(700);if(rec!==R||cur!==v)return off()}
+    $('count').hidden=true;const type=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const r=R.r=new MediaRecorder(R.stream,{...(type&&{mimeType:type}),audioBitsPerSecond:192000});r.ondataavailable=x=>{if(x.data?.size)R.chunks.push(x.data)};
+    R.stream.getTracks()[0].onended=()=>{if(rec===R)voStop()};r.onerror=()=>{if(rec===R)voStop()};
+    r.onstop=async()=>{const b=new Blob(R.chunks,{type:r.mimeType});R.done=true;off();if(!R.t0||!b.size)return toast('That did not record. Please try again.');
+      try{toast('Adding your voiceover.');const d=await toSamples(b),lead=Math.round(Math.max(0,R.lead||0)*VR);$('toast').hidden=true;if(cur===v)await voPlace(v,d.slice(lead),R.e,true)}catch(x){note('voice failed',x.name,x.message);toast('That recording could not be read. Please try again.')}};
+    await new Promise((ok,no)=>{r.onstart=ok;setTimeout(ok,1500);r.start(1000)});if(rec!==R)return;
+    R.began=performance.now();vid.muted=true;start();paint();
+  }catch(x){note('voice',x.name,x.message);off(x.name==='NotAllowedError'?'Clip Desk needs your permission to use the microphone. Tap Record and choose Allow.':x.name==='NotFoundError'?'No microphone was found.':'The microphone did not start. Please try again.')}
+}
+function voStop(){const R=rec;if(!R)return;halt();if(R.r&&R.r.state!=='inactive')R.r.stop();else{rec=null;paint()}}
+const voMode=b=>{vo=b;trim=false;if(!b)vsel=null;halt();paint()};
+$('voOpen').onclick=()=>voMode(true);$('voDone').onclick=()=>voMode(false);$('voRec').onclick=()=>voRecord();
+$('voFile').onchange=async x=>{const f=x.target.files[0],v=cur;x.target.value='';if(!f||!v)return;halt();toast('Adding your audio.');
+  try{const d=await toSamples(f);if(cur!==v)return;if(d.length>VR*900)return toast('That audio is longer than 15 minutes. Choose a shorter one.');$('toast').hidden=true;await voPlace(v,d,pos>=kept(v)-.1?0:pos,false)}catch(e){note('audio file',e.name,e.message);toast('That file could not be read. Try an M4A, MP3 or WAV.')}};
+$('voHear').onclick=()=>{if(going)return halt();const q=vsel;if(!q)return;halt();stopAt=null;seekE(voStart(q));start();stopE=voStart(q)+voLen(q);label()};
+$('voDel').onclick=()=>{const q=vsel;if(!q)return;halt();voChange(()=>{cur.vo=cur.vo.filter(o=>o!==q)});vsel=null;paint();toast('Voiceover removed. Tap Undo to bring it back.')};
+$('voDuck').onclick=()=>{halt();const o=['off','low','full'];cur.duck=o[(o.indexOf(cur.duck||'low')+1)%3];const p=pos,i=sel,k=vos().indexOf(vsel);touched();sel=i;vsel=vos()[k]||null;seekE(p)};
+/* the four trim buttons, for a voiceover */
+function voTrim(side,d){const q=vsel,m=cur.voices[q.id];halt();const k=vos().indexOf(q);
+  voChange(()=>{if(side==='s'){const a=clamp(q.a+d,0,q.b-.2),s=voStart(q)+a-q.a;if(s<0)return;cur.vo[k]={...q,a,at:srcAt(s)}}else cur.vo[k]={...q,b:clamp(q.b+d,q.a+.2,m.len)}});vsel=vos()[k];paint()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)voStop()});
 const near=(a,b)=>Math.abs(a-b)<1e-3;
 const lay=()=>{let e=0;const r=[];cur.segs.forEach((s,i)=>{r.push({i,e0:e,e1:s.on?e+=s.b-s.a:e})});return r};
 /* where the strip starts on screen. Zoomed in, it slides under a centred line; zoomed out far enough to fit, it stays put and the line moves */
@@ -587,22 +689,23 @@ const ox=()=>hold!=null?hold:wave.clientWidth/2-pos*px;
 const fitPx=()=>(wave.clientWidth/2-14)/Math.max(.1,kept(cur)),fitted=()=>px<=fitPx()*1.03,clampPx=v=>clamp(v,Math.min(8,fitPx()),700);
 const onIdx=()=>cur.segs.flatMap((s,i)=>s.on?[i]:[]);
 const at=e=>{const L=lay().filter(l=>cur.segs[l.i].on);if(!L.length)return null;const l=L.find(l=>e<l.e1-1e-4);if(l)return{i:l.i,t:cur.segs[l.i].a+Math.max(0,e-l.e0)};const z=L.at(-1);return{i:z.i,t:cur.segs[z.i].b-.03}};
+const snap=()=>JSON.stringify({s:cur.segs,vo:cur.vo||[]}),unsnap=x=>{x=JSON.parse(x);if(Array.isArray(x))cur.segs=x;else{cur.segs=x.s;cur.vo=x.vo}vsel=null};
 function seekE(e){pos=Math.max(0,Math.min(kept(cur),e));const h=at(pos);if(h){pi=h.i;jump(h.t)}paint()}
 function show(i){sel=i;pi=i;pos=lay()[i].e0;jump(cur.segs[i].a+.001);paint()}
 async function edit(v){
   if(!v)return;if(!v.file){toast('Opening.');if(!await ensure(v)){shutIf();lost(v);return toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}$('toast').hidden=true}
   cur=v;$('ed').hidden=false;$('ed').classList.remove('big');$('big').textContent='Full view';$('edName').textContent=v.name;URL.revokeObjectURL(url);url=URL.createObjectURL(v.file);vid.src=url;vid.load();
-  const f=v.segs.findIndex(s=>s.flag);stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;label();note('open',v.name.length,'gain',v.gain||1);
+  const f=v.segs.findIndex(s=>s.flag);stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;vo=false;vsel=null;label();for(const q of v.vo||[])voLoad(v,q.id).then(b=>{if(!b&&cur===v)toast('A voiceover on this video is no longer stored here. Delete it and record it again.')});note('open',v.name.length,'gain',v.gain||1);
   const i=f>=0?f:Math.max(0,v.segs.findIndex(s=>s.on));vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
 }
 const shutIf=()=>{if(cur)shut()};
-function shut(){halt();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
+function shut(){if(rec)voStop();halt();vbuf.clear();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
 function change(fn){
-  const before=JSON.stringify(cur.segs);fn();if(JSON.stringify(cur.segs)===before)return false;
+  const before=snap();fn();if(snap()===before)return false;
   cur.undo.push(before);if(cur.undo.length>60)cur.undo.shift();cur.redo=[];touched();return true;
 }
 function touched(){if(cur.status!=='ready'){cur.status='ready';cur.out=null;cur.outStored=null;cur.saved=false;delParts(cur.id,'out')}saveMeta(cur);show(Math.min(sel,cur.segs.length-1))}
-function step(from,to){if(!cur[from].length)return;halt();cur[to].push(JSON.stringify(cur.segs));cur.segs=JSON.parse(cur[from].pop());touched()}
+function step(from,to){if(!cur[from].length)return;halt();cur[to].push(snap());unsnap(cur[from].pop());touched()}
 $('undo').onclick=()=>step('undo','redo');$('redo').onclick=()=>step('redo','undo');
 /* move one end of a clip to time t in the recording; the cut piece that touches it there grows or shrinks to match */
 function edge(i,side,t){
@@ -621,7 +724,7 @@ function edge(i,side,t){
   return i;
 }
 function hearEdge(side){const s=cur.segs[sel];show(sel);if(side==='s')stopAt=Math.min(s.b,s.a+1.3);else{const t=Math.max(s.a,s.b-1.1);pos+=t-s.a;jump(t);stopAt=s.b}raw=false;start()}
-$('onTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;halt();const side=b.dataset.e,s=cur.segs[sel];
+$('onTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;halt();const side=b.dataset.e,s=cur.segs[sel];if(vo)return vsel&&voTrim(side,.1*b.dataset.d);
   if(change(()=>{sel=edge(sel,side,(side==='s'?s.a:s.b)+.1*b.dataset.d)}))hearEdge(side);else toast(+b.dataset.d*(side==='s'?-1:1)>0?'Nothing was cut here, so there is nothing to add back.':'This clip is already as short as it can be.')};
 $('toggle').onclick=()=>{halt();change(()=>{const s=cur.segs[sel];s.on=!s.on;delete s.flag})};
 $('split').onclick=()=>{trim=false;const h=at(pos);if(!h)return;const s=cur.segs[h.i];if(h.t-s.a<.05||s.b-h.t<.05)return toast('Move the orange line inside a clip first, then split.');halt();change(()=>{const n={...s,a:h.t};delete n.flag;delete s.flag;s.b=h.t;cur.segs.splice(h.i+1,0,n);sel=h.i+1})};
@@ -634,12 +737,13 @@ $('flip').onclick=()=>{cur.flip=!cur.flip;const p=pos,i=sel;touched();sel=i;seek
 function moveTo(i,k){trim=false;change(()=>{const S=cur.segs,m=S[i];S.splice(i,1);const on=onIdx();const j=k<on.length?on[k]:(on.at(-1)??-1)+1;S.splice(j,0,m);sel=j})}
 $('mvL').onclick=()=>{const k=onIdx().indexOf(sel);if(k>0){halt();moveTo(sel,k-1)}};
 $('mvR').onclick=()=>{const o=onIdx(),k=o.indexOf(sel);if(k>=0&&k<o.length-1){halt();moveTo(sel,k+1)}};
-let volWas=1;const showVol=()=>{const g=Math.round((cur.gain||1)*100);$('volR').value=g;$('volO').textContent=g+'%'+(g===100?', as recorded':'')};
-$('vol').onclick=()=>{volWas=cur.gain||1;showVol();$('vd').showModal()};
-$('volR').oninput=e=>{cur.gain=e.target.value/100;showVol();sound()};
-$('volA').onclick=()=>{cur.gain=autoGain(cur);showVol();sound()};
+let volWas=1;const volIs=()=>vo&&vsel?vsel.g||1:cur.gain||1,volSet=g=>{if(vo&&vsel){vsel.g=g;const x=vplay.get(vsel);if(x)x.v.gain.value=g}else{cur.gain=g;sound()}};
+const showVol=()=>{$('volL').textContent=vo&&vsel?'Volume of this voiceover':'Volume of this video';const g=Math.round(volIs()*100);$('volR').value=g;$('volO').textContent=g+'%'+(g===100?', as recorded':'')};
+$('vol').onclick=$('voVol').onclick=()=>{volWas=volIs();showVol();$('vd').showModal()};
+$('volR').oninput=e=>{volSet(e.target.value/100);showVol()};
+$('volA').onclick=()=>{volSet(vo&&vsel?voAuto(vsel):autoGain(cur));showVol()};
 $('volP').onclick=()=>$('play').click();$('volX').onclick=()=>$('vd').close();
-$('vd').onclose=()=>{if(!cur)return;if((cur.gain||1)!==volWas){halt();const p=pos,i=sel;touched();sel=i;seekE(p)}paint()};
+$('vd').onclose=()=>{if(!cur)return;if(volIs()!==volWas){halt();const p=pos,i=sel;touched();sel=i;seekE(p)}paint()};
 const setBig=b=>{$('ed').classList.toggle('big',b);$('big').textContent=b?'Show tools':'Full view';$('big').setAttribute('aria-pressed',b);paint()};
 $('big').onclick=()=>setBig(!$('ed').classList.contains('big'));
 $('opts').onclick=()=>{halt();$('ren').value=cur.name;$('raw').hidden=!cur.filmed;$('od').showModal()};
@@ -655,7 +759,7 @@ $('swap').onclick=()=>{halt();change(()=>{sel=swapTake(cur.segs,sel)});toast('Sw
 $('flag').onclick=()=>{const S=cur.segs;if(S[sel].flag){delete S[sel].flag;saveMeta(cur)}for(let k=1;k<=S.length;k++){const i=(sel+k)%S.length;if(S[i].flag){pick(i);return}}paint()};
 $('approve').onclick=()=>{if(kept(cur)<.1)return toast('Everything is cut. Bring back at least one part first.');halt();for(const s of cur.segs)delete s.flag;if(cur.status!=='exported')cur.status='approved';saveMeta(cur);const n=vids.find(v=>v.status==='ready');draw();if(n)edit(n);else{shut();toast('All checked. Export when you are ready.')}};
 $('back').onclick=shut;
-const pick=i=>{if(i<0||i>=cur.segs.length)return;trim=false;halt();stopAt=null;show(i)};
+const pick=i=>{if(rec)return;if(i<0||i>=cur.segs.length)return;trim=false;halt();stopAt=null;show(i)};
 $('prev').onclick=()=>pick(sel-1);$('next').onclick=()=>pick(sel+1);
 $('zin').onclick=()=>{px=clampPx(px*1.6);paint()};$('zout').onclick=()=>{px=clampPx(px/1.6);paint()};
 /* whole video, or close up on the selected clip */
@@ -663,9 +767,9 @@ $('fit').onclick=()=>{if(!fitted()){px=fitPx();paint();return}const s=cur.segs[s
 $('play').onclick=()=>{if(going)return halt();trim=false;raw=false;stopAt=null;const k=kept(cur);if(!k)return;seekE(pos>=k-.05?0:pos);start()};
 function wire(){
   vid.onpause=()=>{note('paused',going?'unasked':'ok');
-    if(!vid.paused||fixing||vid.ended||!going)return; /* an old pause can arrive after a new start */
+    if(!vid.paused||fixing||vid.ended||!going)return;if(rec&&again)return voStop(); /* an old pause can arrive after a new start */
     if(!again&&performance.now()-began<2000){again=true;return play()}
-    going=false;raw=false;label();paint()};
+    halt();paint()};
   vid.onended=()=>{if(cur&&going&&stopAt==null&&!raw)hop();else if(cur&&going){stopAt=null;halt();paint()}};
   vid.onerror=()=>{if(!cur||!vid.getAttribute('src'))return;const m=vid.error?.message||'error '+(vid.error?.code||'unknown');note('error',m);if(fail)fail(new Error(m));else rescue(m)};
 }
@@ -673,31 +777,38 @@ wire();
 /* carry on into the next clip; false at the end */
 function hop(){
   const S=cur.segs,n=S.findIndex((s,k)=>k>pi&&s.on);
-  if(n<0){halt();pos=kept(cur);paint();return false}
-  const join=near(S[pi].b,S[n].a);pi=sel=n;pos=lay()[n].e0;if(!join||vid.ended)jump(S[n].a);if(vid.paused)start();else seen={t:-1,at:performance.now()};return true;
+  if(n<0){if(rec)voStop();halt();pos=kept(cur);paint();return false}
+  const join=near(S[pi].b,S[n].a);pi=sel=n;pos=lay()[n].e0;
+  /* a voice keeps going while the player jumps, so land where the voice will be by then */
+  const c=clock();if((!join||vid.ended)&&c!=null&&c+lag>pos){const h=at(Math.min(c+lag,kept(cur)-.05));pi=sel=h.i;pos=lay()[pi].e0+h.t-S[pi].a;jump(h.t);landed=true}else if(!join||vid.ended)jump(S[n].a);if(vid.paused)start();else seen={t:-1,at:performance.now()};return true;
 }
 function tick(){
   if(!cur||!going)return;const now=performance.now();
   if(Math.abs(vid.currentTime-seen.t)>.001){seen={t:vid.currentTime,at:now};if(now-began>4000)tries=0}
   else if(now-seen.at>(vid.seeking||vid.readyState<3?6000:2500))return rescue('the picture stopped moving');
-  if(gainN&&mix.state!=='running'&&now-began>1500)return rescue('the sound did not start');
+  if(gainN&&!rec&&mix.state!=='running'&&now-began>1500)return rescue('the sound did not start');
   if(aim&&(now-aim.at>700||Math.abs(vid.currentTime-aim.t)<.6))aim=null;
   if(!aim&&!vid.paused){
     const t=vid.currentTime,s=cur.segs[pi];
     if(stopAt!=null&&t>=stopAt-.01){stopAt=null;halt();paint();return}
     if(!raw&&s){if(t>=s.b-.012){if(!hop())return}else{pos=lay()[pi].e0+Math.max(0,t-s.a);if(stopAt==null)sel=pi}}
+    if(rec&&!rec.t0&&!vid.seeking&&pos>rec.e+.02){rec.lead=(now-rec.began)/1000-(pos-rec.e);rec.t0=now-(pos-rec.e)*1000}
+    if(landed&&!vid.seeking){landed=false;const c=clock();if(c!=null)lag=clamp(lag+(c-pos)*.5,0,.6)}
+    if(stopE!=null&&pos>=stopE-.02){halt();paint();return}
   }
+  voSync();
   paint();loop();
 }
 const probe=document.body.appendChild(el('i'));probe.hidden=true;
 const col=n=>(probe.style.color=`var(${n})`,getComputedStyle(probe).color);
-const HOT='#ff4f00',TOP=14,BW=68,GRIP=40;
+const HOT='#ff4f00',TOP=14,BW=68,GRIP=40,LANE=40;
+const laneH=()=>vo||vos().length?LANE:0;
 const box=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2));g.fill()};
 function paint(){
-  if(!cur)return;const S=cur.segs,s=S[sel],W=wave.clientWidth,H=wave.clientHeight,r=Math.min(3,devicePixelRatio||1),L=lay(),on=onIdx();
-  if(wave.width!==Math.round(W*r)||wave.height!==Math.round(H*r)){wave.width=Math.round(W*r);wave.height=Math.round(H*r)}
+  if(!cur)return;$('ed').classList.toggle('vox',laneH()>0);$('ed').classList.toggle('rec',!!rec);const S=cur.segs,s=S[sel],W=wave.clientWidth,FH=wave.clientHeight,H=FH-laneH(),r=Math.min(3,devicePixelRatio||1),L=lay(),on=onIdx();
+  if(wave.width!==Math.round(W*r)||wave.height!==Math.round(FH*r)){wave.width=Math.round(W*r);wave.height=Math.round(FH*r)}
   const ink=col('--ink'),panel=col('--panel'),soft=col('--soft'),bot=H-24,ch=bot-TOP,O=ox(),x=e=>O+e*px,ph=x(pos);
-  g.setTransform(r,0,0,r,0,0);g.fillStyle=col('--bg');g.fillRect(0,0,W,H);g.textBaseline='middle';
+  g.setTransform(r,0,0,r,0,0);g.fillStyle=col('--bg');g.fillRect(0,0,W,FH);g.textBaseline='middle';
   if(lift){ /* moving a clip: every clip becomes a same-size tile */
     const rest=on.filter(i=>i!==lift.i),tile=(i,X,c,tc)=>{g.fillStyle=c;box(X,TOP,BW-4,ch,6);g.fillStyle=tc;g.textAlign='center';g.font='600 18px Geist,system-ui,sans-serif';g.fillText(on.indexOf(i)+1,X+BW/2-2,TOP+ch/2-9);g.font='13px Geist,system-ui,sans-serif';g.fillText((S[i].b-S[i].a).toFixed(1)+' s',X+BW/2-2,TOP+ch/2+12)};
     rest.forEach((i,k)=>tile(i,(k>=lift.to?k+1:k)*BW-lift.sc,ink,panel));
@@ -715,11 +826,23 @@ function paint(){
   });
   S.forEach((q,i)=>{if(q.on)return;const X=x(L[i].e0);if(X<-9||X>W+9)return;const me=i===sel; /* marker: something was cut at this join */
     g.fillStyle=q.flag||me?HOT:soft;box(X-(me?8:5),H-18,me?16:10,me?16:10,me?8:5);if(me){g.fillStyle='#fff';box(X-3,H-13,6,6,3)}});
-  g.fillStyle=HOT;g.fillRect(ph-1,0,2,bot);g.beginPath();g.moveTo(ph-7,0);g.lineTo(ph+7,0);g.lineTo(ph,9);g.fill();
+  if(laneH()){ /* voiceovers on their own layer */
+    const y=H+2,h=LANE-6,end=x(kept(cur));g.textAlign='left';g.globalAlpha=.35;g.fillStyle=col('--cut');box(x(0),y,Math.max(2,end-x(0)),h,5);g.globalAlpha=1;
+    vos().forEach((q,k)=>{const m=cur.voices[q.id],a=x(voStart(q)),b=Math.min(a+voLen(q)*px,end),me=q===vsel;if(b<0||a>W||b<=a)return;
+      g.fillStyle=me?HOT:soft;box(a,y,Math.max(3,b-a),h,5);g.fillStyle=me?'#0c0d0e':panel;g.globalAlpha=.75;
+      for(let X=Math.max(a+2,0);X<Math.min(b-1,W);X+=3){const i0=Math.floor((q.a+(X-a)/px)/HOP),i1=Math.max(i0+1,Math.floor((q.a+(X-a+3)/px)/HOP));let t=0;for(let j=i0;j<i1&&j<m.lv.length;j++)t=Math.max(t,m.lv[j]);const z=Math.max(1,(h/2-4)*Math.max(0,(t-25)/60));g.fillRect(X,y+h/2-z,1.6,z*2)}g.globalAlpha=1;
+      if(b-a>50){const X=Math.max(a,0)+5,n='Voice '+(k+1);g.font='600 12px Geist,system-ui,sans-serif';g.fillStyle=me?HOT:soft;box(X-2,y+2,g.measureText(n).width+5,15,3);g.fillStyle=me?'#0c0d0e':panel;g.fillText(n,X,y+10)}});
+    if(rec?.t0){g.fillStyle='#ff3b30';box(x(rec.e),y,Math.max(2,(pos-rec.e)*px),h,5)}
+  }
+  g.fillStyle=HOT;g.fillRect(ph-1,0,2,laneH()?FH-4:bot);g.beginPath();g.moveTo(ph-7,0);g.lineTo(ph+7,0);g.lineTo(ph,9);g.fill();
   $('fit').textContent=fitted()?'Clip':'All';$('fit').ariaLabel=fitted()?'Zoom to the selected clip':'Show the whole video';
   $('clock').textContent=`${fmt(pos)} / ${fmt(kept(cur))}`;const k=on.indexOf(sel),len=(s.b-s.a).toFixed(1);
   $('info').textContent=(s.on?`${trim?'Trimming clip':'Clip'} ${k+1} of ${on.length}, ${len} s`:`Cut out here, ${len} s`)+(s.flag?'. '+s.flag:'');
-  {const t=trim&&s.on;$('onTools').hidden=!t;$('mv').hidden=t}$('mvL').hidden=$('mvR').hidden=!s.on;$('swap').hidden=s.on||!s.alt;$('vol').textContent=`Volume ${Math.round((cur.gain||1)*100)}%`;
+  {const t=trim&&s.on&&!vo;$('onTools').hidden=vo?!vsel||!!rec:!t;$('mv').hidden=t||vo;$('tl').hidden=vo;$('voTools').hidden=!vo;$('prev').style.visibility=$('next').style.visibility=vo?'hidden':'visible'}
+  if(vo){const k=vos().indexOf(vsel),past=vsel?voStart(vsel)+voLen(vsel)-kept(cur):0;
+    $('info').textContent=rec?(rec.t0?`Recording ${fmt(pos-rec.e)}. The video is silent while you talk.`:'Get ready'):vsel?`Voiceover ${k+1} of ${vos().length}, ${voLen(vsel).toFixed(1)} s`+(past>.15?`. The last ${past.toFixed(1)} s is past the end of the video.`:'. Drag to move.'):vos().length?'Tap a voiceover to change it, or record another.':'Move to where you want to start talking, then tap Record.';
+    $('voRec').textContent=rec?'Stop':'Record';$('voAdd').style.visibility=$('voDone').style.visibility=rec?'hidden':'visible';$('voRow').hidden=!!rec||!vos().length;$('voHear').disabled=$('voVol').disabled=$('voDel').disabled=!vsel;
+    $('voVol').textContent=vsel?`Volume ${Math.round((vsel.g||1)*100)}%`:'Volume';$('voDuck').textContent=`Video sound: ${cur.duck||'low'}`}$('mvL').hidden=$('mvR').hidden=!s.on;$('voOpen').className=vos().length?'main':'';$('swap').hidden=s.on||!s.alt;$('vol').textContent=`Volume ${Math.round((cur.gain||1)*100)}%`;
   $('mvL').disabled=k<1;$('mvR').disabled=k<0||k===on.length-1;
   $('toggle').textContent=s.on?'Cut this':'Bring back';$('toggle').className=s.on?'':'main';
   vid.classList.toggle('flip',!!cur.flip);$('flip').className=cur.flip?'main':'';$('flip').setAttribute('aria-pressed',!!cur.flip);
@@ -738,13 +861,14 @@ function place(){const n=onIdx().length;lift.to=Math.max(0,Math.min(n-1,Math.flo
 function glide(){if(!lift||!cur)return;const W=wave.clientWidth,n=onIdx().length*BW,d=lift.x<44?-6:lift.x>W-44?6:0;
   if(d&&lift.moved){lift.sc=Math.max(Math.min(0,n-W)-60,Math.min(Math.max(0,n-W)+60,lift.sc+d));place();paint()}requestAnimationFrame(glide)}
 wave.onpointerdown=e=>{
-  if(pts.size>1)return;const[X,Y]=local(e);pts.set(e.pointerId,X);wave.setPointerCapture(e.pointerId);halt();stopAt=null;
+  if(rec||pts.size>1)return;const[X,Y]=local(e),hb=wave.clientHeight-laneH();pts.set(e.pointerId,X);wave.setPointerCapture(e.pointerId);halt();stopAt=null;
   if(pts.size===2){ /* second finger: drop whatever the first one began and zoom instead */
-    if(drag){clearTimeout(drag.t);if(drag.side&&drag.moved){cur.segs=JSON.parse(drag.before);sel=drag.sel}else if(drag.moved)pos=drag.pos}drag=lift=hold=null;
+    if(drag){clearTimeout(drag.t);if(drag.vo)drag.vo.at=drag.was;if(drag.side&&drag.moved){cur.segs=JSON.parse(drag.before);sel=drag.sel}else if(drag.moved)pos=drag.pos}drag=lift=hold=null;
     const[a,b]=pts.values();pinch={d:Math.max(20,Math.abs(a-b)),px,pos,e:eAt((a+b)/2)};paint();return}
-  const s=cur.segs[sel],l=lay()[sel],E=eAt(X),w=20/px,ds=Math.abs(E-l.e0),de=Math.abs(E-l.e1),low=Y>wave.clientHeight-24,grip=(l.e1-l.e0)*px>=GRIP;
+  if(Y>hb){const q=voHit(eAt(X));drag={x:X,pos,moved:false,lane:true,hit:q};if(q&&vo&&q===vsel)Object.assign(drag,{vo:q,was:q.at,e:voStart(q)});return}
+  const s=cur.segs[sel],l=lay()[sel],E=eAt(X),w=20/px,ds=Math.abs(E-l.e0),de=Math.abs(E-l.e1),low=Y>hb-24,grip=(l.e1-l.e0)*px>=GRIP;
   drag={x:X,low,pos,ox:ox(),moved:false,side:trim&&s.on&&grip&&!low&&Math.min(ds,de)<w?(ds<=de&&!(E>l.e1)?'s':'e'):null,before:JSON.stringify(cur.segs),sel};
-  if(!drag.side&&!low)drag.t=setTimeout(()=>{if(drag&&!drag.moved)liftClip()},380);
+  if(!drag.side&&!low&&!vo)drag.t=setTimeout(()=>{if(drag&&!drag.moved)liftClip()},380);
 };
 function zoomAt(q,ratio,mid){px=clampPx(q.px*ratio);seekE(q.e-(mid-wave.clientWidth/2)/px)}
 wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;const[X]=local(e);pts.set(e.pointerId,X);
@@ -752,12 +876,16 @@ wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;const[X]=local(e);pts.set
   if(!drag)return;const dx=X-drag.x;
   if(lift){if(Math.abs(dx)>4)lift.moved=true;lift.x=X;place();paint();return}
   if(!drag.moved&&Math.abs(dx)<6)return;drag.moved=true;clearTimeout(drag.t);
+  if(drag.vo){drag.vo.at=srcAt(clamp(drag.e+dx/px,0,Math.max(0,kept(cur)-.2)));paint();return}
   if(drag.side){cur.segs=JSON.parse(drag.before);const s=cur.segs[drag.sel];drag.at=(drag.side==='s'?s.a:s.b)+dx/px;sel=edge(drag.sel,drag.side,drag.at);const n=cur.segs[sel],l=lay()[sel];
     /* keep the strip still so the handle stays under the finger */
     hold=drag.side==='s'?drag.ox+(lay0(drag)-l.e1)*px:drag.ox;pos=drag.side==='s'?l.e0:l.e1;jump(drag.side==='s'?n.a:Math.max(n.a,n.b-.04));paint()}
   else seekE(drag.pos-dx/px)};
 const lay0=d=>{let e=0;const S=JSON.parse(d.before);for(let i=0;i<=d.sel;i++)if(S[i].on)e+=S[i].b-S[i].a;return e};
 wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;if(!trim)sel=at(pos)?.i??sel;paint()}return}hold=null;const d=drag,f=lift;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);const[X]=local(e);
+  if(d.lane&&!d.moved){if(d.hit){vo=true;trim=false;vsel=d.hit}else{vsel=null;seekE(eAt(X))}paint();return}
+  if(d.vo){const t=d.vo.at;d.vo.at=d.was;voChange(()=>{const q=d.vo;q.at=t;cur.vo.sort((a,b)=>voStart(a)-voStart(b))});vsel=d.vo;paint();return}
+  if(vo&&!d.moved){vsel=null;seekE(eAt(X));sel=at(pos)?.i??sel;paint();return}
   if(f){if(f.to!==f.from)moveTo(f.i,f.to);else show(f.i);return}
   if(!d.moved){
     const L=lay();let m=null,best=16;if(d.low)L.forEach(l=>{if(cur.segs[l.i].on)return;const q=Math.abs(ox()+l.e0*px-X);if(q<best){best=q;m=l.i}});
@@ -768,9 +896,9 @@ wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;
     cur.segs=JSON.parse(d.before);sel=d.sel;if(change(()=>{sel=edge(d.sel,d.side,t)}))hearEdge(d.side);else show(sel)}
   else{if(!trim)sel=at(pos)?.i??sel;paint()}};
 /* trackpad: pinch zooms, two-finger swipe scrolls */
-wave.addEventListener('wheel',e=>{if(!cur)return;e.preventDefault();halt();const[X]=local(e);if(e.ctrlKey||e.metaKey)zoomAt({px,pos,e:eAt(X)},Math.exp(-e.deltaY*.01),X);else seekE(pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/px);if(!trim)sel=at(pos)?.i??sel;paint()},{passive:false});
-wave.onpointercancel=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size)pinch=null;return}hold=null;const d=drag;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);if(d.side){cur.segs=JSON.parse(d.before);sel=d.sel;show(sel)}else paint()};
-addEventListener('keydown',e=>{if(!cur||$('ask').open||$('od').open||$('vd').open||/INPUT|SELECT/.test(e.target.tagName))return;
+wave.addEventListener('wheel',e=>{if(!cur||rec)return;e.preventDefault();halt();const[X]=local(e);if(e.ctrlKey||e.metaKey)zoomAt({px,pos,e:eAt(X)},Math.exp(-e.deltaY*.01),X);else seekE(pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/px);if(!trim)sel=at(pos)?.i??sel;paint()},{passive:false});
+wave.onpointercancel=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size)pinch=null;return}hold=null;const d=drag;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);if(d.vo)d.vo.at=d.was;if(d.side){cur.segs=JSON.parse(d.before);sel=d.sel;show(sel)}else paint()};
+addEventListener('keydown',e=>{if(!cur||rec||$('ask').open||$('od').open||$('vd').open||/INPUT|SELECT/.test(e.target.tagName))return;
   if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();halt();trim=false;seekE(pos+(e.key==='ArrowLeft'?-.1:.1));sel=at(pos)?.i??sel;paint()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
@@ -791,7 +919,7 @@ cv.addEventListener('resize',camFit);cv.addEventListener('loadedmetadata',camFit
 const takeLen=v=>v.takes.reduce((n,t)=>n+t.dur,0);
 async function camStop(){const s=film?.stream;if(film)film.stream=null;s?.getTracks().forEach(t=>{t.onended=null;t.stop()});cv.srcObject=null}
 async function camStart(){
-  const f=film;await camStop();camSay('Starting the camera');f.ready=false;camDraw();const q=FQ[set.camQ]||FQ[1080];
+  const f=film;await camStop();session('auto');camSay('Starting the camera');f.ready=false;camDraw();const q=FQ[set.camQ]||FQ[1080];
   /* some apps never answer the camera request, so do not wait forever */
   f.dead=false;clearTimeout(f.slow);f.slow=setTimeout(()=>{if(film!==f||f.ready||f.dead)return;note('camera slow');f.dead=true;camSay('The camera has not started. If you are asked for permission, tap Allow. Otherwise tap Film with phone camera below.','no answer');camDraw()},8000);
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){f.dead=true;camSay('The live camera is not available in this app. Tap Film with phone camera below.','no camera access');camDraw();return}
