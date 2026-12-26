@@ -62,7 +62,12 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 #cam button{background:#2b2e33;color:#fff}#cam .go{background:var(--hot);color:#0c0d0e}#cam p{margin:0;text-align:center}
 .ct{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 8px;font-variant-numeric:tabular-nums}.ct button{justify-self:start}#cam .ct button{background:transparent}#camTime{justify-self:end;padding-right:8px;font-size:15px}#camTime.live::before{content:'';display:inline-block;width:10px;height:10px;border-radius:5px;background:#ff3b30;margin-right:6px}
 #camLines{display:flex;gap:4px;padding:0 12px;min-height:36px}#camHint{min-height:21px}#camLines button{flex:1 1 0;min-height:36px;padding:0;background:linear-gradient(#a5a9af,#a5a9af) center/100% 6px no-repeat;border-radius:3px;min-width:14px}#camLines .on{background-image:linear-gradient(var(--hot),var(--hot))}
-#camView{flex:1;min-height:0;position:relative}#camView video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#rv{background:#0c0d0e}
+#cam,#ed{touch-action:pan-y}
+/* the picture takes the whole screen and the controls sit on top of it */
+#cam>*{position:relative;z-index:1}#cam>#camView{position:absolute;z-index:0;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#cam .ct,#camHint,#camLookT{text-shadow:0 0 4px #000,0 1px 8px #000}#cam>#camLive,#cam>#camLook{margin-top:auto}
+#cam .cr button:not(.go):not(#rec){background:#34383ed9}
+#camView video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#camView #cv{inset:auto;object-fit:fill}#rv{background:#0c0d0e}
 #camMsg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:#0c0d0ee0;border-radius:8px;padding:14px;max-width:460px;margin:auto!important}
 #camLive,#camLook{padding:8px 12px 12px;display:grid;gap:8px;max-width:560px;width:100%;margin:0 auto}.cr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:center;justify-items:center}.cr>button{width:100%}
 #cam #rec{grid-column:2;width:72px;height:72px;border-radius:36px;background:transparent;border:4px solid #fff;padding:0}#camNext{grid-column:1}#camDone{grid-column:3}.cr:has(#rec){grid-auto-flow:row;grid-template-columns:1fr 76px 1fr;grid-auto-rows:72px}.cr:has(#rec)>*{grid-row:1}
@@ -780,6 +785,9 @@ const cv=$('cv'),rv=$('rv'),saveSet=()=>{try{localStorage.setItem('cd-set',JSON.
 const camSay=(t,why='')=>{$('camMsgT').textContent=t;$('camWhy').textContent=why&&`Code: ${why}, ${whereAmI()}`;$('camMsg').hidden=!t};
 /* where the page is open, for the small code on the error screen */
 const whereAmI=()=>{const u=navigator.userAgent,v=/Version\/([\d.]+)/.exec(u)?.[1];return matchMedia('(display-mode: standalone)').matches||navigator.standalone?'installed app':v&&/Safari\//.test(u)?'Safari '+v:/Chrome\/|CriOS\//.test(u)?'Chrome':'inside an app'};
+/* size the live picture ourselves: iPhones can keep it small when the camera turns upright after starting */
+function camFit(){const b=$('camView'),W=b.clientWidth,H=b.clientHeight,w=cv.videoWidth,h=cv.videoHeight;if(!W||!w)return;const k=Math.min(W/w,H/h),x=w*k,y=h*k;Object.assign(cv.style,{width:x+'px',height:y+'px',left:(W-x)/2+'px',top:(h>w?0:(H-y)/2)+'px'})}
+cv.addEventListener('resize',camFit);cv.addEventListener('loadedmetadata',camFit);cv.addEventListener('playing',camFit);new ResizeObserver(camFit).observe($('camView'));
 const takeLen=v=>v.takes.reduce((n,t)=>n+t.dur,0);
 async function camStop(){const s=film?.stream;if(film)film.stream=null;s?.getTracks().forEach(t=>{t.onended=null;t.stop()});cv.srcObject=null}
 async function camStart(){
@@ -793,7 +801,7 @@ async function camStart(){
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:set.camF},width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(film!==f){s.getTracks().forEach(t=>t.stop());return}
     f.stream=s;cv.srcObject=s;await new Promise(r=>{if(cv.videoWidth)r();else{cv.onloadedmetadata=r;setTimeout(r,4000)}});await cv.play().catch(()=>{});
-    if(film!==f)return;cv.classList.toggle('flip',set.camF==='user');
+    if(film!==f)return;cv.classList.toggle('flip',set.camF==='user');camFit();
     const t=s.getVideoTracks()[0],g=t.getSettings?.()||{};note('camera',set.camF,'asked',q.w+'x'+q.h,'shows',cv.videoWidth+'x'+cv.videoHeight,'track',g.width+'x'+g.height,g.frameRate);
     for(const k of s.getTracks())k.onended=()=>{if(film!==f)return;recStop();camSay('The camera or microphone was turned off. Tap Restart camera.');f.ready=false;f.dead=true;camDraw()};
     f.dead=false;f.ready=true;camSay('');if(!set.camOk){set.camOk=true;saveSet()}
