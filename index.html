@@ -162,6 +162,8 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
 <main id="pSet" hidden>
   <h2 id="lookT">Your color</h2>
   <div id="hues" role="radiogroup" aria-labelledby="lookT"></div>
+  <h2>Filming</h2>
+  <div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></div>
   <h2>How it cuts</h2>
   <p class="soft">These apply to videos you add next. To apply them to one you already have, open it, tap Auto cut and choose how tight.</p>
   <div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
@@ -169,7 +171,7 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">20</b></div>
+  <div class="field"><span>Version</span><b id="ver">21</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -217,7 +219,7 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="20"</script>
+<script>window.VER="21"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -644,7 +646,8 @@ function showHues(){
   const now=(set.hue||HUES[0][1]).toLowerCase(),known=HUES.some(h=>h[1]===now),pickHue=h=>{set.hue=h;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}applyLook();showHues()};
   const own=el('label',known?'':'on'),n=el('input');own.id='hueOwn';own.title='Your own color';n.type='color';n.value=known?HOT:now;n.ariaLabel='Pick your own color';n.oninput=()=>{set.hue=n.value;applyLook()};n.onchange=()=>pickHue(n.value);own.append(n);
   $('hues').replaceChildren(...HUES.map(([name,h])=>{const b=btn('','',()=>pickHue(h),name);b.role='radio';b.setAttribute('role','radio');b.setAttribute('aria-checked',h===now);b.style.setProperty('--c',h);return b}),own)}
-const showSet=()=>{showHues();for(const k of['gap','pad','sens','shape'])$(k).value=set[k];$('gapO').textContent=(+set.gap).toFixed(2)+' s';$('padO').textContent=(+set.pad).toFixed(2)+' s';$('sensO').textContent=set.sens<.3?'Only near silence':set.sens<.45?'Normal':'Quiet talking too';
+$('ringLen').onchange=e=>{set.ring=+e.target.value;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}};
+const showSet=()=>{showHues();$('ringLen').value=set.ring||300;for(const k of['gap','pad','sens','shape'])$(k).value=set[k];$('gapO').textContent=(+set.gap).toFixed(2)+' s';$('padO').textContent=(+set.pad).toFixed(2)+' s';$('sensO').textContent=set.sens<.3?'Only near silence':set.sens<.45?'Normal':'Quiet talking too';
   const own=!Object.values(PRESET).some(isPreset);$('autoNew').querySelector('[value=own]').hidden=!own;$('autoNew').value=!set.auto?'off':own?'own':Object.keys(PRESET).find(k=>isPreset(PRESET[k]))};
 /* auto cut strengths: each sets the pause length and the space around words shown in Settings */
 const PRESET={long:{gap:.7,pad:.1},normal:{gap:.35,pad:.08},tight:{gap:.2,pad:.06}},isPreset=p=>near(p.gap,set.gap)&&near(p.pad,set.pad);
@@ -1197,11 +1200,12 @@ function camFit(){const b=$('camView'),W=b.clientWidth,H=b.clientHeight,[w,h]=ca
 function cvNew(){const n=cv.cloneNode(false);n.removeAttribute('style');n.muted=true;cv.srcObject=null;cv.replaceWith(n);cv=n;for(const e of['resize','loadedmetadata','playing'])n.addEventListener(e,()=>{if(cv===n){camFit();if(e==='resize')note('camera picture is now',n.videoWidth+'x'+n.videoHeight)}});n.classList.toggle('flip',set.camF==='user');camFit()}
 new ResizeObserver(camFit).observe($('camView'));
 /* the ring round the record button: one arc for each clip, with a gap between. A full turn is 30 seconds; when the video is longer the turn stands for more */
-const TURNS=[30,60,180,600,1800,7200];
+/* how long one full turn of the ring is, chosen in Settings. Filming past it only makes the ring count twice as far */
+const turnFor=all=>{let t=+set.ring||300;while(all>t)t*=2;return t};
 function ringDraw(){
-  if(!film)return;const L=film.v.takes.map(t=>t.dur),now=film.rec?(performance.now()-film.t0)/1000:film.saving?film.held||0:0,all=L.reduce((a,b)=>a+b,0)+now,turn=TURNS.find(x=>all<=x*.97)||all*1.1,R=42,C=2*Math.PI*R,gap=C*.012;
+  if(!film)return;const L=film.v.takes.map(t=>t.dur),now=film.rec?(performance.now()-film.t0)/1000:film.saving?film.held||0:0,all=L.reduce((a,b)=>a+b,0)+now,turn=turnFor(all),R=42,C=2*Math.PI*R,gapOf=n=>Math.min(C*.012,n*.4);
   const arc=(from,len,c)=>{const o=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const[k,x]of Object.entries({cx:46,cy:46,r:R,stroke:c,'stroke-dasharray':`${len} ${C}`,'stroke-dashoffset':-from}))o.setAttribute(k,x);return o};
-  const out=[arc(0,C,'#ffffff40')];let at=0;for(const d of L){out.push(arc(at,Math.max(1.5,d/turn*C-gap),'#fff'));at+=d/turn*C}if(now)out.push(arc(at,Math.max(1.5,now/turn*C),'#ff3b30'));
+  const out=[arc(0,C,'#ffffff40')];let at=0;for(const d of L){out.push(arc(at,Math.max(1.2,d/turn*C-gapOf(d/turn*C)),'#fff'));at+=d/turn*C}if(now)out.push(arc(at,Math.max(1.5,now/turn*C),'#ff3b30'));
   $('ring').replaceChildren(...out)}
 function ringRun(){ringDraw();if(film?.rec)requestAnimationFrame(ringRun)}
 const takeLen=v=>v.takes.reduce((n,t)=>n+t.dur,0);
