@@ -79,7 +79,7 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 .tr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 12px;gap:8px;font-variant-numeric:tabular-nums}
 .tr>:last-child{justify-self:end}
 #wave{display:block;width:100%;height:104px;touch-action:none;background:var(--panel);cursor:grab}
-#ed.vox #wave{height:144px}#voTools{display:grid;gap:6px}#voTools .pick{width:auto;min-height:44px;font-size:14px;padding:0 6px;background:var(--panel)}#voTools button{font-size:14px;line-height:1.15;padding:0 4px}
+#ed.vox #wave{height:144px}#ed.vox.two #wave{height:184px}#ovs{position:absolute;overflow:hidden;pointer-events:none}#ovs>*{position:absolute;object-fit:cover;visibility:hidden}#ovTools{display:grid;gap:6px}#ovTools .pick{width:auto;min-height:44px;font-size:14px;padding:0 6px}#ovTools button{font-size:14px;line-height:1.15;padding:0 4px}#ovTop{grid-auto-columns:auto;grid-template-columns:2fr 1fr}#voTools{display:grid;gap:6px}#voTools .pick{width:auto;min-height:44px;font-size:14px;padding:0 6px;background:var(--panel)}#voTools button{font-size:14px;line-height:1.15;padding:0 4px}
 #ed.rec .top,#ed.rec .zm,#ed.rec #play,#ed.rec #big{pointer-events:none;opacity:.35}
 #count{position:absolute;inset:0;margin:auto;width:120px;height:120px;border-radius:60px;background:#0c0d0ecc;color:#fff;font-size:64px;font-weight:600;display:grid;place-items:center}
 .zm{display:flex;gap:4px}.zm button{width:clamp(36px,10.6vw,48px);padding:0;font-size:15px}
@@ -144,7 +144,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">15</b></div>
+  <div class="field"><span>Version</span><b id="ver">16</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -165,7 +165,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 
 <section id="ed" hidden aria-label="Editor">
   <div class="top"><button id="back" class="quiet">Close</button><button class="nmb" id="opts" aria-label="Rename and options"><span id="edName"></span></button><button id="undo" class="quiet ur">Undo</button><button id="redo" class="quiet ur">Redo</button><button id="approve" class="go">Export</button></div>
-  <div id="stage"><video id="vid" playsinline preload="auto"></video><span id="count" role="status" hidden></span><button id="big" aria-pressed="false">Full view</button></div>
+  <div id="stage"><video id="vid" playsinline preload="auto"></video><div id="ovs"></div><span id="count" role="status" hidden></span><button id="big" aria-pressed="false">Full view</button></div>
   <div class="tr"><span id="clock"></span><button id="play" class="main" style="width:80px">Play</button><span class="zm"><button id="zout" aria-label="Zoom out">−</button><button id="fit"></button><button id="zin" aria-label="Zoom in">+</button></span></div>
   <canvas id="wave" role="img" aria-label="Waveform. Drag to move through the video, tap a clip to show its trim handles, press and hold a clip to move it, pinch to zoom."></canvas>
   <div class="tools">
@@ -173,8 +173,10 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
     <div class="row tl" id="tl"><button id="split">Split</button><button id="toggle"></button><button id="hear">Listen</button><button id="flip" aria-pressed="false">Flip</button><button id="vol"></button></div>
     <div id="voTools" hidden><div class="row"><button id="voRec" class="go">Record</button><label class="pick" id="voAdd"><span>Add audio</span><input id="voFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label><button id="voDone">Done</button></div>
       <div class="row" id="voRow"><button id="voHear">Listen</button><button id="voVol"></button><button id="voDuck"></button><button id="voDel">Delete</button></div></div>
+    <div id="ovTools" hidden><div class="row" id="ovTop"><label class="pick go"><span>Choose video or photo</span><input id="ovFile" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm" multiple></label><button id="ovDone">Done</button></div>
+      <div class="row" id="ovRow"><button id="ovHear">Play</button><button id="ovSize"></button><button id="ovDel">Delete</button></div></div>
     <div id="onTools" class="edge" hidden><span class="small">Start</span><button data-e="s" data-d="1">Cut more</button><button data-e="s" data-d="-1">Add back</button><span class="small">End</span><button data-e="e" data-d="-1">Cut more</button><button data-e="e" data-d="1">Add back</button></div>
-    <div class="row" id="mv"><button id="mvL">Move earlier</button><button id="mvR">Move later</button><button id="swap" class="main" hidden>Use this take</button><button id="auto">Auto cut</button><button id="voOpen">Voice over</button><button id="flag"></button></div>
+    <div class="row" id="mv"><button id="mvL">Move earlier</button><button id="mvR">Move later</button><button id="swap" class="main" hidden>Use this take</button><button id="auto">Auto cut</button><button id="ovOpen">Video on top</button><button id="voOpen">Voice over</button><button id="flag"></button></div>
   </div>
 </section>
 <input id="refind" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" tabindex="-1" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0">
@@ -185,7 +187,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="15"</script>
+<script>window.VER="16"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -421,7 +423,7 @@ async function analyse(v){
 }
 
 async function render(v){
-  const M=await lib(),inp=await open(v);let out;
+  const M=await lib(),inp=await open(v),tops=[];let out;
   try{
     const vt=await inp.getPrimaryVideoTrack(),at=await inp.getPrimaryAudioTrack();
     let W=1080,H=1920;
@@ -442,6 +444,14 @@ async function render(v){
     const runs=mergeOn(v.segs);let tail=null;
     /* voiceovers, brought to the video's sample rate and to their own volume */
     const V=[];for(const q of voices){const b=await voLoad(v,q.id);if(!b)throw new Error('a voiceover is missing. Delete it and record it again');const n=Math.max(1,Math.round((q.b-q.a)*sr)),oc=new OfflineAudioContext(1,n,sr),x=oc.createBufferSource();x.buffer=b;x.connect(oc.destination);x.start(0,q.a);const d=(await oc.startRendering()).getChannelData(0).slice();amplify([d],q.g||1);const f=Math.min(Math.floor(sr*.01),n>>1);for(let i=0;i<f;i++){d[i]*=i/f;d[n-1-i]*=i/f}V.push({d,at:Math.round(outAt(v.segs,q.at)*sr)})}
+    /* videos and photos on top */
+    const P=[];for(const q of ovOrder(v.ov||[],v.segs)){const m=v.pics[q.id],f=await picFile(v,q.id);if(!f)throw new Error('a video on top is missing. Delete it and add it again');const b=outAt(v.segs,q.at);P.push({q,m,f,s:b,e:Math.min(total,b+q.b-q.a),R:ovRect(q,m,W,H)})}
+    const topPic=async(o,t)=>{
+      if(o.m.photo)return o.pic??=await createImageBitmap(o.f);
+      if(!o.it){o.inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(o.f)});tops.push(o);const k=await o.inp.getPrimaryVideoTrack();if(!await k.canDecode())throw new Error('a video on top cannot be read on this device');o.it=new M.CanvasSink(k,{width:Math.round(o.R.w),height:Math.round(o.R.h),fit:'cover',poolSize:3}).canvases(o.q.a,o.q.b+.1)}
+      for(;;){if(!o.next&&!o.done){const n=await o.it.next();if(n.done)o.done=true;else o.next=n.value}if(o.next&&(!o.now||o.next.timestamp<=t+.002)){o.now=o.next;o.next=null}else break}return o.now?.canvas};
+    const onTop=async T=>{for(const o of P){if(T>=o.e-1e-3){if(o.inp&&!o.shut){o.shut=true;o.now=o.next=null;await o.it.return?.();o.inp.dispose()}continue}if(T<o.s-1e-3)continue;const c=await topPic(o,o.q.a+T-o.s);if(!c)continue;
+      const{x,y,w,h,r}=o.R,k=Math.max(w/c.width,h/c.height),sw=w/k,sh=h/k;g.save();g.setTransform(1,0,0,1,0,0);if(r){g.beginPath();g.roundRect(x,y,w,h,r);g.clip()}g.drawImage(c,(c.width-sw)/2,(c.height-sh)/2,sw,sh,x,y,w,h);g.restore()}};
     const lower=duckOf(v),ramp=Math.round(sr*.12);
     const addVoices=(ds,base,n)=>{const near=V.filter(o=>o.at<base+n+ramp&&o.at+o.d.length>base-ramp);if(!near.length)return;
       for(let i=0;i<n;i++){const p=base+i;let k=1,z=0;for(const o of near){const j=p-o.at,far=j<0?-j:j-o.d.length+1;if(far<=0){z+=o.d[j];k=lower}else if(far<ramp)k=Math.min(k,lower+(1-lower)*far/ramp)}for(const d of ds)d[i]=d[i]*k+z}
@@ -465,14 +475,14 @@ async function render(v){
       for await(const f of sink.canvases(s.a,s.b)){
         const t=any?Math.max(0,f.timestamp-s.a):0,d=Math.min(f.timestamp+f.duration-s.a,len)-t;
         if(d<=.001)continue;any=true;
-        g.drawImage(f.canvas,0,0);await vs.add(off+t,d);
+        g.drawImage(f.canvas,0,0);if(P.length)await onTop(off+t);await vs.add(off+t,d);
         if(++shown%12===0){v.prog=Math.min(.99,(off+t)/total);paintProg(v);await wait(0)}
       }
       if(!snd)off+=len;
     }
     await out.finalize();
     return new Blob([out.target.buffer],{type:'video/mp4'});
-  }catch(e){try{await out?.cancel()}catch{}throw e}finally{inp.dispose()}
+  }catch(e){try{await out?.cancel()}catch{}throw e}finally{inp.dispose();for(const o of tops)if(!o.shut)o.inp.dispose();if(cur!==v)for(const k of[...pfile.keys()])if(k.startsWith(v.id+'|')&&v.pics[k.split('|')[1]]?.n)pfile.delete(k)}
 }
 const mergeOn=segs=>{const r=[];for(const s of segs)if(s.on){const p=r.at(-1);if(p&&Math.abs(p.b-s.a)<1e-6)p.b=s.b;else r.push({a:s.a,b:s.b})}return r};
 
@@ -601,8 +611,8 @@ let aim=null,going=false,tries=0,fixing=false,began=0,again=false,seen={t:-1,at:
 const logs=[],note=(...a)=>{logs.push((performance.now()/1000).toFixed(2)+' '+a.join(' '));if(logs.length>140)logs.shift()};
 const state=()=>`t${vid.currentTime.toFixed(2)} paused:${vid.paused} seeking:${vid.seeking} ready:${vid.readyState} net:${vid.networkState} sound:${gainN?mix.state:'direct'} ${((cur?.file?.size||0)/1e6).toFixed(0)}MB ${cur?.w}x${cur?.h}`;
 const jump=t=>{if(Math.abs(vid.currentTime-t)<.015)return;aim={t,at:performance.now()};frame.n=0;ownStop(.06);vid.currentTime=t};
-const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen';$('voHear').textContent=going?'Stop':'Listen'};
-const halt=()=>{going=false;raw=false;stopE=null;voQuiet();ownStop();vid.pause();label()};
+const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen';$('voHear').textContent=going?'Stop':'Listen';$('ovHear').textContent=going?'Stop':'Play it'};
+const halt=()=>{going=false;raw=false;stopE=null;voQuiet();ownStop();vid.pause();for(const x of oels.values())if(x.p)x.e.pause();label()};
 /* the preview only goes through the sound mixer when a video is not at its original volume */
 let ear=null,loudOut=0,mixAt=null;const earD=new Float32Array(1024);
 let mix=null,gainN=null,limit=null,noMix=false;
@@ -662,7 +672,7 @@ function play(){
   Promise.resolve(vid.play()).catch(e=>{note('play refused',e.name,e.message);if(!cur||!going||e.name==='AbortError')return;
     if(e.name==='NotAllowedError'){halt();return toast('Ready. Press Play once more.')}rescue(e.message||e.name)});
 }
-function start(){sound();going=true;frame.n=0;again=false;began=performance.now();seen={t:-1,at:began};label();note('start',state());play();loop()}
+function start(){sound();ovUnlock();going=true;frame.n=0;again=false;began=performance.now();seen={t:-1,at:began};label();note('start',state());play();loop()}
 let away=false;
 function left(){away=true;if(!rec&&going){halt();paint()}}
 function back(){if(!away||document.hidden)return;away=false;if(rec||film)return;note('back in the app',mix?.state||'no mixer');halt();freshPlayer();if(cur){session('playback');paint()}}
@@ -742,6 +752,77 @@ function voChange(fn){const p=pos,i=sel,id=vos().indexOf(vsel);if(!change(fn))re
 const voActive=()=>!raw&&!rec&&vos().some(q=>{const s=voStart(q);return pos>=s-.05&&pos<s+voLen(q)});
 function voQuiet(){for(const x of vplay.values())try{x.n.stop()}catch{}vplay.clear()}
 const clock=()=>{if(rec?.t0)return rec.e+(performance.now()-rec.t0)/1000;const x=vplay.values().next().value;return x&&vos().includes(x.q)?voStart(x.q)+mix.currentTime-x.t0:null};
+/* ---------- videos and photos on top ----------
+   v.pics says what each file is, v.ov where each one sits: k is its own number, id the file, at the moment in the recording it is tied to,
+   a to b the part of the file that shows. They have no sound; your talking carries on underneath. A photo counts as a minute long, used from its middle. */
+let ovm=false,osel=null;const pfile=new Map(),purl=new Map(),oels=new Map(),pool=[],pthumb=new Map();
+const ovs=()=>cur?.ov||[],oq=()=>ovs().find(q=>q.k===osel),SIZES=[['full','full screen'],['right','small, right'],['left','small, left']];
+const ovOrder=(L,S)=>[...L].sort((a,b)=>outAt(S,a.at)-outAt(S,b.at));
+/* where it goes in a picture W by H */
+function ovRect(q,m,W,H){if(!q.size||q.size==='full')return{x:0,y:0,w:W,h:H,r:0};const w=W*.4,h=Math.min(w*Math.min(16/9,Math.max(9/16,m.h/m.w)),H*.6);return{x:q.size==='left'?W*.04:W*.96-w,y:H*.09,w,h,r:W*.03}}
+async function picFile(v,id){
+  const k=v.id+'|'+id,h=pfile.get(k);if(h)return h;const m=v.pics?.[id];if(!m?.n||!fdb)return null;const a=[];
+  try{for(let i=0;i<m.n;i++){const b=await ftx('readonly',t=>t.get(pk(v.id,'p'+id,i)));if(!b)return null;a.push(new Blob([b]))}}catch(e){note('top video load',e.name);return null}
+  const b=new Blob(a,{type:m.type});if(b.size!==m.size)return null;pfile.set(k,b);return b}
+async function picStore(v,id,f){
+  const m=v.pics[id];try{if(!fdb)throw new Error('no storage');let n=0;for(let o=0;o<f.size;o+=PIECE){const b=await f.slice(o,o+PIECE).arrayBuffer();if(!vids.includes(v)){await delParts(v.id);return}await ftx('readwrite',t=>t.put(b,pk(v.id,'p'+id,n)));n++}m.n=n;await saveMeta(v)}
+  catch(e){note('top video not stored',e.name);await delParts(v.id,'p'+id);toast('That video could not be saved on this device. Export before you close the app. Storage may be low.')}
+}
+/* find out what was chosen. A photo is redrawn as an ordinary JPEG no bigger than needed */
+async function picRead(f){
+  const th=(src,w,h)=>{const c=document.createElement('canvas');c.width=48;c.height=48;const k=Math.max(48/w,48/h);c.getContext('2d').drawImage(src,(48-w*k)/2,(48-h*k)/2,w*k,h*k);return c.toDataURL('image/jpeg',.7)};
+  if(/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name||'')){
+    const u=URL.createObjectURL(f),im=new Image();try{im.src=u;await im.decode();const k=Math.min(1,2160/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));return{f:b,m:{photo:true,dur:60,w:c.width,h:c.height,size:b.size,type:'image/jpeg',n:0,th:th(c,c.width,c.height)},a:30,b:33}}finally{URL.revokeObjectURL(u)}}
+  const M=await lib(),inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)});
+  try{const vt=await inp.getPrimaryVideoTrack();if(!vt||!await vt.canDecode())throw new Error('no picture');const dur=await vt.computeDuration(),w=vt.displayWidth,h=vt.displayHeight,sk=new M.CanvasSink(vt,{width:96}),c=await sk.getCanvas(Math.min(.5,dur/2))||await sk.getCanvas(await vt.getFirstTimestamp());
+    return{f,m:{dur,w,h,size:f.size,type:f.type||'video/mp4',n:0,th:c?th(c.canvas,c.canvas.width,c.canvas.height):''},a:0,b:dur}}finally{inp.dispose()}
+}
+$('ovFile').onchange=async x=>{const F=[...x.target.files],v=cur;x.target.value='';if(!F.length||!v)return;halt();toast(F.length>1?`Adding ${F.length}.`:'Adding it.');
+  let e=pos>=kept(v)-.3?0:pos;const put=[],bad=[];
+  for(const f of F){try{put.push(await picRead(f))}catch(z){note('top video',z.name,z.message);bad.push(f)}if(cur!==v)return}
+  if(put.length){const save=[];voChange(()=>{const L=[...ovs()];
+      for(const o of put){const room=kept(v)-e;if(room<.3){save.left=(save.left||0)+1;continue}const id=(v.picN=(v.picN||0)+1),k=(v.ovN=(v.ovN||0)+1);(v.pics??={})[id]=o.m;pfile.set(v.id+'|'+id,o.f);
+        L.push({k,id,at:srcAt(e),a:o.a,b:Math.min(o.b,o.a+room),size:'full'});osel=k;e+=Math.min(o.b-o.a,room);save.push([id,o.f])}
+      v.ov=ovOrder(L,v.segs)});
+    const q=oq();if(q)seekE(voStart(q)+.02);paint();$('toast').hidden=true;if(save.left)toast(`${save.left} did not fit before the end of the video. Shorten the others first, then add ${save.left>1?'them':'it'} again.`);
+    for(const[id,f]of save)await picStore(v,id,f)}
+  if(bad.length)toast(bad.length>1?`${bad.length} of those files could not be read.`:'That file could not be read. Try a different video or photo.')};
+const layer=k=>{vo=k==='vo';ovm=k==='ov';trim=false;if(!vo)vsel=null;if(!ovm)osel=null;halt();paint()};
+$('ovOpen').onclick=()=>layer('ov');$('ovDone').onclick=()=>layer('');
+$('ovSize').onclick=()=>{const q=oq();if(!q)return;halt();const i=SIZES.findIndex(z=>z[0]===(q.size||'full'));voChange(()=>{q.size=SIZES[(i+1)%SIZES.length][0]});const s=voStart(q);if(pos<s||pos>=s+voLen(q))seekE(s+.02)};
+$('ovDel').onclick=()=>{const q=oq();if(!q)return;halt();voChange(()=>{cur.ov=ovs().filter(o=>o!==q)});osel=null;paint();toast('Removed. Tap Undo to bring it back.')};
+$('ovHear').onclick=()=>{if(going)return halt();const q=oq();if(!q)return;halt();stopAt=null;seekE(voStart(q));start();stopE=Math.min(kept(cur),voStart(q)+voLen(q));label()};
+/* the same thing with one end moved by d seconds, kept inside its file and inside the video */
+function ovPull(q,side,d){const m=cur.pics[q.id],s=voStart(q);
+  if(side==='s'){const a=clamp(q.a+d,Math.max(0,q.a-s),q.b-.2);return{...q,a,at:srcAt(s+a-q.a)}}
+  return{...q,b:clamp(q.b+d,q.a+.2,Math.max(q.a+.2,Math.min(m.dur,q.a+kept(cur)-s)))}}
+function ovTrim(side,d){const q=oq(),n=ovPull(q,side,d);halt();if(Math.abs(voLen(n)-voLen(q))<.01)return toast(d*(side==='s'?-1:1)>0?'There is no more of it to show here.':'It is already as short as it can be.');
+  voChange(()=>{cur.ov=ovs().map(o=>o===q?n:o)});const s=voStart(n);seekE(side==='s'?s+.02:s+voLen(n)-.06)}
+/* A phone saving power only lets a video play if it was started by a tap, so a few players are readied on the first Play and used again and again */
+function ovReady(){if(pool.length)return;for(let i=0;i<3;i++){const e=document.createElement('video');e.muted=true;e.defaultMuted=true;e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('muted','');e.disableRemotePlayback=true;e.preload='auto';e.onseeked=e.onloadeddata=()=>{if(!going&&cur)ovSync()};$('ovs').append(e);pool.push({e,free:true,ok:false})}}
+function ovUnlock(){if(!ovs().length)return;ovReady();for(const p of pool)if(!p.ok){p.ok=true;if(p.free){p.e.play().catch(()=>{});p.e.pause()}}}
+function ovFree(k){const x=oels.get(k);if(!x)return;oels.delete(k);x.gone=true;x.e.style.visibility='hidden';if(x.p){x.e.pause();x.e.removeAttribute('src');x.e.load();x.p.free=true}else x.e.remove()}
+function ovClear(){for(const k of[...oels.keys()])ovFree(k);for(const u of purl.values())URL.revokeObjectURL(u);purl.clear();for(const k of[...pfile.keys()]){const[i,p]=k.split('|'),v=vids.find(x=>x.id===i);if(!v||v.pics?.[p]?.n)pfile.delete(k)}}
+/* line the pictures on top up with where the video is */
+function ovSync(){
+  const L=raw||!cur?[]:ovs();if(!L.length&&!oels.size)return;const st=$('ovs'),K=kept(cur),W0=$('stage').clientWidth,H0=$('stage').clientHeight,k=Math.min(W0/(cur.w||9),H0/(cur.h||16));
+  let w=(cur.w||9)*k,h=(cur.h||16)*k;if(set.shape!=='same'){if(w/h>9/16)w=h*9/16;else h=w*16/9}Object.assign(st.style,{left:(W0-w)/2+'px',top:(H0-h)/2+'px',width:w+'px',height:h+'px'});
+  const p=Math.min(pos,K-.03),want=[];ovOrder(L,cur.segs).forEach((q,z)=>{const s=voStart(q),e=s+voLen(q);if(p>=s-1e-3&&p<e)want.unshift({q,s,z,on:true});else if(s>p&&s-p<3)want.push({q,s,z,on:false})});
+  const keepK=new Set(want.map(x=>x.q.k));for(const[i,x]of oels)if(!keepK.has(i)||x.id!==L.find(q=>q.k===i).id)ovFree(i);
+  for(const{q,s,z,on}of want){
+    const m=cur.pics[q.id];let x=oels.get(q.k);
+    if(!x){let e,pl=null;if(m.photo){e=new Image();st.append(e)}else{ovReady();pl=pool.find(o=>o.free);if(!pl)continue;pl.free=false;e=pl.e}
+      oels.set(q.k,x={e,p:pl,id:q.id,at:0});const v=cur,X=x;(async()=>{const key=v.id+'|'+q.id;if(!purl.has(key)){const b=await picFile(v,q.id);if(!b||cur!==v)return;if(!purl.has(key))purl.set(key,URL.createObjectURL(b))}if(X.gone)return;e.src=purl.get(key);if(pl)e.load();else e.onload=()=>{if(cur&&!going)ovSync()}})()}
+    const R=ovRect(q,m,w,h),e=x.e;Object.assign(e.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px',borderRadius:R.r+'px',zIndex:z});
+    if(!x.p){e.style.visibility=on&&e.complete&&e.naturalWidth?'visible':'hidden';continue}
+    if(e.readyState<1){e.style.visibility='hidden';continue}
+    const t=Math.max(.001,q.a+(on?Math.max(0,p-s):0)),off=e.currentTime-t,now=performance.now(),run=on&&going&&!x.stuck;
+    if(run){if(e.paused){if(Math.abs(off)>.12&&!e.seeking)e.currentTime=t;e.play().catch(z=>{if(z.name==='NotAllowedError'){x.stuck=true;note('top video may not play by itself')}});x.at=now}else if(Math.abs(off)>.25&&!e.seeking&&now-x.at>700){x.at=now;e.currentTime=t+.05}}
+    else{if(!e.paused)e.pause();if(Math.abs(off)>.02&&!e.seeking)e.currentTime=t}
+    e.style.visibility=on&&e.readyState>=2?'visible':'hidden';
+  }
+}
 function voSync(){
   if(gainN){const t=(cur.gain||1)*(rec?0:voActive()?duckOf(cur):1);if(gainN.to!==t){gainN.to=t;gainN.gain.setTargetAtTime(t,mix.currentTime,.04)}}
   if(rec||raw||!mix||mix.state!=='running')return;
@@ -772,7 +853,7 @@ async function voRecord(){
   }catch(x){note('voice',x.name,x.message);off(x.name==='NotAllowedError'?'Clip Desk needs your permission to use the microphone. Tap Record and choose Allow.':x.name==='NotFoundError'?'No microphone was found.':'The microphone did not start. Please try again.')}
 }
 function voStop(){const R=rec;if(!R)return;halt();if(R.r&&R.r.state!=='inactive')R.r.stop();else{rec=null;paint()}}
-const voMode=b=>{vo=b;trim=false;if(!b)vsel=null;halt();paint()};
+const voMode=b=>layer(b?'vo':'');
 $('voOpen').onclick=()=>voMode(true);$('voDone').onclick=()=>voMode(false);$('voRec').onclick=()=>voRecord();
 $('voFile').onchange=async x=>{const f=x.target.files[0],v=cur;x.target.value='';if(!f||!v)return;halt();toast('Adding your audio.');
   try{const d=await toSamples(f);if(cur!==v)return;if(d.length>VR*900)return toast('That audio is longer than 15 minutes. Choose a shorter one.');$('toast').hidden=true;await voPlace(v,d,pos>=kept(v)-.1?0:pos,false)}catch(e){note('audio file',e.name,e.message);toast('That file could not be read. Try an M4A, MP3 or WAV.')}};
@@ -793,23 +874,23 @@ const ox=()=>hold!=null?hold:wave.clientWidth/2-pos*px;
 const fitPx=()=>(wave.clientWidth/2-14)/Math.max(.1,kept(cur)),fitted=()=>px<=fitPx()*1.03,clampPx=v=>clamp(v,Math.min(8,fitPx()),700);
 const onIdx=()=>cur.segs.flatMap((s,i)=>s.on?[i]:[]);
 const at=e=>{const L=lay().filter(l=>cur.segs[l.i].on);if(!L.length)return null;const l=L.find(l=>e<l.e1-1e-4);if(l)return{i:l.i,t:cur.segs[l.i].a+Math.max(0,e-l.e0)};const z=L.at(-1);return{i:z.i,t:cur.segs[z.i].b-.03}};
-const snap=()=>JSON.stringify({s:cur.segs,vo:cur.vo||[]}),unsnap=x=>{x=JSON.parse(x);if(Array.isArray(x))cur.segs=x;else{cur.segs=x.s;cur.vo=x.vo}vsel=null};
+const snap=()=>JSON.stringify({s:cur.segs,vo:cur.vo||[],ov:cur.ov||[]}),unsnap=x=>{x=JSON.parse(x);if(Array.isArray(x))cur.segs=x;else{cur.segs=x.s;cur.vo=x.vo;cur.ov=x.ov||[]}vsel=null;if(!oq())osel=null};
 function seekE(e){pos=Math.max(0,Math.min(kept(cur),e));const h=at(pos);if(h){pi=h.i;jump(h.t)}paint()}
 function show(i){sel=i;pi=i;pos=lay()[i].e0;jump(cur.segs[i].a+.001);paint()}
 async function edit(v){
   if(!v)return;if(!v.file){toast('Opening.');if(!await ensure(v)){shutIf();lost(v);return toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}$('toast').hidden=true}
   cur=v;$('ed').hidden=false;$('ed').classList.remove('big');$('big').textContent='Full view';$('edName').textContent=v.name;URL.revokeObjectURL(url);url=URL.createObjectURL(v.file);vid.src=url;vid.load();ownOpen(v);
-  const f=v.segs.findIndex(s=>s.flag);stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;vo=false;vsel=null;label();for(const q of v.vo||[])voLoad(v,q.id).then(b=>{if(!b&&cur===v)toast('A voiceover on this video is no longer stored here. Delete it and record it again.')});note('open',v.name.length,'gain',v.gain||1);
+  const f=v.segs.findIndex(s=>s.flag);stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;vo=ovm=false;vsel=osel=null;label();ovClear();for(const id of new Set((v.ov||[]).map(q=>q.id)))picFile(v,id).then(b=>{if(!b&&cur===v)toast('A video on top is no longer stored here. Delete it and add it again.')});for(const q of v.vo||[])voLoad(v,q.id).then(b=>{if(!b&&cur===v)toast('A voiceover on this video is no longer stored here. Delete it and record it again.')});note('open',v.name.length,'gain',v.gain||1);
   const i=f>=0?f:Math.max(0,v.segs.findIndex(s=>s.on));vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
 }
 const shutIf=()=>{if(cur)shut()};
-function shut(){if(rec)voStop();halt();ownShut();vbuf.clear();cur=null;freshPlayer();session('playback');lift=drag=null;$('ed').hidden=true;draw()}
+function shut(){if(rec)voStop();halt();ownShut();ovClear();vbuf.clear();cur=null;freshPlayer();session('playback');lift=drag=null;$('ed').hidden=true;draw()}
 function change(fn){
   const before=snap();fn();if(snap()===before)return false;
   cur.undo.push(before);if(cur.undo.length>60)cur.undo.shift();cur.redo=[];touched();return true;
 }
 function touched(){if(cur.status!=='ready'){cur.status='ready';cur.out=null;cur.outStored=null;cur.saved=false;delParts(cur.id,'out')}saveMeta(cur);show(Math.min(sel,cur.segs.length-1))}
-function step(from,to){if(!cur[from].length)return;halt();cur[to].push(snap());unsnap(cur[from].pop());touched()}
+function step(from,to){if(!cur[from].length)return;halt();cur[to].push(snap());const p=pos,keepAt=vo||ovm;unsnap(cur[from].pop());touched();if(keepAt)seekE(p)}
 $('undo').onclick=()=>step('undo','redo');$('redo').onclick=()=>step('redo','undo');
 /* move one end of a clip to time t in the recording; the cut piece that touches it there grows or shrinks to match */
 function edge(i,side,t){
@@ -828,7 +909,7 @@ function edge(i,side,t){
   return i;
 }
 function hearEdge(side){const s=cur.segs[sel];show(sel);if(side==='s')stopAt=Math.min(s.b,s.a+1.3);else{const t=Math.max(s.a,s.b-1.1);pos+=t-s.a;jump(t);stopAt=s.b}raw=false;start()}
-$('onTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;halt();const side=b.dataset.e,s=cur.segs[sel];if(vo)return vsel&&voTrim(side,.1*b.dataset.d);
+$('onTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;halt();const side=b.dataset.e,s=cur.segs[sel];if(vo)return vsel&&voTrim(side,.1*b.dataset.d);if(ovm)return oq()&&ovTrim(side,.1*b.dataset.d);
   if(change(()=>{sel=edge(sel,side,(side==='s'?s.a:s.b)+.1*b.dataset.d)}))hearEdge(side);else toast(+b.dataset.d*(side==='s'?-1:1)>0?'Nothing was cut here, so there is nothing to add back.':'This clip is already as short as it can be.')};
 $('toggle').onclick=()=>{halt();change(()=>{const s=cur.segs[sel];s.on=!s.on;delete s.flag})};
 $('split').onclick=()=>{trim=false;const h=at(pos);if(!h)return;const s=cur.segs[h.i];if(h.t-s.a<.05||s.b-h.t<.05)return toast('Move the orange line inside a clip first, then split.');halt();change(()=>{const n={...s,a:h.t};delete n.flag;delete s.flag;s.b=h.t;cur.segs.splice(h.i+1,0,n);sel=h.i+1})};
@@ -868,7 +949,7 @@ $('recut').onclick=$('auto').onclick=async()=>{halt();$('od').close();const how=
 $('swap').onclick=()=>{halt();change(()=>{sel=swapTake(cur.segs,sel)});toast('Switched to the other take. Press Play to hear it, or Undo to go back.')};
 $('flag').onclick=()=>{const S=cur.segs;if(S[sel].flag){delete S[sel].flag;saveMeta(cur)}for(let k=1;k<=S.length;k++){const i=(sel+k)%S.length;if(S[i].flag){pick(i);return}}paint()};
 /* what an export was made from, so one that is still up to date is not made twice */
-const recipe=v=>JSON.stringify([mergeOn(v.segs),v.gain||1,v.vo||[],v.duck,!!v.flip,set.shape]);
+const recipe=v=>JSON.stringify([mergeOn(v.segs),v.gain||1,v.vo||[],v.duck,!!v.flip,set.shape,...(v.ov?.length?[v.ov]:[])]);
 $('approve').onclick=()=>{
   if(kept(cur)<.1)return toast('Everything is cut. Bring back at least one part first.');halt();for(const s of cur.segs)delete s.flag;const v=cur;
   if(v.status==='exported'&&(!v.recipe||v.recipe===recipe(v))){saveMeta(v);shut();go('Save');return toast('This one is already exported. Tap Save to keep it.')}
@@ -926,10 +1007,11 @@ function tick(){
 const probe=document.body.appendChild(el('i'));probe.hidden=true;
 const col=n=>(probe.style.color=`var(${n})`,getComputedStyle(probe).color);
 const HOT='#ff4f00',TOP=14,BW=68,GRIP=40,LANE=40;
-const laneH=()=>vo||vos().length?LANE:0;
+const voLane=()=>vo||vos().length?LANE:0,ovLane=()=>ovm||ovs().length?LANE:0,laneH=()=>voLane()+ovLane();
+const thumbOf=(v,id)=>{const k=v.id+'|'+id;let i=pthumb.get(k);if(!i){i=new Image();i.onload=()=>{if(cur===v&&!going)paint()};i.src=v.pics[id].th||'';pthumb.set(k,i)}return i.complete&&i.naturalWidth?i:null};
 const box=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2));g.fill()};
 function paint(){
-  if(!cur)return;$('ed').classList.toggle('vox',laneH()>0);$('ed').classList.toggle('rec',!!rec);const S=cur.segs,s=S[sel],W=wave.clientWidth,FH=wave.clientHeight,H=FH-laneH(),r=Math.min(3,devicePixelRatio||1),L=lay(),on=onIdx();
+  if(!cur)return;$('ed').classList.toggle('vox',laneH()>0);$('ed').classList.toggle('two',laneH()>LANE);$('ed').classList.toggle('rec',!!rec);const S=cur.segs,s=S[sel],W=wave.clientWidth,FH=wave.clientHeight,H=FH-laneH(),r=Math.min(3,devicePixelRatio||1),L=lay(),on=onIdx();
   if(wave.width!==Math.round(W*r)||wave.height!==Math.round(FH*r)){wave.width=Math.round(W*r);wave.height=Math.round(FH*r)}
   const ink=col('--ink'),panel=col('--panel'),soft=col('--soft'),bot=H-24,ch=bot-TOP,O=ox(),x=e=>O+e*px,ph=x(pos);
   g.setTransform(r,0,0,r,0,0);g.fillStyle=col('--bg');g.fillRect(0,0,W,FH);g.textBaseline='middle';
@@ -946,12 +1028,19 @@ function paint(){
     if(cur.lv){g.fillStyle=panel;g.globalAlpha=.8;for(let X=Math.max(a+2,0);X<Math.min(b-1,W);X+=3){const t=q.a+(X-a)/px,i0=Math.floor(t/HOP),i1=Math.max(i0+1,Math.floor((t+3/px)/HOP));let m=0;for(let j=i0;j<i1&&j<cur.lv.length;j++)m=Math.max(m,cur.lv[j]);const h=Math.max(1,M*Math.max(0,(m-25)/60));g.fillRect(X,mid-h,1.6,h*2)}g.globalAlpha=1}
     if(b-a>34){const X=Math.max(a,0)+(i===sel&&a>-12?12:5),n=String(k+1);g.font='600 13px Geist,system-ui,sans-serif';g.fillStyle=ink;box(X-2,TOP+2,g.measureText(n).width+6,17,3);g.fillStyle=panel;g.fillText(n,X+1,TOP+11)}
     if(q.flag){g.fillStyle=HOT;g.beginPath();g.arc(Math.max(a,0)+7,7,4.5,0,7);g.fill()}
-    if(i===sel){const big=trim&&b-a>=GRIP;g.fillStyle=HOT;if(big)for(const e of[a,b])box(e-7,TOP,14,ch,5);g.fillRect(a,TOP,b-a,3);g.fillRect(a,bot-3,b-a,3);if(big){g.fillStyle='#fff';for(const e of[a,b])g.fillRect(e-1,mid-9,2,18)}}
+    if(i===sel&&!ovm){const big=trim&&b-a>=GRIP;g.fillStyle=HOT;if(big)for(const e of[a,b])box(e-7,TOP,14,ch,5);g.fillRect(a,TOP,b-a,3);g.fillRect(a,bot-3,b-a,3);if(big){g.fillStyle='#fff';for(const e of[a,b])g.fillRect(e-1,mid-9,2,18)}}
   });
   S.forEach((q,i)=>{if(q.on)return;const X=x(L[i].e0);if(X<-9||X>W+9)return;const me=i===sel; /* marker: something was cut at this join */
     g.fillStyle=q.flag||me?HOT:soft;box(X-(me?8:5),H-18,me?16:10,me?16:10,me?8:5);if(me){g.fillStyle='#fff';box(X-3,H-13,6,6,3)}});
-  if(laneH()){ /* voiceovers on their own layer */
+  if(ovLane()){ /* videos and photos on top, on their own layer */
     const y=H+2,h=LANE-6,end=x(kept(cur));g.textAlign='left';g.globalAlpha=.35;g.fillStyle=col('--cut');box(x(0),y,Math.max(2,end-x(0)),h,5);g.globalAlpha=1;
+    ovOrder(ovs(),S).forEach((q,k)=>{const a=x(voStart(q)),b=Math.min(a+voLen(q)*px,end),me=q.k===osel,im=thumbOf(cur,q.id);if(b<0||a>W||b<=a)return;
+      g.save();g.beginPath();g.roundRect(a,y,Math.max(3,b-a),h,5);g.clip();g.fillStyle=soft;g.fillRect(a,y,b-a,h);if(im)for(let X=a+Math.max(0,Math.floor(-a/h))*h;X<Math.min(b,W);X+=h)g.drawImage(im,X,y,h,h);g.restore();
+      if(b-a>(me?86:46)){const X=Math.max(a,0)+(me?18:5),n=(cur.pics[q.id].photo?'Photo ':'Video ')+(k+1);g.font='600 12px Geist,system-ui,sans-serif';g.fillStyle=me?HOT:ink;box(X-2,y+2,g.measureText(n).width+5,15,3);g.fillStyle=me?'#0c0d0e':panel;g.fillText(n,X,y+10)}
+      if(me){g.strokeStyle=HOT;g.lineWidth=3;g.beginPath();g.roundRect(a+1.5,y+1.5,Math.max(1,b-a-3),h-3,4);g.stroke();if(b-a>=GRIP){for(const e of[a+7,b-7]){g.fillStyle=HOT;box(e-7,y,14,h,5);g.fillStyle='#fff';g.fillRect(e-1,y+h/2-7,2,14)}}}});
+  }
+  if(voLane()){ /* voiceovers on their own layer */
+    const y=H+ovLane()+2,h=LANE-6,end=x(kept(cur));g.textAlign='left';g.globalAlpha=.35;g.fillStyle=col('--cut');box(x(0),y,Math.max(2,end-x(0)),h,5);g.globalAlpha=1;
     vos().forEach((q,k)=>{const m=cur.voices[q.id],a=x(voStart(q)),b=Math.min(a+voLen(q)*px,end),me=q===vsel;if(b<0||a>W||b<=a)return;
       g.fillStyle=me?HOT:soft;box(a,y,Math.max(3,b-a),h,5);g.fillStyle=me?'#0c0d0e':panel;g.globalAlpha=.75;
       for(let X=Math.max(a+2,0);X<Math.min(b-1,W);X+=3){const i0=Math.floor((q.a+(X-a)/px)/HOP),i1=Math.max(i0+1,Math.floor((q.a+(X-a+3)/px)/HOP));let t=0;for(let j=i0;j<i1&&j<m.lv.length;j++)t=Math.max(t,m.lv[j]);const z=Math.max(1,(h/2-4)*Math.max(0,(t-25)/60));g.fillRect(X,y+h/2-z,1.6,z*2)}g.globalAlpha=1;
@@ -962,16 +1051,18 @@ function paint(){
   $('fit').textContent=fitted()?'Clip':'All';$('fit').ariaLabel=fitted()?'Zoom to the selected clip':'Show the whole video';
   $('clock').textContent=`${fmt(pos)} / ${fmt(kept(cur))}`;const k=on.indexOf(sel),len=(s.b-s.a).toFixed(1);
   $('info').textContent=(s.on?`${trim?'Trimming clip':'Clip'} ${k+1} of ${on.length}, ${len} s`:`Cut out here, ${len} s`)+(s.flag?'. '+s.flag:'');
-  {const t=trim&&s.on&&!vo;$('onTools').hidden=vo?!vsel||!!rec:!t;$('mv').hidden=t||vo;$('tl').hidden=vo;$('voTools').hidden=!vo;$('prev').style.visibility=$('next').style.visibility=vo?'hidden':'visible'}
+  {const t=trim&&s.on&&!vo&&!ovm;$('onTools').hidden=vo?!vsel||!!rec:ovm?!oq():!t;$('mv').hidden=t||vo||ovm;$('tl').hidden=vo||ovm;$('voTools').hidden=!vo;$('ovTools').hidden=!ovm;$('prev').style.visibility=$('next').style.visibility=vo||ovm?'hidden':'visible'}
+  if(ovm){const q=oq(),n=ovs().length;$('info').textContent=q?`${cur.pics[q.id].photo?'Photo':'Video'} ${ovOrder(ovs(),S).indexOf(q)+1} of ${n}, ${voLen(q).toFixed(1)} s. Drag to move, pull an end to trim.`:n?'Tap one to change it, or add another at the orange line.':'Move to where it should start, then choose a video or photo.';
+    $('ovRow').hidden=!n;for(const b of['ovHear','ovSize','ovDel'])$(b).disabled=!q;$('ovSize').textContent='Size: '+SIZES.find(z=>z[0]===(q?.size||'full'))[1]}
   if(vo){const k=vos().indexOf(vsel),past=vsel?voStart(vsel)+voLen(vsel)-kept(cur):0;
     $('info').textContent=rec?(rec.t0?`Recording ${fmt(pos-rec.e)}. The video is silent while you talk.`:'Get ready'):vsel?`Voiceover ${k+1} of ${vos().length}, ${voLen(vsel).toFixed(1)} s`+(past>.15?`. The last ${past.toFixed(1)} s is past the end of the video.`:'. Drag to move.'):vos().length?'Tap a voiceover to change it, or record another.':'Move to where you want to start talking, then tap Record.';
     $('voRec').textContent=rec?'Stop':'Record';$('voAdd').style.visibility=$('voDone').style.visibility=rec?'hidden':'visible';$('voRow').hidden=!!rec||!vos().length;$('voHear').disabled=$('voVol').disabled=$('voDel').disabled=!vsel;
-    $('voVol').textContent=vsel?`Volume ${Math.round((vsel.g||1)*100)}%`:'Volume';$('voDuck').textContent=`Video sound: ${cur.duck||'low'}`}$('mvL').hidden=$('mvR').hidden=!s.on;$('voOpen').className=vos().length?'main':'';$('swap').hidden=s.on||!s.alt;$('vol').textContent=`Volume ${Math.round((cur.gain||1)*100)}%`;
+    $('voVol').textContent=vsel?`Volume ${Math.round((vsel.g||1)*100)}%`:'Volume';$('voDuck').textContent=`Video sound: ${cur.duck||'low'}`}$('mvL').hidden=$('mvR').hidden=!s.on;$('voOpen').className=vos().length?'main':'';$('ovOpen').className=ovs().length?'main':'';$('swap').hidden=s.on||!s.alt;$('vol').textContent=`Volume ${Math.round((cur.gain||1)*100)}%`;
   $('mvL').disabled=k<1;$('mvR').disabled=k<0||k===on.length-1;
   $('toggle').textContent=s.on?'Cut this':'Bring back';$('toggle').className=s.on?'':'main';
   vid.classList.toggle('flip',!!cur.flip);$('flip').className=cur.flip?'main':'';$('flip').setAttribute('aria-pressed',!!cur.flip);
-  const f=flags(cur);$('flag').disabled=!f;$('flag').textContent=s.flag?'Looks right':f?`Next of ${f} to check`:'Nothing flagged';
-  $('undo').disabled=!cur.undo.length;$('redo').disabled=!cur.redo.length;
+  const f=flags(cur);$('flag').disabled=!f;$('flag').hidden=!f;$('flag').textContent=s.flag?'Looks right':f?`Next of ${f} to check`:'Nothing flagged';
+  ovSync();$('undo').disabled=!cur.undo.length;$('redo').disabled=!cur.redo.length;
 }
 /* timeline touch: swipe scrolls, tap selects, orange handles trim, press and hold picks a clip up */
 for(const n of['touchstart','contextmenu','selectstart'])wave.addEventListener(n,e=>e.preventDefault(),{passive:false});
@@ -987,12 +1078,14 @@ function glide(){if(!lift||!cur)return;const W=wave.clientWidth,n=onIdx().length
 wave.onpointerdown=e=>{
   if(rec||pts.size>1)return;const[X,Y]=local(e),hb=wave.clientHeight-laneH();pts.set(e.pointerId,X);wave.setPointerCapture(e.pointerId);halt();stopAt=null;
   if(pts.size===2){ /* second finger: drop whatever the first one began and zoom instead */
-    if(drag){clearTimeout(drag.t);if(drag.vo)drag.vo.at=drag.was;if(drag.side&&drag.moved){cur.segs=JSON.parse(drag.before);sel=drag.sel}else if(drag.moved)pos=drag.pos}drag=lift=hold=null;
+    if(drag){clearTimeout(drag.t);if(drag.vo)drag.vo.at=drag.was;if(drag.ov)cur.ov=JSON.parse(drag.ov);if(drag.side&&drag.moved){cur.segs=JSON.parse(drag.before);sel=drag.sel}else if(drag.moved)pos=drag.pos}drag=lift=hold=null;
     const[a,b]=pts.values();pinch={d:Math.max(20,Math.abs(a-b)),px,pos,e:eAt((a+b)/2)};paint();return}
+  if(Y>hb&&Y<hb+ovLane()){const E=eAt(X),w=20/px,m=oq();let side=null;if(m){const s=voStart(m),z=Math.min(kept(cur),s+voLen(m)),ds=Math.abs(E-s),de=Math.abs(E-z);if((z-s)*px>=GRIP&&Math.min(ds,de)<w)side=ds<de?'s':'e'}
+    const q=side?m:ovOrder(ovs(),cur.segs).findLast(o=>{const s=voStart(o);return E>=s&&E<s+voLen(o)});drag={x:X,pos,ox:ox(),moved:false,lane:'ov',hit:q};if(q&&q.k===osel&&ovm)Object.assign(drag,{ov:JSON.stringify(cur.ov),k:q.k,end:side,e:voStart(q)});return}
   if(Y>hb){const q=voHit(eAt(X));drag={x:X,pos,moved:false,lane:true,hit:q};if(q&&vo&&q===vsel)Object.assign(drag,{vo:q,was:q.at,e:voStart(q)});return}
   const s=cur.segs[sel],l=lay()[sel],E=eAt(X),w=20/px,ds=Math.abs(E-l.e0),de=Math.abs(E-l.e1),low=Y>hb-24,grip=(l.e1-l.e0)*px>=GRIP;
   drag={x:X,low,pos,ox:ox(),moved:false,side:trim&&s.on&&grip&&!low&&Math.min(ds,de)<w?(ds<=de&&!(E>l.e1)?'s':'e'):null,before:JSON.stringify(cur.segs),sel};
-  if(!drag.side&&!low&&!vo)drag.t=setTimeout(()=>{if(drag&&!drag.moved)liftClip()},380);
+  if(!drag.side&&!low&&!vo&&!ovm)drag.t=setTimeout(()=>{if(drag&&!drag.moved)liftClip()},380);
 };
 function zoomAt(q,ratio,mid){px=clampPx(q.px*ratio);seekE(q.e-(mid-wave.clientWidth/2)/px)}
 wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;const[X]=local(e);pts.set(e.pointerId,X);
@@ -1000,6 +1093,9 @@ wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;const[X]=local(e);pts.set
   if(!drag)return;const dx=X-drag.x;
   if(lift){if(Math.abs(dx)>4)lift.moved=true;lift.x=X;place();paint();return}
   if(!drag.moved&&Math.abs(dx)<6)return;drag.moved=true;clearTimeout(drag.t);
+  if(drag.ov){cur.ov=JSON.parse(drag.ov);const q=oq();let n;
+    if(drag.end){n=ovPull(q,drag.end,dx/px);const s=voStart(n);hold=drag.ox;pos=clamp(drag.end==='s'?s+.02:s+voLen(n)-.06,0,kept(cur));const h=at(pos);if(h){pi=h.i;jump(h.t)}}
+    else n={...q,at:srcAt(clamp(drag.e+dx/px,0,Math.max(0,kept(cur)-Math.min(voLen(q),.3))))};cur.ov=ovs().map(o=>o===q?n:o);paint();return}
   if(drag.vo){drag.vo.at=srcAt(clamp(drag.e+dx/px,0,Math.max(0,kept(cur)-.2)));paint();return}
   if(drag.side){cur.segs=JSON.parse(drag.before);const s=cur.segs[drag.sel];drag.at=(drag.side==='s'?s.a:s.b)+dx/px;sel=edge(drag.sel,drag.side,drag.at);const n=cur.segs[sel],l=lay()[sel];
     /* keep the strip still so the handle stays under the finger */
@@ -1007,9 +1103,11 @@ wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;const[X]=local(e);pts.set
   else seekE(drag.pos-dx/px)};
 const lay0=d=>{let e=0;const S=JSON.parse(d.before);for(let i=0;i<=d.sel;i++)if(S[i].on)e+=S[i].b-S[i].a;return e};
 wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;if(!trim)sel=at(pos)?.i??sel;paint()}return}hold=null;const d=drag,f=lift;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);const[X]=local(e);
-  if(d.lane&&!d.moved){if(d.hit){vo=true;trim=false;vsel=d.hit}else{vsel=null;seekE(eAt(X))}paint();return}
+  if(d.ov&&d.moved){const n=cur.ov,p=pos;cur.ov=JSON.parse(d.ov);pos=d.pos;voChange(()=>{cur.ov=ovOrder(n,cur.segs)});if(d.end)seekE(p);paint();return}
+  if(d.lane==='ov'&&!d.moved){if(d.hit){ovm=true;vo=trim=false;vsel=null;osel=d.hit.k;const s=voStart(d.hit);if(pos<s||pos>=s+voLen(d.hit))seekE(s+.02)}else{osel=null;seekE(eAt(X))}paint();return}
+  if(d.lane&&d.lane!=='ov'&&!d.moved){if(d.hit)ovm=false,osel=null;if(d.hit){vo=true;trim=false;vsel=d.hit}else{vsel=null;seekE(eAt(X))}paint();return}
   if(d.vo){const t=d.vo.at;d.vo.at=d.was;voChange(()=>{const q=d.vo;q.at=t;cur.vo.sort((a,b)=>voStart(a)-voStart(b))});vsel=d.vo;paint();return}
-  if(vo&&!d.moved){vsel=null;seekE(eAt(X));sel=at(pos)?.i??sel;paint();return}
+  if((vo||ovm)&&!d.moved){vsel=null;osel=null;seekE(eAt(X));sel=at(pos)?.i??sel;paint();return}
   if(f){if(f.to!==f.from)moveTo(f.i,f.to);else show(f.i);return}
   if(!d.moved){
     const L=lay();let m=null,best=16;if(d.low)L.forEach(l=>{if(cur.segs[l.i].on)return;const q=Math.abs(ox()+l.e0*px-X);if(q<best){best=q;m=l.i}});
@@ -1021,8 +1119,8 @@ wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;
   else{if(!trim)sel=at(pos)?.i??sel;paint()}};
 /* trackpad: pinch zooms, two-finger swipe scrolls */
 wave.addEventListener('wheel',e=>{if(!cur||rec)return;e.preventDefault();halt();const[X]=local(e);if(e.ctrlKey||e.metaKey)zoomAt({px,pos,e:eAt(X)},Math.exp(-e.deltaY*.01),X);else seekE(pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/px);if(!trim)sel=at(pos)?.i??sel;paint()},{passive:false});
-wave.onpointercancel=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size)pinch=null;return}hold=null;const d=drag;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);if(d.vo)d.vo.at=d.was;if(d.side){cur.segs=JSON.parse(d.before);sel=d.sel;show(sel)}else paint()};
-addEventListener('keydown',e=>{if(!cur||rec||$('ask').open||$('od').open||$('vd').open||/INPUT|SELECT/.test(e.target.tagName))return;
+wave.onpointercancel=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size)pinch=null;return}hold=null;const d=drag;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);if(d.vo)d.vo.at=d.was;if(d.ov)cur.ov=JSON.parse(d.ov);if(d.side){cur.segs=JSON.parse(d.before);sel=d.sel;show(sel)}else paint()};
+addEventListener('keydown',e=>{if(!cur||rec||$('ask').open||$('cd').open||$('od').open||$('vd').open||/INPUT|SELECT/.test(e.target.tagName))return;
   if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();halt();trim=false;seekE(pos+(e.key==='ArrowLeft'?-.1:.1));sel=at(pos)?.i??sel;paint()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
