@@ -66,11 +66,11 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 /* the picture takes the whole screen and the controls sit on top of it */
 #cam>*{position:relative;z-index:1}#cam>#camView{position:absolute;z-index:0;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #cam .ct,#camHint,#camLookT{text-shadow:0 0 4px #000,0 1px 8px #000}#cam>#camLive,#cam>#camLook{margin-top:auto}
-#cam .cr button:not(.go):not(#rec){background:#34383ed9}
+#cam .cr button:not(.go):not(#rec),#cam #camGone button{background:#34383ed9}
 #camView video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#camView #cv{inset:auto;object-fit:fill}#rv{background:#0c0d0e}
 #camMsg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:#0c0d0ee0;border-radius:8px;padding:14px;max-width:460px;margin:auto!important}
 #camLive,#camLook{padding:8px 12px 12px;display:grid;gap:8px;max-width:560px;width:100%;margin:0 auto}.cr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:center;justify-items:center}.cr>button{width:100%}
-#cam #rec{grid-column:2;width:72px;height:72px;border-radius:36px;background:transparent;border:4px solid #fff;padding:0}#camNext{grid-column:1}#camDone{grid-column:3}.cr:has(#rec){grid-auto-flow:row;grid-template-columns:1fr 76px 1fr;grid-auto-rows:72px}.cr:has(#rec)>*{grid-row:1}
+#cam #rec{position:absolute;inset:12px;width:68px;height:68px;min-height:0;border-radius:34px;background:transparent;border:0;padding:0;display:grid;place-items:center}#recBox{position:relative;width:92px;height:92px;grid-column:2}#ring{position:absolute;inset:0;transform:rotate(-90deg);filter:drop-shadow(0 0 2px #0009)}#ring circle{fill:none;stroke-width:6}#camNext{grid-column:1}#recEnd{grid-column:3;width:100%;display:flex;gap:8px}#recEnd #camCut{flex:0 0 48px;padding:0;display:grid;place-items:center}#recEnd #camCut[hidden]{display:none}#recEnd #camDone{flex:1 1 0;min-width:0;padding:0 4px}.cr:has(#rec){grid-auto-flow:row;grid-template-columns:1fr 92px 1fr;grid-auto-rows:92px}.cr:has(#rec)>*{grid-row:1}#camGone{display:flex;gap:12px;align-items:center;justify-content:center;font-size:15px;text-shadow:0 0 4px #000}#camGone[hidden]{display:none}#camGone button{min-height:44px;padding:0 18px}
 #rec i{width:56px;height:56px;border-radius:28px;background:#ff3b30;transition:.15s}#rec.on i{width:28px;height:28px;border-radius:6px}
 #ed{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .top{display:flex;align-items:center;gap:4px;padding:4px 8px}.top .nm{flex:1;text-align:center}
@@ -143,7 +143,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">11</b></div>
+  <div class="field"><span>Version</span><b id="ver">12</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -157,8 +157,8 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="ct"><button id="camX">Close</button><span id="camName"></span><span id="camTime"></span></div>
   <div id="camLines"></div>
   <div id="camView"><video id="cv" autoplay muted playsinline></video><video id="rv" playsinline hidden></video><div id="camMsg" role="status" hidden><p id="camMsgT"></p><p id="camWhy" class="small" style="opacity:.7;margin-top:8px"></p></div></div>
-  <div id="camLive"><div id="mic" hidden><span>Mic</span><b><i></i></b></div><p id="camHint" class="small"></p><label class="pick go" id="camOwn" hidden><span>Film with phone camera</span><input id="camFile" type="file" accept="video/*" capture="user"></label><div class="cr"><button id="camFlip"></button><button id="camQ"></button></div>
-    <div class="cr"><button id="camNext">End video</button><button id="rec"><i></i></button><button id="camDone" class="go">Done</button></div></div>
+  <div id="camLive"><div id="mic" hidden><span>Mic</span><b><i></i></b></div><p id="camHint" class="small"></p><div id="camGone" role="status" hidden><span></span><button id="camUndo">Undo</button></div><label class="pick go" id="camOwn" hidden><span>Film with phone camera</span><input id="camFile" type="file" accept="video/*" capture="user"></label><div class="cr"><button id="camFlip"></button><button id="camQ"></button></div>
+    <div class="cr"><button id="camNext">End video</button><div id="recBox"><svg id="ring" viewBox="0 0 92 92" aria-hidden="true"></svg><button id="rec"><i></i></button></div><div id="recEnd"><button id="camCut" aria-label="Delete the last clip"><svg viewBox="0 0 28 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 1h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L1 10z"/><path d="M13.5 6.5l7 7m0-7l-7 7"/></svg></button><button id="camDone" class="go">Done</button></div></div></div>
   <div id="camLook" hidden><p id="camLookT"></p><div class="cr"><button id="camDel">Delete clip</button><button id="camBack" class="go">Keep filming</button></div></div>
 </section>
 
@@ -183,7 +183,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="11"</script>
+<script>window.VER="12"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1016,6 +1016,14 @@ const whereAmI=()=>{const u=navigator.userAgent,v=/Version\/([\d.]+)/.exec(u)?.[
 function camShape(){const w=cv.videoWidth,h=cv.videoHeight;if(!w||Math.abs(w/h-1)>.05)return[w,h];const k=set.camShape?.[set.camF],tall=innerHeight>=innerWidth;if(k)return tall===(k<1)||k===1?[k*1000,1000]:[1000,k*1000];return tall?[9,16]:[16,9]}
 function camFit(){const b=$('camView'),W=b.clientWidth,H=b.clientHeight,[w,h]=camShape();if(!W||!w)return;const k=Math.min(W/w,H/h),x=w*k,y=h*k;Object.assign(cv.style,{width:x+'px',height:y+'px',left:(W-x)/2+'px',top:(h>w?0:(H-y)/2)+'px'})}
 cv.addEventListener('resize',camFit);cv.addEventListener('loadedmetadata',camFit);cv.addEventListener('playing',camFit);new ResizeObserver(camFit).observe($('camView'));
+/* the ring round the record button: one arc for each clip, with a gap between. A full turn is 30 seconds; when the video is longer the turn stands for more */
+const TURNS=[30,60,180,600,1800,7200];
+function ringDraw(){
+  if(!film)return;const L=film.v.takes.map(t=>t.dur),now=film.rec?(performance.now()-film.t0)/1000:film.saving?film.held||0:0,all=L.reduce((a,b)=>a+b,0)+now,turn=TURNS.find(x=>all<=x*.97)||all*1.1,R=42,C=2*Math.PI*R,gap=C*.012;
+  const arc=(from,len,c)=>{const o=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const[k,x]of Object.entries({cx:46,cy:46,r:R,stroke:c,'stroke-dasharray':`${len} ${C}`,'stroke-dashoffset':-from}))o.setAttribute(k,x);return o};
+  const out=[arc(0,C,'#ffffff40')];let at=0;for(const d of L){out.push(arc(at,Math.max(1.5,d/turn*C-gap),'#fff'));at+=d/turn*C}if(now)out.push(arc(at,Math.max(1.5,now/turn*C),'#ff3b30'));
+  $('ring').replaceChildren(...out)}
+function ringRun(){ringDraw();if(film?.rec)requestAnimationFrame(ringRun)}
 const takeLen=v=>v.takes.reduce((n,t)=>n+t.dur,0);
 /* live microphone level. Some iPhones hand over a silent microphone in the clean, unprocessed mode: if nothing at all arrives, switch to the ordinary mode by itself */
 let ears=null,micT=0;
@@ -1062,6 +1070,7 @@ function camDraw(){
   if(!film)return;const v=film.v,n=v.takes.length,rec=!!film.rec,k=film.look,busy=film.saving;
   $('camName').textContent=rec?'Recording':v.name;$('camTime').textContent=rec?fmt((performance.now()-film.t0)/1000):n?`${n} clip${n>1?'s':''}, ${fmt(takeLen(v))}`:'';$('camTime').classList.toggle('live',rec);
   $('camLines').replaceChildren(...v.takes.map((t,i)=>{const b=btn('','',()=>look(i),`Review clip ${i+1}, ${fmt(t.dur)}`);b.style.flexGrow=Math.max(.6,t.dur);b.className=k===i?'on':'';b.disabled=rec||busy;return b}));
+  ringDraw();$('camCut').hidden=rec||!n;$('camCut').disabled=busy;const gone=film.gone?.length&&!rec&&!busy;$('camGone').hidden=!gone;$('camHint').hidden=!!gone;if(gone)$('camGone').firstChild.textContent=`Clip ${n+1} deleted`;
   const seen=k!=null;$('camLook').hidden=!seen;$('camLive').hidden=seen;rv.hidden=!seen;
   if(seen)$('camLookT').textContent=`Clip ${k+1} of ${n}, ${fmt(v.takes[k].dur)}`;
   $('rec').disabled=!rec&&(!film.ready||busy);$('rec').className=rec?'on':'';$('rec').setAttribute('aria-label',rec?'Stop recording':'Record');
@@ -1069,7 +1078,7 @@ function camDraw(){
   const w=cv.videoWidth,h=cv.videoHeight;$('camQ').textContent=film.ready&&w?`${Math.min(w,h)>=2160?'4K':Math.min(w,h)+'p'} picture`:FQ[set.camQ].name;
   $('camNext').hidden=$('camDone').hidden=rec||!n;$('camNext').disabled=$('camDone').disabled=busy;$('camX').disabled=rec||busy;
   $('camOwn').hidden=!film.dead||rec||busy;$('camFile').setAttribute('capture',set.camF);
-  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':n?'Record more, or tap a line above to check a clip.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
+  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':n?'Record more, or tap a line at the top to watch a clip.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
 }
 /* small grey picture used to tell which way up a recording is */
 function thumb(src,w,h,rot){const N=24,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.translate(N/2,N/2);g.rotate(rot*Math.PI/180);g.drawImage(src,-N/2,-N/2,N,N);const d=g.getImageData(0,0,N,N).data,o=[];for(let i=0;i<d.length;i+=4)o.push(d[i]*.3+d[i+1]*.6+d[i+2]*.1);const m=o.reduce((a,b)=>a+b)/o.length;return o.map(x=>x-m)}
@@ -1084,10 +1093,10 @@ function recStart(){
     r.onstop=()=>recSave(f,new Blob(chunks,{type:(r.mimeType||mimeType||'video/mp4').split(';')[0]}),up);
     r.start(1000);
   }catch(e){note('record failed',e.name,e.message);return toast('Recording did not start. Tap Restart camera and try again.')}
-  f.rec=r;f.t0=performance.now();clearInterval(camT);camT=setInterval(camDraw,250);
+  f.rec=r;f.t0=performance.now();goneFor(f);clearInterval(camT);camT=setInterval(camDraw,250);ringRun();
   navigator.wakeLock?.request('screen').then(l=>{if(f.rec===r)f.lock=l;else l.release()}).catch(()=>{});camDraw();
 }
-function recStop(){const f=film,r=f?.rec;if(!r)return;clearInterval(camT);f.rec=null;f.saving=true;f.lock?.release().catch(()=>{});f.lock=null;try{if(r.state!=='inactive')r.stop()}catch{}camDraw()}
+function recStop(){const f=film,r=f?.rec;if(!r)return;clearInterval(camT);f.held=(performance.now()-f.t0)/1000;f.rec=null;f.saving=true;f.lock?.release().catch(()=>{});f.lock=null;try{if(r.state!=='inactive')r.stop()}catch{}camDraw()}
 async function recSave(f,blob,up){
   const v=f.v;f.saving=true;f.rec=null;clearInterval(camT);camDraw();
   try{
@@ -1174,13 +1183,18 @@ async function look(i){
 rv.onclick=()=>rv.paused?rv.play().catch(()=>{}):rv.pause();
 const camAgain=()=>{lookEnd();camDraw();if(film&&!film.stream&&!film.no)camStart()};
 $('camBack').onclick=camAgain;
-$('camDel').onclick=async()=>{const f=film,v=f.v,i=f.look,t=v.takes[i];rv.pause();if(!await ask(`Delete clip ${i+1}? You cannot get it back.`,'Delete')||film!==f||v.takes[i]!==t)return;lookEnd();v.takes.splice(i,1);v.live?.delete(t.id);await delParts(v.id,'t'+t.id);if(v.takes.length)await saveMeta(v);else{await forget(v)}camAgain()};
+/* a deleted clip is kept until filming goes on, so it can be brought back */
+function goneFor(f){const L=f?.gone;if(!L?.length)return;f.gone=[];for(const{t}of L){f.v.live?.delete(t.id);delParts(f.v.id,'t'+t.id)}}
+$('camCut').onclick=async()=>{const f=film,v=f.v;if(f.rec||f.saving||!v.takes.length)return;const t=v.takes.pop();(f.gone??=[]).push({t});note('last clip deleted');camDraw();
+  if(v.takes.length)await saveMeta(v);else{vids=vids.filter(x=>x!==v);await keep('meta',s=>s.delete(v.id))}};
+$('camUndo').onclick=async()=>{const f=film,v=f.v,x=f.gone?.pop();if(!x)return;v.takes.push(x.t);if(!vids.includes(v))vids.push(v);camDraw();await saveMeta(v)};
+$('camDel').onclick=async()=>{const f=film,v=f.v,i=f.look,t=v.takes[i];rv.pause();if(!await ask(`Delete clip ${i+1}? You cannot get it back.`,'Delete')||film!==f||v.takes[i]!==t)return;lookEnd();goneFor(f);v.takes.splice(i,1);v.live?.delete(t.id);await delParts(v.id,'t'+t.id);if(v.takes.length)await saveMeta(v);else{await forget(v)}camAgain()};
 const newFilm=()=>({id:crypto.randomUUID(),name:niceName('00000000000000000000'),flip:false,filmed:true,status:'filming',at:Date.now(),takes:[]});
 function camOpen(v){
   if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');
   film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();if(mix)freshPlayer();camStart();$('camX').focus({preventScroll:true});
 }
-async function camClose(){if(film?.rec||film?.saving)return;lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v)}
+async function camClose(){if(film?.rec||film?.saving)return;goneFor(film);lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v)}
 /* clips become one ordinary video, then the pauses are cut like any other */
 async function finish(v){
   if(v.status!=='filming'||!v.takes.length)return;v.status='joining';v.err='';draw();
@@ -1193,13 +1207,13 @@ async function finish(v){
   draw();pump();
 }
 /* the phone's own camera hands back a finished video, which joins the others as a clip */
-$('camFile').onchange=e=>{const b=e.target.files[0],f=film;e.target.value='';if(b&&f&&!f.rec&&!f.saving)recSave(f,b)};
+$('camFile').onchange=e=>{const b=e.target.files[0],f=film;e.target.value='';if(b&&f&&!f.rec&&!f.saving){goneFor(f);recSave(f,b)}};
 $('film').onclick=()=>camOpen();$('camX').onclick=camClose;
 $('rec').onclick=()=>film.rec?recStop():recStart();
 $('camFlip').onclick=()=>{film.no=false;if(!film.dead){set.camF=set.camF==='user'?'environment':'user';saveSet()}camStart()};
 $('camQ').onclick=()=>{set.camQ=set.camQ===2160?1080:2160;saveSet();toast(set.camQ===2160?'Asking for 4K. Files are more than twice as big.':'Using 1080p, the size TikTok shows.');camStart()};
 $('camDone').onclick=async()=>{const{v}=film;if(v.takes.length)pend.push(v);camClose()};
-$('camNext').onclick=()=>{const{v}=film;lookEnd();const f=film={...film,look:null};pend.push(v);draw();f.v=newFilm();camDraw();toast(`${v.name} is done. Film the next one.`)};
+$('camNext').onclick=()=>{const{v}=film;goneFor(film);lookEnd();const f=film={...film,look:null};pend.push(v);draw();f.v=newFilm();camDraw();toast(`${v.name} is done. Film the next one.`)};
 document.addEventListener('visibilitychange',()=>{if(!film)return;if(document.hidden)recStop();else if(!film.rec&&!film.no&&!film.saving&&(film.dead||film.stream?.getTracks().some(t=>t.readyState==='ended')))camStart();else cv.play().catch(()=>{})});
 const splitAt=(S,J)=>{for(const j of J||[]){const i=S.findIndex(s=>s.a+.05<j&&s.b-.05>j);if(i<0)continue;const s=S[i],n={...s,a:j};delete n.flag;s.b=j;S.splice(i+1,0,n)}return S};
 $('raw').onclick=async()=>{
