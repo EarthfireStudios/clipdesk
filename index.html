@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Clip Desk</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Batch video editor and camera that runs on your device.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Clip Desk"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9eaec"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141517">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Geist;src:url(./geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#202225);--ink:light-dark(#0c0d0e,#f1f2f3);--soft:light-dark(#54585e,#a5a9af);--line:light-dark(#c9ccd1,#3a3d42);--hot:#ff4f00;--hotink:light-dark(#b83800,#ff8a55);--solid:light-dark(#0c0d0e,#f1f2f3);--onsolid:light-dark(#fff,#0c0d0e);--cut:light-dark(#d3d6da,#2b2e33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button,select,input{font:inherit;color:inherit}
+button,.pick{min-height:44px;border:0;border-radius:8px;padding:0 14px;background:var(--panel);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.main{background:var(--solid);color:var(--onsolid)}
+.go{background:var(--hot);color:#0c0d0e}
+.quiet{background:transparent}
+.shell{max-width:860px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;min-height:48px;gap:12px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+h2{font-size:32px;line-height:1.08;font-weight:500;margin:20px 0 10px;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch}.soft{color:var(--soft)}.small{font-size:14px}
+nav{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:2}
+nav button{flex:1;max-width:220px;background:transparent;color:var(--soft)}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+.demo{display:flex;gap:3px;height:112px;margin:22px 0 6px}
+.demo i{display:block;border-radius:5px;background:var(--solid)}
+.demo i.c{background:repeating-linear-gradient(135deg,var(--cut) 0 5px,transparent 5px 10px);border:1px solid var(--line)}
+.pick{position:relative;width:100%;min-height:56px;font-size:17px;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}
+.pick:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bar>*{flex:1 1 150px}
+ul{list-style:none;margin:0;padding:0}
+li.v{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.flip{transform:scaleX(-1)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.check input{width:22px;height:22px;accent-color:var(--hot);margin:0}
+#ren{width:100%;min-height:48px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.nmb{flex:1;background:transparent;overflow:hidden}.nmb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th{width:54px;height:72px;border-radius:6px;background:var(--cut) center/cover}
+.nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:14px;color:var(--soft)}.st b{color:var(--ink);font-weight:600}.st .f{color:var(--hotink);font-weight:500}
+.act{display:flex;gap:4px}
+.icon{width:44px;padding:0}
+progress{width:100%;height:6px;appearance:none;border:0;border-radius:3px;overflow:hidden;background:var(--cut);display:block;margin-top:6px}
+progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-value{background:var(--hot)}progress::-moz-progress-bar{background:var(--hot)}
+.note{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:15px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.field input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:var(--hot)}
+.field select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px}
+#cam{position:fixed;inset:0;background:#0c0d0e;color:#fff;z-index:6;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#cam button{background:#2b2e33;color:#fff}#cam .go{background:var(--hot);color:#0c0d0e}#cam p{margin:0;text-align:center}
+.ct{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 8px;font-variant-numeric:tabular-nums}.ct button{justify-self:start}#cam .ct button{background:transparent}#camTime{justify-self:end;padding-right:8px;font-size:15px}#camTime.live::before{content:'';display:inline-block;width:10px;height:10px;border-radius:5px;background:#ff3b30;margin-right:6px}
+#camLines{display:flex;gap:4px;padding:0 12px;min-height:36px}#camHint{min-height:21px}#camLines button{flex:1 1 0;min-height:36px;padding:0;background:linear-gradient(#a5a9af,#a5a9af) center/100% 6px no-repeat;border-radius:3px;min-width:14px}#camLines .on{background-image:linear-gradient(var(--hot),var(--hot))}
+#camView{flex:1;min-height:0;position:relative}#camView video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#rv{background:#0c0d0e}
+#camMsg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:#0c0d0ee0;border-radius:8px;padding:14px;max-width:460px;margin:auto!important}
+#camLive,#camLook{padding:8px 12px 12px;display:grid;gap:8px;max-width:560px;width:100%;margin:0 auto}.cr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:center;justify-items:center}.cr>button{width:100%}
+#cam #rec{grid-column:2;width:72px;height:72px;border-radius:36px;background:transparent;border:4px solid #fff;padding:0}#camNext{grid-column:1}#camDone{grid-column:3}.cr:has(#rec){grid-auto-flow:row;grid-template-columns:1fr 76px 1fr;grid-auto-rows:72px}.cr:has(#rec)>*{grid-row:1}
+#rec i{width:56px;height:56px;border-radius:28px;background:#ff3b30;transition:.15s}#rec.on i{width:28px;height:28px;border-radius:6px}
+#ed{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{display:flex;align-items:center;gap:4px;padding:4px 8px}.top .nm{flex:1;text-align:center}
+#stage{flex:1;min-height:90px;background:#000;position:relative}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.tr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 12px;gap:8px;font-variant-numeric:tabular-nums}
+.tr>:last-child{justify-self:end}
+#wave{display:block;width:100%;height:104px;touch-action:none;background:var(--panel);cursor:grab}
+.zm{display:flex;gap:4px}.zm button{width:clamp(36px,10.6vw,48px);padding:0;font-size:15px}
+.big #wave,.big .tools,.big .zm{display:none!important}
+@media(max-height:700px) and (max-aspect-ratio:1/1){#ed #wave{height:88px}}
+#big{position:absolute;right:8px;bottom:8px;background:#0c0d0ecc;color:#fff;font-size:14px;padding:0 12px}
+/* wide screens: the video takes the full height on the left, the controls sit beside it */
+@media(min-width:760px) and (min-aspect-ratio:1/1){
+  #ed:not(.big){display:grid;grid-template-columns:min(46%,calc((100dvh - 52px)*.5625)) minmax(0,1fr);grid-template-rows:auto 1fr auto auto auto 1fr}
+  #ed:not(.big) .top{grid-column:1/-1}#ed:not(.big) #stage{grid-column:1;grid-row:2/-1}
+  #ed:not(.big) .tr{grid-area:3/2}#ed:not(.big) #wave{grid-area:4/2}#ed:not(.big) .tools{grid-area:5/2}
+}
+.tools{padding:4px 12px 8px;display:grid;gap:6px;max-width:860px;width:100%;margin:auto}
+.edge{display:grid;grid-template-columns:auto 1fr 1fr auto 1fr 1fr;gap:6px;align-items:center}
+#ed .edge button,#ed .tl button{font-size:14px;line-height:1.15;padding:0 3px}#ed .tl{gap:6px}#mv button{font-size:14px;line-height:1.15}
+.top .ur{padding:0 7px}.top #back{padding:0 10px}.top .nmb{padding:0 4px;min-width:0}.top #approve{padding:0 12px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.row button,.edge button{padding:0 6px;font-size:15px}
+.seg{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:15px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--solid);color:var(--onsolid);padding:12px 16px;border-radius:8px;z-index:9;font-size:15px}
+dialog{border:0;border-radius:12px;background:var(--panel);color:var(--ink);max-width:min(400px,calc(100vw - 32px));padding:20px}
+dialog::backdrop{background:#000a}
+dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="shell">
+<header><h1>Clip Desk</h1></header>
+<div id="inst" class="note" hidden><b>Put Clip Desk on your device.</b> <span id="instT"></span><button id="instGo" class="main" style="width:100%;margin-top:10px" hidden>Install Clip Desk</button></div>
+
+<main id="pVideos">
+  <section id="empty">
+    <div class="demo" aria-hidden="true"><i style="flex:5"></i><i class="c" style="flex:2"></i><i style="flex:8"></i><i class="c" style="flex:3"></i><i style="flex:4"></i><i class="c" style="flex:1"></i><i style="flex:7"></i></div>
+    <h2>Add your raw videos and the pauses come out</h2>
+    <p class="soft">Black is what stays. Striped is what gets cut. You check every cut before anything is exported.</p>
+  </section>
+  <label class="pick go"><span>Add videos</span><input id="files" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" multiple></label>
+  <button id="film" class="main" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">Film a video</button>
+  <label class="check"><input id="flipNew" type="checkbox"><span>Flip videos as I add them, so writing reads the right way</span></label>
+  <label class="check" style="margin-top:0"><input id="loudNew" type="checkbox"><span>Make quiet videos louder as I add them</span></label>
+  <div class="field" style="margin-top:8px"><label for="autoNew">Auto cut pauses as I add them</label><select id="autoNew"><option value="off">Off</option><option value="long">Long only</option><option value="normal">Normal</option><option value="tight">Tight</option><option value="own" hidden>My settings</option></select></div>
+  <p class="soft small">Choose Photo Library, or Choose Files to reach Google Drive or a hard drive. Keep this page open while it works.</p>
+  <div class="bar" id="bulk" hidden><button id="review" class="main"></button><button id="expAll"></button></div>
+  <ul id="list"></ul>
+</main>
+
+<main id="pSave" hidden>
+  <h2 id="saveHead">Nothing exported yet</h2>
+  <p class="soft" id="saveSub"></p>
+  <div class="bar" id="saveBar" hidden><button id="saveAll" class="go"></button></div>
+  <ul id="outs"></ul>
+  <div class="note"><b>Where files go.</b> On iPhone and iPad, Save opens the share sheet. Pick Save Video for your camera roll, Google Drive, or Save to Files for a connected drive. On a computer the file downloads to your hard drive.</div>
+</main>
+
+<main id="pSet" hidden>
+  <h2>How it cuts</h2>
+  <p class="soft">These apply to videos you add next. To apply them to one you already have, open it and tap Auto cut.</p>
+  <div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
+  <div class="field"><label for="pad">Space left around your words</label><output id="padO"></output><input id="pad" type="range" min="0.02" max="0.3" step="0.02"></div>
+  <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
+  <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
+  <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
+  <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
+  <div class="bar"><button id="clean">Remove videos already saved</button></div>
+  <p class="soft small">Videos stay in this browser on this device and are not uploaded. Your browser can clear them, so keep your originals.</p>
+</main>
+</div>
+
+<nav aria-label="Sections"><button data-p="Videos" aria-current="page">Videos</button><button data-p="Save">Save</button><button data-p="Set">Settings</button></nav>
+
+<section id="cam" hidden aria-label="Film">
+  <div class="ct"><button id="camX">Close</button><span id="camName"></span><span id="camTime"></span></div>
+  <div id="camLines"></div>
+  <div id="camView"><video id="cv" autoplay muted playsinline></video><video id="rv" playsinline hidden></video><div id="camMsg" role="status" hidden><p id="camMsgT"></p><p id="camWhy" class="small" style="opacity:.7;margin-top:8px"></p></div></div>
+  <div id="camLive"><p id="camHint" class="small"></p><label class="pick go" id="camOwn" hidden><span>Film with phone camera</span><input id="camFile" type="file" accept="video/*" capture="user"></label><div class="cr"><button id="camFlip"></button><button id="camQ"></button></div>
+    <div class="cr"><button id="camNext">End video</button><button id="rec"><i></i></button><button id="camDone" class="go">Done</button></div></div>
+  <div id="camLook" hidden><p id="camLookT"></p><div class="cr"><button id="camDel">Delete clip</button><button id="camBack" class="go">Keep filming</button></div></div>
+</section>
+
+<section id="ed" hidden aria-label="Editor">
+  <div class="top"><button id="back" class="quiet">Close</button><button class="nmb" id="opts" aria-label="Rename and options"><span id="edName"></span></button><button id="undo" class="quiet ur">Undo</button><button id="redo" class="quiet ur">Redo</button><button id="approve" class="go">Approve</button></div>
+  <div id="stage"><video id="vid" playsinline preload="auto"></video><button id="big" aria-pressed="false">Full view</button></div>
+  <div class="tr"><span id="clock"></span><button id="play" class="main" style="width:80px">Play</button><span class="zm"><button id="zout" aria-label="Zoom out">−</button><button id="fit"></button><button id="zin" aria-label="Zoom in">+</button></span></div>
+  <canvas id="wave" role="img" aria-label="Waveform. Drag to move through the video, tap a clip to show its trim handles, press and hold a clip to move it, pinch to zoom."></canvas>
+  <div class="tools">
+    <div class="seg"><button id="prev" class="icon" aria-label="Previous part">‹</button><span id="info" style="text-align:center" aria-live="polite"></span><button id="next" class="icon" aria-label="Next part">›</button></div>
+    <div class="row tl"><button id="split">Split</button><button id="toggle"></button><button id="hear">Listen</button><button id="flip" aria-pressed="false">Flip</button><button id="vol"></button></div>
+    <div id="onTools" class="edge" hidden><span class="small">Start</span><button data-e="s" data-d="1">Cut more</button><button data-e="s" data-d="-1">Add back</button><span class="small">End</span><button data-e="e" data-d="-1">Cut more</button><button data-e="e" data-d="1">Add back</button></div>
+    <div class="row" id="mv"><button id="mvL">Move earlier</button><button id="mvR">Move later</button><button id="swap" class="main" hidden>Use this take</button><button id="auto">Auto cut</button><button id="flag"></button></div>
+  </div>
+</section>
+<input id="refind" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" tabindex="-1" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0">
+<div id="toast" role="status" hidden></div>
+<dialog id="ask"><p id="askT"></p><div class="row"><button id="askN">Cancel</button><button id="askY" class="main"></button></div></dialog>
+
+<dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
+<dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
+
+<script type="module">
+const LIB='./mediabunny.min.mjs';
+const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
+const fmt=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let mbP;const lib=()=>mbP??=import(LIB).catch(e=>{mbP=null;throw new Error('The video library did not load. Check your connection.')});
+let toastT;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,/failed/.test(m)?15000:4500)};
+const ask=(text,yes)=>new Promise(r=>{$('askT').textContent=text;$('askY').textContent=yes;const d=$('ask');d.returnValue='';$('askY').onclick=()=>d.close('y');$('askN').onclick=()=>d.close('');d.onclose=()=>r(d.returnValue==='y');d.showModal()});
+
+/* storage: details in one store, videos in another */
+let db=null;
+const openDb=()=>new Promise(r=>{try{const q=indexedDB.open('clip-desk',1);q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'id'});q.result.createObjectStore('blob')};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const tx=(store,mode,fn)=>new Promise((res,rej)=>{if(!db)return res();const t=db.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>res(q?.result);t.onerror=t.onabort=()=>rej(t.error)});
+let storeWarned=false;
+const keep=(s,fn)=>tx(s,'readwrite',fn).catch(()=>{if(!storeWarned){storeWarned=true;toast('Drafts are not being saved here, so finish before you close the page. A private tab or low storage can cause this.')}});
+const saveMeta=v=>{const{file,out,prog,storing,live,...m}=v;return keep('meta',s=>s.put(m))};
+/* Videos are saved as their actual bytes, in pieces. Safari only keeps a link when given the file itself, and that link dies on reload. */
+let fdb=null;const PIECE=4<<20;
+const openFiles=()=>new Promise(r=>{try{const q=indexedDB.open('clip-desk-files',1);q.onupgradeneeded=()=>q.result.createObjectStore('part');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const ftx=(mode,fn)=>new Promise((res,rej)=>{const t=fdb.transaction('part',mode),q=fn(t.objectStore('part'));t.oncomplete=()=>res(q?.result);t.onerror=t.onabort=()=>rej(t.error||new Error('storage'))});
+const pk=(id,kind,i)=>`${id}|${kind}|${String(i).padStart(6,'0')}`;
+const delParts=(id,kind)=>fdb?ftx('readwrite',s=>s.delete(kind?IDBKeyRange.bound(`${id}|${kind}|`,`${id}|${kind}|\uffff`):IDBKeyRange.bound(id+'|',id+'|\uffff'))).catch(()=>{}):Promise.resolve();
+async function putParts(v,kind,blob){
+  const key=kind==='out'?'outStored':'stored';v[key]=null;
+  try{
+    if(!fdb)throw new Error('no storage');await delParts(v.id,kind);let n=0;
+    for(let o=0;o<blob.size;o+=PIECE){const b=await blob.slice(o,o+PIECE).arrayBuffer();if(!vids.includes(v)){await delParts(v.id);return}await ftx('readwrite',s=>s.put(b,pk(v.id,kind,n)));n++}
+    v[key]={n,size:blob.size,type:blob.type||'video/mp4'};
+  }catch(e){note('store failed',kind,e.name,e.message);await delParts(v.id,kind);if(!storeWarned){storeWarned=true;toast('Drafts are not being saved here, so finish before you close the page. A private tab or low storage can cause this.')}}
+  if(vids.includes(v))await saveMeta(v);
+}
+async function getParts(v,kind){
+  const m=v[kind==='out'?'outStored':'stored'];if(!m||!fdb)return null;const a=[];
+  try{for(let i=0;i<m.n;i++){const b=await ftx('readonly',s=>s.get(pk(v.id,kind,i)));if(!b)return null;a.push(new Blob([b]))}}catch(e){note('load failed',kind,e.name);return null}
+  const b=new Blob(a,{type:m.type});return b.size===m.size?b:null;
+}
+const alive=async b=>{try{return!!b&&b.size>0&&(await b.slice(0,16).arrayBuffer()).byteLength>0}catch{return false}};
+async function ensure(v){if(v.file)return true;v.file=await getParts(v,'src');return!!v.file}
+function lost(v){if(v.status!=='missing')v.back=/waiting|cutting/.test(v.status)?'waiting':/ready|exported/.test(v.status)?'ready':'approved';v.status='missing';v.file=null;v.stored=null;saveMeta(v);draw()}
+/* keep one video ready in memory, drop the others that are safely stored */
+const trimMem=v=>{for(const x of vids)if(x!==v&&x!==cur&&x.stored&&!/cutting|exporting/.test(x.status))x.file=null};
+
+const set=Object.assign({gap:.45,pad:.1,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
+let vids=[],cur=null;
+
+/* cutting: segments cover the whole recording, each kept (on) or cut */
+function findCuts(lv,dur,o){
+  if(!lv||!lv.length)return[{a:0,b:dur,on:true,flag:'No sound found, so nothing was cut'}];
+  const s=Array.from(lv).sort((x,y)=>x-y),q=p=>s[Math.min(s.length-1,Math.floor(p*s.length))];
+  const lo=q(.08),hi=q(.93);
+  if(hi-lo<8)return[{a:0,b:dur,on:true,flag:'Hard to tell speech from background noise, so nothing was cut'}];
+  const th=lo+(hi-lo)*o.sens;let runs=[],st=-1;
+  for(let i=0;i<=lv.length;i++){const l=i<lv.length&&lv[i]>th;if(l&&st<0)st=i;if(!l&&st>=0){runs.push([st*HOP,i*HOP]);st=-1}}
+  let m=[];for(const r of runs){const p=m.at(-1);if(p&&r[0]-p[1]<o.gap)p[1]=r[1];else m.push([...r])}
+  const blips=m.filter(r=>r[1]-r[0]<.12);m=m.filter(r=>r[1]-r[0]>=.12);
+  if(!m.length)return[{a:0,b:dur,on:true,flag:'No speech found, so nothing was cut'}];
+  const k=[];for(const r of m){const a=Math.max(0,r[0]-o.pad),b=Math.min(dur,r[1]+o.pad*1.4),p=k.at(-1);if(p&&a-p[1]<.05)p[1]=b;else k.push([a,b])}
+  const out=[];let t=0;
+  const cut=(a,b)=>{if(b-a<EPS){if(out.length)out.at(-1).b=b;return}const x={a,b,on:false};if(blips.some(z=>z[0]>=a&&z[1]<=b))x.flag='A short sound was cut here';out.push(x)};
+  for(const[a,b]of k){if(a>t+EPS)cut(t,a);else if(!out.length&&a>t){}
+    const x={a:out.length?out.at(-1).b:(a>t+EPS?a:t),b,on:true};if(b-a<.75)x.flag='Very short, may be a false start';out.push(x);t=b}
+  if(dur-t>EPS)cut(t,dur);else out.at(-1).b=dur;
+  return out;
+}
+/* ---------- repeated words ----------
+   A voice print is 12 numbers for every 10 ms describing how the mouth shapes the sound, not how loud it is.
+   When the end of one clip and the start of the next match, the same words were said twice. Nothing leaves the device. */
+const FD=12;
+function printer(sr,n){
+  const N=sr>=32000?1024:512,hop=sr*HOP,out=new Float32Array(n*FD),cos=new Float32Array(N/2),sin=new Float32Array(N/2),win=new Float32Array(N),rev=new Uint16Array(N),bits=Math.log2(N),K=26;
+  for(let i=0;i<N/2;i++){cos[i]=Math.cos(2*Math.PI*i/N);sin[i]=Math.sin(2*Math.PI*i/N)}
+  for(let i=0;i<N;i++){win[i]=.5-.5*Math.cos(2*Math.PI*i/N);let r=0;for(let b=0;b<bits;b++)r|=(i>>b&1)<<bits-1-b;rev[i]=r}
+  const mel=f=>1127*Math.log(1+f/700),lo=mel(120),hi=mel(Math.min(7000,sr/2.1)),pt=Array.from({length:K+2},(_,k)=>700*(Math.exp((lo+(hi-lo)*k/(K+1))/1127)-1)*N/sr);
+  const dct=Array.from({length:FD},(_,c)=>Float32Array.from({length:K},(_,k)=>Math.cos(Math.PI*(c+1)*(k+.5)/K)));
+  const re=new Float32Array(N),im=new Float32Array(N),E=new Float32Array(K);let buf=new Float32Array(0),base=0;
+  function frame(at,x){
+    for(let i=0;i<N;i++){const k=at+i;re[rev[i]]=(k>0&&k<buf.length?buf[k]-.95*buf[k-1]:0)*win[i];im[rev[i]]=0}
+    for(let s=2;s<=N;s*=2)for(let h=s/2,q=N/s,i=0;i<N;i+=s)for(let j=0;j<h;j++){const c=cos[j*q],z=-sin[j*q],a=i+j,b=a+h,u=re[b]*c-im[b]*z,v=re[b]*z+im[b]*c;re[b]=re[a]-u;im[b]=im[a]-v;re[a]+=u;im[a]+=v}
+    for(let k=0;k<K;k++){let e=1e-9;for(let b=Math.ceil(pt[k]);b<pt[k+2];b++)e+=(re[b]*re[b]+im[b]*im[b])*(b<pt[k+1]?(b-pt[k])/(pt[k+1]-pt[k]):(pt[k+2]-b)/(pt[k+2]-pt[k+1]));E[k]=Math.log(e)}
+    for(let c=0;c<FD;c++){let q=0;for(let k=0;k<K;k++)q+=E[k]*dct[c][k];out[x*FD+c]=q}
+  }
+  let next=0;
+  return{out,add(d,ts){
+    const p=Math.round(ts*sr);if(Math.abs(p-(base+buf.length))>sr*.02||!buf.length){base=p;buf=new Float32Array(0);next=Math.max(next,Math.ceil(p/hop))}
+    const m=new Float32Array(buf.length+d.length);m.set(buf);m.set(d,buf.length);buf=m;
+    for(;next<n;next++){const at=Math.round((next+.5)*hop)-N/2-base;if(at+N>buf.length)break;frame(at,next)}
+    const cutAt=Math.max(0,Math.min(buf.length,Math.round((next+.5)*hop)-N/2-base-2));buf=buf.slice(cutAt);base+=cutAt;
+  }};
+}
+const talkOver=lv=>{const s=Array.from(lv).sort((x,y)=>x-y);const lo=s[Math.floor(s.length*.08)],hi=s[Math.floor(s.length*.93)];return lo+(hi-lo)*.35};
+/* even out the microphone and room, then pack small enough to save with the draft */
+function packPrint(f,lv){
+  const n=lv.length,th=talkOver(lv),o=new Int8Array(n*FD);
+  for(let c=0;c<FD;c++){let m=0,q=0,k=0;for(let i=0;i<n;i++)if(lv[i]>th){const x=f[i*FD+c];m+=x;q+=x*x;k++}m/=k||1;const sd=Math.sqrt(Math.max(1e-6,q/(k||1)-m*m));for(let i=0;i<n;i++)o[i*FD+c]=Math.max(-127,Math.min(127,Math.round((f[i*FD+c]-m)/sd*32)))}
+  return o;
+}
+const REP={tau:.86,min:42};
+/* best match between the end of A and the start of B, as frame numbers, or null */
+function sameWords(F,A,B,o=REP){
+  const a0=Math.max(A[0],A[1]-700),b1=Math.min(B[1],B[0]+700),n=a0<A[1]?A[1]-a0:0,m=b1-B[0],SL=22;if(n<o.min||m<o.min)return null;
+  let P=null,best=null;const cost=(i,j)=>{let s=0;for(let c=0,x=(a0+i)*FD,y=(B[0]+j)*FD;c<FD;c++){const d=F[x+c]-F[y+c];s+=d*d}return Math.sqrt(s/FD)/32};
+  for(let i=0;i<n;i++){
+    const C={s:new Float32Array(m).fill(-1e9),i:new Int32Array(m),j:new Int32Array(m),r:new Uint8Array(m)};
+    for(let j=0;j<m;j++){
+      const g=o.tau-cost(i,j);let s=j<SL?-j*.12:-1e9,si=i,sj=j,r=0;
+      if(P&&j&&P.s[j-1]>s){s=P.s[j-1]+g;si=P.i[j-1];sj=P.j[j-1]}
+      if(P&&P.r[j]<4&&P.s[j]-.12>s){s=P.s[j]-.12;si=P.i[j];sj=P.j[j];r=P.r[j]+1}
+      if(j&&C.r[j-1]<4&&C.s[j-1]-.12>s){s=C.s[j-1]-.12;si=C.i[j-1];sj=C.j[j-1];r=C.r[j-1]+1}
+      C.s[j]=s+g;C.i[j]=si;C.j[j]=sj;C.r[j]=r;
+      if(i>=n-SL){const la=i-si+1,lb=j-sj+1,e=C.s[j]-(n-1-i)*.12;if(la>=o.min&&lb>=o.min&&la<lb*2&&lb<la*2&&(!best||e>best.e))best={e,a:a0+si,ae:a0+i+1,b:B[0]+sj,be:B[0]+j+1}}
+    }P=C}
+  return best&&{...best,rate:best.e/((best.ae-best.a+best.be-best.b)/2)};
+}
+/* which take sounds better: spoken at your usual level, without breaks inside it, not distorted. Close calls go to the later take, which runs straight on into the rest of the sentence */
+function takeScore(lv,a,b,th,usual){let p=0,n=0,q=0,top=0;const i0=Math.round(a/HOP),i1=Math.min(lv.length,Math.round(b/HOP));for(let i=i0;i<i1;i++){const l=lv[i];if(l>th){p+=10**(l/10);n++}else q++;if(l>top)top=l}return n?-Math.abs(10*Math.log10(p/n)-usual)*.5-q/(n+q)*10-(top>=89?3:0):-99}
+const quietest=(lv,t,back,fwd)=>{const c=Math.round(t/HOP);let best=1e9,r=t;for(let i=c-back;i<=c+fwd;i++)if(i>=0&&i<lv.length){const q=lv[i]+Math.abs(i-c)*.5;if(q<best){best=q;r=i*HOP}}return r};
+/* go through neighbouring clips; cut the weaker take of words said twice, and only mark the unsure ones */
+function dropRepeats(S,F,lv){
+  if(!F||!lv)return S;const th=talkOver(lv),loud=Array.from(lv).filter(l=>l>th).sort((a,b)=>a-b),usual=loud[Math.floor(loud.length*.6)]||60;
+  const speech=(a,b)=>{let n=0;for(let i=Math.round(a/HOP);i<b/HOP&&i<lv.length;i++)if(lv[i]>th)n++;return n*HOP};
+  const inner=s=>{let a=Math.round(s.a/HOP),b=Math.min(lv.length,Math.round(s.b/HOP));while(a<b&&lv[a]<=th)a++;while(b>a&&lv[b-1]<=th)b--;return[a,b]};
+  for(let i=0;i<S.length;i++){
+    if(!S[i].on)continue;let k=i+1;while(k<S.length&&!S[k].on)k++;if(k>=S.length)break;
+    const A=S[i],B=S[k],m=sameWords(F,inner(A),inner(B));if(!m||m.e<14||m.rate<.16)continue;
+    if(!(m.e>20&&m.rate>.3)){B.flag??='May repeat the words before it';continue}
+    let wa={a:quietest(lv,m.a*HOP,6,3),b:A.b},wb={a:B.a,b:quietest(lv,m.be*HOP,3,6)};
+    const later=takeScore(lv,m.b*HOP,m.be*HOP,th,usual)+3>=takeScore(lv,m.a*HOP,m.ae*HOP,th,usual);
+    if(later&&speech(A.a,wa.a)<.12)wa.a=A.a;if(!later&&speech(wb.b,B.b)<.12)wb.b=B.b;
+    const mid=S.slice(i+1,k),x={a:later?wa.a:mid[0]?.a??wb.a,b:later?mid.at(-1)?.b??wa.b:wb.b,on:false,flag:'Said twice, so one take was cut',w:later?wa:wb,alt:later?wb:wa};
+    const put=[];if(later){if(wa.a-A.a>EPS){A.b=wa.a;put.push(A)}put.push(x,B)}else{put.push(A,x);if(B.b-wb.b>EPS){B.a=wb.b;put.push(B)}}
+    if(later&&put[0]===x&&i&&!S[i-1].on&&near(S[i-1].b,x.a)){x.a=S[i-1].a;S.splice(i-1,k-i+2,...put);i-=2;continue}
+    S.splice(i,k-i+1,...put);if(later)i=S.indexOf(B)-1;else i=S.indexOf(A)-1+(put.length>2||k>=0?1:0);
+  }
+  return S;
+}
+/* keep the other take instead: turn its words on and cut the same words from the clip that has them */
+function carve(S,a,b,on){
+  for(let i=0;i<S.length;i++){const s=S[i];if(s.on===on||s.b<=a+EPS||s.a>=b-EPS)continue;const p=[],c={a:Math.max(a,s.a),b:Math.min(b,s.b),on};
+    if(c.a-s.a>EPS)p.push({a:s.a,b:c.a,on:s.on});else c.a=s.a;const tail=s.b-c.b>EPS?{a:c.b,b:s.b,on:s.on}:null;if(!tail)c.b=s.b;p.push(c);if(tail)p.push(tail);S.splice(i,1,...p);i+=p.length-1}
+  for(const t of[a,b])for(let i=0;i+1<S.length;i++)if(S[i].on===S[i+1].on&&near(S[i].b,S[i+1].a)&&Math.abs(S[i].b-t)<EPS*2){S[i]={a:S[i].a,b:S[i+1].b,on:S[i].on};S.splice(i+1,1);break}
+}
+function swapTake(S,i){const{w,alt}=S[i];carve(S,w.a,w.b,true);carve(S,alt.a,alt.b,false);const k=S.findIndex(s=>!s.on&&s.a<alt.a+EPS*2&&s.b>alt.b-EPS*2);if(k>=0)Object.assign(S[k],{w:alt,alt:w});return Math.max(0,k)}
+const autoCut=(v)=>{const S=findCuts(v.lv,v.dur,set);return splitAt(set.rep&&v.fp?dropRepeats(S,v.fp,v.lv):S,v.joins)};
+const kept=v=>(v.segs||[]).reduce((n,s)=>n+(s.on?s.b-s.a:0),0);
+const flags=v=>(v.segs||[]).filter(s=>s.flag).length;
+
+/* automatic volume: bring the talking to a normal social video level. lv is loudness with 90 as full scale */
+const TARGET=76;
+function autoGain(v){if(!v.lv||!v.segs)return 1;let p=0,n=0;const all=[];for(const s of v.segs)if(s.on)for(let i=Math.floor(s.a/HOP);i<s.b/HOP&&i<v.lv.length;i++)all.push(v.lv[i]);
+  if(!all.length)return 1;const top=all.slice().sort((a,b)=>a-b)[Math.floor(all.length*.9)];for(const l of all)if(l>top-15){p+=10**(l/10);n++}
+  return Math.round(Math.max(.25,Math.min(12,10**((TARGET-10*Math.log10(p/n))/20)))*20)/20}
+/* turn sound up without it breaking up: peaks are eased down just before they would go over */
+function amplify(chans,gain){
+  const n=chans[0].length,B=96,m=Math.ceil(n/B),C=.86,q=new Float32Array(m).fill(1);
+  for(const d of chans)for(let b=0;b<m;b++){let k=0;for(let i=b*B,e=Math.min(n,i+B);i<e;i++){d[i]*=gain;const a=Math.abs(d[i]);if(a>k)k=a}if(k>C)q[b]=Math.min(q[b],C/k)}
+  for(let b=1;b<m;b++)q[b]=Math.min(q[b],q[b-1]+(1-q[b-1])*.03+.0005);
+  for(let b=m-2;b>=0;b--)q[b]=Math.min(q[b],q[b+1]+.12);
+  const node=j=>Math.min(q[Math.max(0,j-1)],q[Math.min(m-1,j)]);
+  for(let b=0;b<m;b++){const x=node(b),y=node(b+1);if(x===1&&y===1)continue;for(let i=b*B,e=Math.min(n,i+B);i<e;i++){const g=x+(y-x)*(i-b*B)/B;for(const d of chans)d[i]*=g}}
+}
+
+async function open(v){if(!await ensure(v)){const e=new Error('gone');e.lost=true;throw e}trimMem(v);const M=await lib();return new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(v.file)})}
+/* read the sound once: how loud each moment is, and the voice print used to find repeated words */
+async function hearAll(v,at,show){
+  const M=await lib(),n=Math.ceil(v.dur/HOP),sum=new Float64Array(n),cnt=new Uint32Array(n);let i=0,pr=null;
+  for await(const{buffer:b,timestamp:ts}of new M.AudioBufferSink(at).buffers()){
+    const d=b.getChannelData(0),sr=b.sampleRate;(pr??=printer(sr,n)).add(d,ts);
+    for(let j=0;j<d.length;j++){const x=Math.floor((ts+j/sr)/HOP);if(x>=0&&x<n){sum[x]+=d[j]*d[j];cnt[x]++}}
+    if(++i%40===0){show?.(Math.min(.99,ts/v.dur));await wait(0)}
+  }
+  /* loudness as 0..90, where 90 is full scale */
+  v.lv=new Uint8Array(n);for(let x=0;x<n;x++)v.lv[x]=cnt[x]?Math.max(0,Math.min(90,90+10*Math.log10(sum[x]/cnt[x]+1e-10))):0;
+  v.fp=pr?packPrint(pr.out,v.lv):null;
+}
+async function analyse(v){
+  const M=await lib(),inp=await open(v);
+  try{
+    const vt=await inp.getPrimaryVideoTrack();if(!vt)throw new Error('There is no picture in this file');
+    if(!await vt.canDecode())throw new Error('This browser cannot read this video format');
+    v.dur=await inp.computeDuration();
+    v.w=vt.displayWidth;v.h=vt.displayHeight;
+    const cs=new M.CanvasSink(vt,{width:108,height:144,fit:'cover'}),f=await cs.getCanvas(Math.min(.6,v.dur/2))||await cs.getCanvas(await vt.getFirstTimestamp());
+    if(f){const c=document.createElement('canvas');c.width=108;c.height=144;c.getContext('2d').drawImage(f.canvas,0,0);v.thumb=c.toDataURL('image/jpeg',.7)}
+    const at=await inp.getPrimaryAudioTrack();v.lv=null;
+    if(at){
+      if(!await at.canDecode())throw new Error('This browser cannot read the sound. Update your iPhone to iOS 26 or later, or use Chrome on a computer');
+      await hearAll(v,at,p=>{v.prog=p;paintProg(v)});
+    }
+    v.segs=set.auto?autoCut(v):splitAt([{a:0,b:v.dur,on:true}],v.joins);v.undo=[];v.redo=[];v.gain=set.loud?Math.max(1,autoGain(v)):1;
+  }finally{inp.dispose()}
+}
+
+async function render(v){
+  const M=await lib(),inp=await open(v);let out;
+  try{
+    const vt=await inp.getPrimaryVideoTrack(),at=await inp.getPrimaryAudioTrack();
+    let W=1080,H=1920;
+    if(set.shape==='same'){const k=Math.min(1,1920/Math.max(v.w,v.h));W=Math.round(v.w*k/2)*2;H=Math.round(v.h*k/2)*2}
+    const vc=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9','av1'],{width:W,height:H,bitrate:1e7});
+    if(!vc)throw new Error('This browser cannot make video files');
+    const sr=at?at.sampleRate:0,ch=at?Math.min(2,at.numberOfChannels):0;
+    const ac=at?await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:ch,sampleRate:sr,bitrate:192000}):null;
+    if(at&&!ac)throw new Error('This browser cannot save sound. Update your iPhone to iOS 26 or later, or use Chrome on a computer');
+    out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{alpha:false});if(v.flip)g.setTransform(-1,0,0,1,W,0);
+    const vs=new M.CanvasSource(cv,{codec:vc,bitrate:1e7,keyFrameInterval:2});out.addVideoTrack(vs);
+    let as;if(at){as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addAudioTrack(as)}
+    await out.start();
+    const sink=new M.CanvasSink(vt,{width:W,height:H,fit:'cover',poolSize:2}),asink=at&&new M.AudioBufferSink(at);
+    const total=kept(v);let samples=0,off=0,shown=0;
+    /* at every join the end of one clip fades out under the start of the next, so the cut cannot be heard */
+    const runs=mergeOn(v.segs);let tail=null;
+    for(const[ri,s]of runs.entries()){
+      let len=s.b-s.a;
+      if(at){
+        const n=Math.max(1,Math.round(len*sr)),x=Math.min(Math.round(sr*.03),n>>1),more=ri<runs.length-1?x:0,buf=new AudioBuffer({length:n,numberOfChannels:ch,sampleRate:sr}),raw=Array.from({length:ch},()=>new Float32Array(n+more));
+        for await(const{buffer:b,timestamp:ts}of asink.buffers(s.a,s.b+more/sr)){
+          const at0=Math.round((ts-s.a)*sr),from=Math.max(0,-at0),to=Math.min(b.length,n+more-at0);
+          if(to>from)for(let c=0;c<ch;c++)raw[c].set(b.getChannelData(Math.min(c,b.numberOfChannels-1)).subarray(from,to),at0+from);
+        }
+        if((v.gain||1)!==1)amplify(raw,v.gain);
+        const edge=Math.min(Math.floor(sr*.006),n>>1),fin=tail?Math.min(x,tail[0].length):edge;
+        for(let c=0;c<ch;c++){const d=raw[c];for(let i=0;i<fin;i++)d[i]=d[i]*Math.sin(Math.PI/2*i/fin)+(tail?tail[c][i]*Math.cos(Math.PI/2*i/fin):0);if(!more)for(let i=0;i<edge;i++)d[n-1-i]*=i/edge;buf.copyToChannel(d.subarray(0,n),c)}
+        tail=more?raw.map(d=>d.slice(n)):null;
+        await as.add(buf);off=samples/sr;samples+=n;len=n/sr;
+      }
+      let any=false;
+      for await(const f of sink.canvases(s.a,s.b)){
+        const t=any?Math.max(0,f.timestamp-s.a):0,d=Math.min(f.timestamp+f.duration-s.a,len)-t;
+        if(d<=.001)continue;any=true;
+        g.drawImage(f.canvas,0,0);await vs.add(off+t,d);
+        if(++shown%12===0){v.prog=Math.min(.99,(off+t)/total);paintProg(v);await wait(0)}
+      }
+      if(!at)off+=len;
+    }
+    await out.finalize();
+    return new Blob([out.target.buffer],{type:'video/mp4'});
+  }catch(e){try{await out?.cancel()}catch{}throw e}finally{inp.dispose()}
+}
+const mergeOn=segs=>{const r=[];for(const s of segs)if(s.on){const p=r.at(-1);if(p&&Math.abs(p.b-s.a)<1e-6)p.b=s.b;else r.push({a:s.a,b:s.b})}return r};
+
+/* one job at a time: cut everything first, then export */
+let busy=false,hidden=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidden=true;else pump()});
+async function pump(){
+  if(busy||film)return;const v=vids.find(x=>x.status==='waiting')||vids.find(x=>x.status==='queued');if(!v)return;
+  busy=true;hidden=document.hidden;const was=v.status;let lock;
+  try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  v.status=was==='waiting'?'cutting':'exporting';v.prog=0;v.err='';draw();
+  try{
+    if(was==='waiting'){await analyse(v);v.status='ready'}
+    else{const b=await render(v);if(vids.includes(v)){v.out=b;v.outSize=b.size;v.saved=false;v.status='exported';draw();await putParts(v,'out',b)}}
+    v.tries=0;
+  }catch(e){
+    console.error(e);
+    if(e.lost){v.status=was;lost(v)}
+    else if(hidden&&(v.tries=(v.tries||0)+1)<4)v.status=was;
+    else{v.err=e.message||'Something went wrong';v.status=was==='waiting'?'failed':'approved';if(was!=='waiting')toast('Export failed: '+v.err)}
+  }
+  try{lock?.release()}catch{}
+  if(vids.includes(v))await saveMeta(v);
+  busy=false;draw();if(cur)paint();if(!document.hidden)pump();
+}
+
+/* lists */
+const words={waiting:'Waiting',cutting:'Finding cuts',ready:'Ready to check',approved:'Approved',queued:'Waiting to export',exporting:'Exporting',exported:'Exported',failed:'Could not open',missing:'Needs its video again',filming:'Not finished',joining:'Putting your clips together'};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,c,f,l)=>{const b=el('button',c,x);b.onclick=f;if(l)b.ariaLabel=l;return b};
+function row(v,acts){
+  const li=el('li','v'),th=el('div','th'),m=el('div'),st=el('div','st'),a=el('div','act');
+  if(v.flip)th.classList.add('flip');
+  if(v.thumb)th.style.backgroundImage=`url(${v.thumb})`;
+  m.append(el('div','nm',v.name),st);st.append(el('b','',words[v.status]));
+  if(v.segs){st.append(`, ${fmt(v.dur)} down to ${fmt(kept(v))}`);const n=flags(v);if(n&&v.status==='ready')st.append(el('div','f',n+(n>1?' spots':' spot')+' to check'))}
+  if(v.err)st.append(el('div','f',v.err));
+  if(v.status==='missing')st.append(el('div','f',v.segs?'Your edits are safe. Choose the same video to carry on.':'Choose the same video to carry on.'));
+  if(v.storing)st.append(el('div','','Saving a copy, keep this page open'));
+  if(/cutting|exporting/.test(v.status)){const p=el('progress');p.max=1;p.value=v.prog||0;p.id='p'+v.id;m.append(p)}
+  a.append(...acts);li.append(th,m,a);return li;
+}
+const paintProg=v=>{const p=$('p'+v.id);if(p)p.value=v.prog};
+function draw(){
+  const n=s=>vids.filter(v=>v.status===s).length;
+  $('empty').hidden=!!vids.length;
+  $('list').replaceChildren(...vids.map(v=>row(v,[
+    ...(v.status==='missing'?[btn('Find video','main',()=>{seeking=v;$('refind').click()})]:[]),
+    ...(v.segs&&!/cutting|exporting|queued|missing/.test(v.status)?[btn(v.status==='ready'?'Check':'Edit',v.status==='ready'?'main':'',()=>edit(v))]:[]),
+    ...(v.status==='filming'?[btn('Film','',()=>camOpen(v),'Keep filming '+v.name),btn('Finish','main',()=>finish(v))]:[]),
+    ...(v.status==='failed'?[btn('Retry','',()=>{v.status='waiting';draw();pump()})]:[]),
+    ...(/cutting|exporting|joining/.test(v.status)?[]:[btn('×','icon quiet',()=>drop(v),'Remove '+v.name)])])));
+  const r=n('ready'),a=n('approved');$('bulk').hidden=!(r||a);
+  $('review').hidden=!r;$('review').textContent=`Check ${r} ready`;
+  $('expAll').hidden=!a;$('expAll').textContent=`Export ${a} approved`;
+  const o=vids.filter(v=>v.status==='exported'),left=o.filter(v=>!v.saved).length,going=n('queued')+n('exporting');
+  $('saveHead').textContent=o.length?(left?`${left} ready to save`:'Everything is saved'):going?'Exporting now':'Nothing exported yet';
+  $('saveSub').textContent=going?`${going} still exporting. Keep this page open.`:o.length?'':'Approve a video, then export it, and it shows up here.';
+  $('saveBar').hidden=left<2;$('saveAll').textContent=`Save all ${left}`;
+  $('outs').replaceChildren(...vids.filter(v=>/exported|queued|exporting/.test(v.status)).map(v=>{const li=row(v,v.status==='exported'?[btn(v.saved?'Save again':'Save',v.saved?'':'main',()=>save(v))]:[]);
+    if(v.status==='exported')li.querySelector('.st').textContent=`${v.saved?'Saved':'Not saved yet'}, ${fmt(kept(v))}, ${(v.outSize/1e6).toFixed(0)} MB`;return li}));
+  if(!$('pSet').hidden)usage();
+}
+async function drop(v){if(!await ask(`Remove "${v.name}" and its edits from Clip Desk? Your original file is not touched.`,'Remove'))return;await forget(v);draw()}
+async function forget(v){vids=vids.filter(x=>x!==v);await keep('meta',s=>s.delete(v.id));await keep('blob',s=>{s.delete(v.id);return s.delete(v.id+':out')});await delParts(v.id)}
+async function usage(){try{const e=await navigator.storage.estimate();$('used').textContent=(e.usage/1e9).toFixed(2)+' GB'}catch{}}
+
+/* phones and tablets: hand the files to the share sheet, which has Save Video, Files and Google Drive. Computers: download */
+const handheld=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+async function deliver(list){
+  const files=list.map(([b,n])=>new File([b],n,{type:b.type||'video/mp4'}));
+  if(handheld&&navigator.canShare?.({files}))return navigator.share({files});
+  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);if(files.length>1)await wait(400)}
+}
+const fileName=v=>v.name.replace(/[\\/:*?"<>|]+/g,' ').trim()||'video';
+const saveSaid=e=>{note('save',e?.name,e?.message);toast(e?.name==='AbortError'?'Not saved.':e?.name==='NotAllowedError'?'Ready now. Tap Save once more.':'Could not save. Try one video at a time.')};
+async function save(...vs){
+  for(const v of vs)if(!v.out){v.out=await getParts(v,'out');if(!v.out){v.status='approved';saveMeta(v);draw();return toast('An export is no longer stored here. Export it again.')}}
+  try{await deliver(vs.map((v,i)=>[v.out,fileName(v)+(vs.slice(0,i).some(o=>fileName(o)===fileName(v))?' '+(i+1):'')+'.mp4']));for(const v of vs){v.saved=true;saveMeta(v)}draw()}catch(e){saveSaid(e)}
+}
+$('saveAll').onclick=()=>save(...vids.filter(x=>x.status==='exported'&&!x.saved));
+
+/* camera and random file names become Video 1, Video 2 and so on */
+const junk=n=>/^[0-9a-f-]{16,}$/i.test(n)||/^(img|mov|vid|video|dsc|dscf|mvi|trim|image|pxl|fullsizerender|rpreplay|c)?[\W_]*[\d\W_a-f]*$/i.test(n);
+const niceName=n=>junk(n)?'Video '+(Math.max(0,...vids.map(v=>+(/^Video (\d+)$/.exec(v.name)?.[1]||0)))+1):n;
+$('flipNew').checked=set.flip;$('flipNew').onchange=e=>{set.flip=e.target.checked;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}};
+$('loudNew').checked=set.loud;$('loudNew').onchange=e=>{set.loud=e.target.checked;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}};
+$('repNew').checked=set.rep;$('repNew').onchange=e=>{set.rep=e.target.checked;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}};
+$('files').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';
+  const added=[];for(const f of fs){const v={id:crypto.randomUUID(),name:niceName(f.name.replace(/\.[^.]+$/,'')),flip:set.flip,status:'waiting',at:Date.now()+fs.indexOf(f)/1e3,file:f};vids.push(v);added.push(v);await saveMeta(v)}
+  draw();pump();for(const v of added)await store(v)
+};
+async function store(v){if(!v.file)return;v.storing=true;draw();await putParts(v,'src',v.file);v.storing=false;draw()}
+/* a draft whose video went missing: match it with the original again and keep the edits */
+let seeking=null;
+$('refind').onchange=async e=>{
+  const f=e.target.files[0],v=seeking;e.target.value='';if(!f||!v)return;toast('Checking the video.');
+  try{
+    if(v.segs){const M=await lib(),i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)});let d;try{d=await i.computeDuration()}finally{i.dispose()}
+      if(Math.abs(d-v.dur)>.25)return toast(`That video is ${fmt(d)} long, but this draft was made from one that is ${fmt(v.dur)}. Choose the original.`)}
+    v.file=f;v.status=v.back||(v.segs?'ready':'waiting');v.err='';saveMeta(v);draw();pump();toast('Found it. Your edits are back.');await store(v);
+  }catch(x){note('refind failed',x.message);toast('That file could not be read. Try choosing it again.')}
+};
+$('review').onclick=()=>edit(vids.find(v=>v.status==='ready'));
+$('expAll').onclick=()=>{for(const v of vids)if(v.status==='approved'){v.status='queued';saveMeta(v)}go('Save');draw();pump()};
+$('clean').onclick=async()=>{const s=vids.filter(v=>v.saved&&v.status==='exported');if(!s.length)return toast('Nothing has been saved yet.');if(await ask(`Remove ${s.length} saved ${s.length>1?'videos':'video'} and the edits from this page?`,'Remove')){for(const v of s)await forget(v);draw()}};
+function go(p){for(const b of document.querySelectorAll('nav button')){const on=b.dataset.p===p;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('p'+b.dataset.p).hidden=!on}if(p==='Set')usage();scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>e.target.dataset.p&&go(e.target.dataset.p);
+const showSet=()=>{for(const k of['gap','pad','sens','shape'])$(k).value=set[k];$('gapO').textContent=(+set.gap).toFixed(2)+' s';$('padO').textContent=(+set.pad).toFixed(2)+' s';$('sensO').textContent=set.sens<.3?'Only near silence':set.sens<.45?'Normal':'Quiet talking too';
+  const own=!Object.values(PRESET).some(isPreset);$('autoNew').querySelector('[value=own]').hidden=!own;$('autoNew').value=!set.auto?'off':own?'own':Object.keys(PRESET).find(k=>isPreset(PRESET[k]))};
+/* auto cut strengths: each sets the pause length and the space around words shown in Settings */
+const PRESET={long:{gap:.8,pad:.1},normal:{gap:.45,pad:.1},tight:{gap:.25,pad:.06}},isPreset=p=>near(p.gap,set.gap)&&near(p.pad,set.pad);
+$('autoNew').onchange=e=>{const k=e.target.value;set.auto=k!=='off';Object.assign(set,PRESET[k]);try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}showSet()};
+for(const k of['gap','pad','sens','shape'])$(k).oninput=e=>{set[k]=k==='shape'?e.target.value:+e.target.value;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}showSet()};
+
+/* editor. The list of parts is in playing order; parts that are cut stay in it as markers between clips. */
+let vid=$('vid');const wave=$('wave'),g=wave.getContext('2d');
+/* trim: handles are out, which only a tap on a clip does */
+let trim=false,sel=0,px=70,pos=0,pi=0,url='',stopAt=null,raw=false,drag=null,lift=null;
+/* Safari can report the old time for a moment after a jump, so remember where we are heading */
+let aim=null,going=false,tries=0,fixing=false,began=0,again=false,seen={t:-1,at:0};
+/* short record of what the player did, for Copy report */
+const logs=[],note=(...a)=>{logs.push((performance.now()/1000).toFixed(2)+' '+a.join(' '));if(logs.length>80)logs.shift()};
+const state=()=>`t${vid.currentTime.toFixed(2)} paused:${vid.paused} seeking:${vid.seeking} ready:${vid.readyState} net:${vid.networkState} sound:${gainN?mix.state:'direct'} ${((cur?.file?.size||0)/1e6).toFixed(0)}MB ${cur?.w}x${cur?.h}`;
+const jump=t=>{if(Math.abs(vid.currentTime-t)<.015)return;aim={t,at:performance.now()};vid.currentTime=t};
+const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen'};
+const halt=()=>{going=false;raw=false;vid.pause();label()};
+/* the preview only goes through the sound mixer when a video is not at its original volume */
+let mix=null,gainN=null,noMix=false;
+function sound(){
+  const v=cur?.gain||1;
+  if(gainN){gainN.gain.value=v;if(mix.state!=='running')mix.resume().catch(()=>{});return}
+  if(v===1||noMix)return;
+  try{ /* all in one go inside the tap, before the video starts, so nothing is rewired while it plays */
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+    if(!mix){mix=new AudioContext();mix.onstatechange=()=>{note('sound',mix.state);if(going&&gainN&&mix.state!=='running')mix.resume().catch(()=>{})}}
+    mix.resume().catch(()=>{});
+    const src=mix.createMediaElementSource(vid),lim=mix.createDynamicsCompressor();gainN=mix.createGain();gainN.gain.value=v;
+    lim.threshold.value=-4;lim.ratio.value=20;lim.knee.value=2;lim.attack.value=.002;lim.release.value=.12;src.connect(gainN).connect(lim).connect(mix.destination);
+  }catch(e){note('sound failed',e.name,e.message)}
+}
+function play(){
+  Promise.resolve(vid.play()).catch(e=>{note('play refused',e.name,e.message);if(!cur||!going||e.name==='AbortError')return;
+    if(e.name==='NotAllowedError'){halt();return toast('Ready. Press Play once more.')}rescue(e.message||e.name)});
+}
+function start(){sound();going=true;again=false;began=performance.now();seen={t:-1,at:began};label();note('start',state());play();loop()}
+let raf=0;const loop=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
+/* playback broke. First a brand new player with plain sound, then a copy of the video held in memory, then say why */
+async function rescue(why){
+  if(!cur||fixing)return;const v=cur,was=going,wasRaw=raw,h=at(pos),t=raw?cur.segs[sel].a:h?.t??0;note('rescue',tries,why,state());
+  const big=v.file.size>4e8;
+  if(tries>=(big?1:2)){halt();tries=0;return toast(`Playback failed: ${why}. Tap the video name, then Copy report, and paste it to Claude.`)}
+  const step=tries++;fixing=true;halt();
+  try{
+    let b=v.file;if(step===1)b=new Blob([await v.file.arrayBuffer()],{type:v.file.type||'video/mp4'});if(cur!==v)return;
+    if(gainN){noMix=true;gainN=null;if((v.gain||1)!==1)toast('The preview is back to its recorded volume so it can play. Your export will still be louder.')}
+    const old=vid;vid=old.cloneNode(false);vid.removeAttribute('src');wire();old.onpause=old.onended=old.onerror=old.onloadedmetadata=null;old.replaceWith(vid);old.pause();old.removeAttribute('src');old.load();
+    URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+    await new Promise((ok,no)=>{vid.onloadedmetadata=ok;fail=no;vid.src=url;vid.load();setTimeout(()=>no(new Error('the video took too long to load')),10000)});
+    fixing=false;fail=null;if(cur!==v)return;jump(t);note('reloaded',step);if(was){raw=wasRaw;start()}
+  }catch(e){fixing=false;fail=null;note('reload failed',e.name,e.message);if(cur!==v)return;
+    if(e.name==='NotFoundError'||e.name==='NotReadableError'){shut();lost(v);toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}else{going=was;rescue(e.message)}}
+}
+let fail=null;
+const near=(a,b)=>Math.abs(a-b)<1e-3;
+const lay=()=>{let e=0;const r=[];cur.segs.forEach((s,i)=>{r.push({i,e0:e,e1:s.on?e+=s.b-s.a:e})});return r};
+/* where the strip starts on screen. Zoomed in, it slides under a centred line; zoomed out far enough to fit, it stays put and the line moves */
+let hold=null,pinch=null;const pts=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* the playhead never moves: it stays in the middle and the timeline slides under it.
+   Fully zoomed out, the video is half the width, so all of it stays in view wherever you are. */
+const ox=()=>hold!=null?hold:wave.clientWidth/2-pos*px;
+const fitPx=()=>(wave.clientWidth/2-14)/Math.max(.1,kept(cur)),fitted=()=>px<=fitPx()*1.03,clampPx=v=>clamp(v,Math.min(8,fitPx()),700);
+const onIdx=()=>cur.segs.flatMap((s,i)=>s.on?[i]:[]);
+const at=e=>{const L=lay().filter(l=>cur.segs[l.i].on);if(!L.length)return null;const l=L.find(l=>e<l.e1-1e-4);if(l)return{i:l.i,t:cur.segs[l.i].a+Math.max(0,e-l.e0)};const z=L.at(-1);return{i:z.i,t:cur.segs[z.i].b-.03}};
+function seekE(e){pos=Math.max(0,Math.min(kept(cur),e));const h=at(pos);if(h){pi=h.i;jump(h.t)}paint()}
+function show(i){sel=i;pi=i;pos=lay()[i].e0;jump(cur.segs[i].a+.001);paint()}
+async function edit(v){
+  if(!v)return;if(!v.file){toast('Opening.');if(!await ensure(v)){shutIf();lost(v);return toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}$('toast').hidden=true}
+  cur=v;$('ed').hidden=false;$('ed').classList.remove('big');$('big').textContent='Full view';$('edName').textContent=v.name;URL.revokeObjectURL(url);url=URL.createObjectURL(v.file);vid.src=url;vid.load();
+  const f=v.segs.findIndex(s=>s.flag);stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;label();note('open',v.name.length,'gain',v.gain||1);
+  const i=f>=0?f:Math.max(0,v.segs.findIndex(s=>s.on));vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
+}
+const shutIf=()=>{if(cur)shut()};
+function shut(){halt();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
+function change(fn){
+  const before=JSON.stringify(cur.segs);fn();if(JSON.stringify(cur.segs)===before)return false;
+  cur.undo.push(before);if(cur.undo.length>60)cur.undo.shift();cur.redo=[];touched();return true;
+}
+function touched(){if(cur.status!=='ready'){cur.status='ready';cur.out=null;cur.outStored=null;cur.saved=false;delParts(cur.id,'out')}saveMeta(cur);show(Math.min(sel,cur.segs.length-1))}
+function step(from,to){if(!cur[from].length)return;halt();cur[to].push(JSON.stringify(cur.segs));cur.segs=JSON.parse(cur[from].pop());touched()}
+$('undo').onclick=()=>step('undo','redo');$('redo').onclick=()=>step('redo','undo');
+/* move one end of a clip to time t in the recording; the cut piece that touches it there grows or shrinks to match */
+function edge(i,side,t){
+  const S=cur.segs,s=S[i];if(!s.on)return i;delete s.flag;const st=side==='s';
+  const q=S.findIndex(o=>!o.on&&(st?near(o.b,s.a):near(o.a,s.b))),o=S[q];
+  const gone=()=>{S.splice(q,1);if(q<i)i--};
+  if(st){
+    t=Math.min(t,s.b-.05);
+    if(t>s.a){if(o)o.b=t;else{S.splice(i,0,{a:s.a,b:t,on:false});i++}s.a=t}
+    else if(o){t=Math.max(t,o.a);if(t-o.a<EPS){s.a=o.a;gone()}else s.a=o.b=t}
+  }else{
+    t=Math.max(t,s.a+.05);
+    if(t<s.b){if(o)o.a=t;else S.splice(i+1,0,{a:t,b:s.b,on:false});s.b=t}
+    else if(o){t=Math.min(t,o.b);if(o.b-t<EPS){s.b=o.b;gone()}else s.b=o.a=t}
+  }
+  return i;
+}
+function hearEdge(side){const s=cur.segs[sel];show(sel);if(side==='s')stopAt=Math.min(s.b,s.a+1.3);else{const t=Math.max(s.a,s.b-1.1);pos+=t-s.a;jump(t);stopAt=s.b}raw=false;start()}
+$('onTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;halt();const side=b.dataset.e,s=cur.segs[sel];
+  if(change(()=>{sel=edge(sel,side,(side==='s'?s.a:s.b)+.1*b.dataset.d)}))hearEdge(side);else toast(+b.dataset.d*(side==='s'?-1:1)>0?'Nothing was cut here, so there is nothing to add back.':'This clip is already as short as it can be.')};
+$('toggle').onclick=()=>{halt();change(()=>{const s=cur.segs[sel];s.on=!s.on;delete s.flag})};
+$('split').onclick=()=>{trim=false;const h=at(pos);if(!h)return;const s=cur.segs[h.i];if(h.t-s.a<.05||s.b-h.t<.05)return toast('Move the orange line inside a clip first, then split.');halt();change(()=>{const n={...s,a:h.t};delete n.flag;delete s.flag;s.b=h.t;cur.segs.splice(h.i+1,0,n);sel=h.i+1})};
+/* a cut piece plays whole; a clip plays from the orange line to its end, or from its start if the line is not inside it */
+$('hear').onclick=()=>{if(going&&stopAt!=null){stopAt=null;return halt()}
+  const s=cur.segs[sel],o=pos-lay()[sel].e0,from=s.on&&o>.02&&o<s.b-s.a-.15?o:0;
+  halt();show(sel);if(from){pos+=from;jump(s.a+from)}raw=!s.on;stopAt=s.b;start()};
+$('flip').onclick=()=>{cur.flip=!cur.flip;const p=pos,i=sel;touched();sel=i;seekE(p)};
+/* k is the clip's new place counted among kept clips */
+function moveTo(i,k){trim=false;change(()=>{const S=cur.segs,m=S[i];S.splice(i,1);const on=onIdx();const j=k<on.length?on[k]:(on.at(-1)??-1)+1;S.splice(j,0,m);sel=j})}
+$('mvL').onclick=()=>{const k=onIdx().indexOf(sel);if(k>0){halt();moveTo(sel,k-1)}};
+$('mvR').onclick=()=>{const o=onIdx(),k=o.indexOf(sel);if(k>=0&&k<o.length-1){halt();moveTo(sel,k+1)}};
+let volWas=1;const showVol=()=>{const g=Math.round((cur.gain||1)*100);$('volR').value=g;$('volO').textContent=g+'%'+(g===100?', as recorded':'')};
+$('vol').onclick=()=>{volWas=cur.gain||1;showVol();$('vd').showModal()};
+$('volR').oninput=e=>{cur.gain=e.target.value/100;showVol();sound()};
+$('volA').onclick=()=>{cur.gain=autoGain(cur);showVol();sound()};
+$('volP').onclick=()=>$('play').click();$('volX').onclick=()=>$('vd').close();
+$('vd').onclose=()=>{if(!cur)return;if((cur.gain||1)!==volWas){halt();const p=pos,i=sel;touched();sel=i;seekE(p)}paint()};
+const setBig=b=>{$('ed').classList.toggle('big',b);$('big').textContent=b?'Show tools':'Full view';$('big').setAttribute('aria-pressed',b);paint()};
+$('big').onclick=()=>setBig(!$('ed').classList.contains('big'));
+$('opts').onclick=()=>{halt();$('ren').value=cur.name;$('raw').hidden=!cur.filmed;$('od').showModal()};
+$('od').onclose=()=>{const n=$('ren').value.trim();if(cur&&n&&n!==cur.name){cur.name=n;$('edName').textContent=n;saveMeta(cur);draw()}};
+$('rep').onclick=async()=>{const x=['Clip Desk playback report',navigator.userAgent,state(),...logs].join('\n');try{await navigator.clipboard.writeText(x);toast('Copied. Paste it into your chat with Claude.')}catch{toast('Could not copy. Send a screenshot of this instead: '+state()+' '+logs.slice(-3).join(', '))}$('od').close()};
+$('renOk').onclick=()=>$('od').close();$('ren').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('od').close()}};
+$('recut').onclick=$('auto').onclick=async()=>{halt();$('od').close();if(!await ask('Replace your edits and clip order on this video with fresh automatic cuts? You can undo this.','Auto cut')||!cur)return;
+  const v=cur;if(set.rep&&!v.fp&&v.lv){ /* added before Clip Desk could hear repeats */
+    toast('Listening for repeated words.');let inp;try{inp=await open(v);const at=await inp.getPrimaryAudioTrack();if(at)await hearAll(v,at)}catch(e){note('listen failed',e.message)}finally{inp?.dispose()}if(cur!==v)return}
+  change(()=>{trim=false;cur.segs=autoCut(cur);sel=0});
+  const c=cur.segs.filter(s=>!s.on),two=c.filter(s=>s.alt).length;if(two)return toast(`${two} repeated ${two>1?'parts':'part'} cut, ${fmt(cur.dur-kept(cur))} taken out in all. Tap an orange dot to compare the takes.`);toast(c.length?`${c.length} ${c.length>1?'pauses':'pause'} cut, ${fmt(cur.dur-kept(cur))} taken out.`:cur.segs[0].flag?cur.segs[0].flag+'.':'No pauses that long were found. Try Tight on the Videos page.')};
+$('swap').onclick=()=>{halt();change(()=>{sel=swapTake(cur.segs,sel)});toast('Switched to the other take. Press Play to hear it, or Undo to go back.')};
+$('flag').onclick=()=>{const S=cur.segs;if(S[sel].flag){delete S[sel].flag;saveMeta(cur)}for(let k=1;k<=S.length;k++){const i=(sel+k)%S.length;if(S[i].flag){pick(i);return}}paint()};
+$('approve').onclick=()=>{if(kept(cur)<.1)return toast('Everything is cut. Bring back at least one part first.');halt();for(const s of cur.segs)delete s.flag;if(cur.status!=='exported')cur.status='approved';saveMeta(cur);const n=vids.find(v=>v.status==='ready');draw();if(n)edit(n);else{shut();toast('All checked. Export when you are ready.')}};
+$('back').onclick=shut;
+const pick=i=>{if(i<0||i>=cur.segs.length)return;trim=false;halt();stopAt=null;show(i)};
+$('prev').onclick=()=>pick(sel-1);$('next').onclick=()=>pick(sel+1);
+$('zin').onclick=()=>{px=clampPx(px*1.6);paint()};$('zout').onclick=()=>{px=clampPx(px/1.6);paint()};
+/* whole video, or close up on the selected clip */
+$('fit').onclick=()=>{if(!fitted()){px=fitPx();paint();return}const s=cur.segs[sel];px=clampPx(Math.max(fitPx()*1.6,(wave.clientWidth-60)/Math.max(.3,s.b-s.a)));if(!going&&s.on){const l=lay()[sel];seekE((l.e0+l.e1)/2)}paint()};
+$('play').onclick=()=>{if(going)return halt();trim=false;raw=false;stopAt=null;const k=kept(cur);if(!k)return;seekE(pos>=k-.05?0:pos);start()};
+function wire(){
+  vid.onpause=()=>{note('paused',going?'unasked':'ok');
+    if(!vid.paused||fixing||vid.ended||!going)return; /* an old pause can arrive after a new start */
+    if(!again&&performance.now()-began<2000){again=true;return play()}
+    going=false;raw=false;label();paint()};
+  vid.onended=()=>{if(cur&&going&&stopAt==null&&!raw)hop();else if(cur&&going){stopAt=null;halt();paint()}};
+  vid.onerror=()=>{if(!cur||!vid.getAttribute('src'))return;const m=vid.error?.message||'error '+(vid.error?.code||'unknown');note('error',m);if(fail)fail(new Error(m));else rescue(m)};
+}
+wire();
+/* carry on into the next clip; false at the end */
+function hop(){
+  const S=cur.segs,n=S.findIndex((s,k)=>k>pi&&s.on);
+  if(n<0){halt();pos=kept(cur);paint();return false}
+  const join=near(S[pi].b,S[n].a);pi=sel=n;pos=lay()[n].e0;if(!join||vid.ended)jump(S[n].a);if(vid.paused)start();else seen={t:-1,at:performance.now()};return true;
+}
+function tick(){
+  if(!cur||!going)return;const now=performance.now();
+  if(Math.abs(vid.currentTime-seen.t)>.001){seen={t:vid.currentTime,at:now};if(now-began>4000)tries=0}
+  else if(now-seen.at>(vid.seeking||vid.readyState<3?6000:2500))return rescue('the picture stopped moving');
+  if(gainN&&mix.state!=='running'&&now-began>1500)return rescue('the sound did not start');
+  if(aim&&(now-aim.at>700||Math.abs(vid.currentTime-aim.t)<.6))aim=null;
+  if(!aim&&!vid.paused){
+    const t=vid.currentTime,s=cur.segs[pi];
+    if(stopAt!=null&&t>=stopAt-.01){stopAt=null;halt();paint();return}
+    if(!raw&&s){if(t>=s.b-.012){if(!hop())return}else{pos=lay()[pi].e0+Math.max(0,t-s.a);if(stopAt==null)sel=pi}}
+  }
+  paint();loop();
+}
+const probe=document.body.appendChild(el('i'));probe.hidden=true;
+const col=n=>(probe.style.color=`var(${n})`,getComputedStyle(probe).color);
+const HOT='#ff4f00',TOP=14,BW=68,GRIP=40;
+const box=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2));g.fill()};
+function paint(){
+  if(!cur)return;const S=cur.segs,s=S[sel],W=wave.clientWidth,H=wave.clientHeight,r=Math.min(3,devicePixelRatio||1),L=lay(),on=onIdx();
+  if(wave.width!==Math.round(W*r)||wave.height!==Math.round(H*r)){wave.width=Math.round(W*r);wave.height=Math.round(H*r)}
+  const ink=col('--ink'),panel=col('--panel'),soft=col('--soft'),bot=H-24,ch=bot-TOP,O=ox(),x=e=>O+e*px,ph=x(pos);
+  g.setTransform(r,0,0,r,0,0);g.fillStyle=col('--bg');g.fillRect(0,0,W,H);g.textBaseline='middle';
+  if(lift){ /* moving a clip: every clip becomes a same-size tile */
+    const rest=on.filter(i=>i!==lift.i),tile=(i,X,c,tc)=>{g.fillStyle=c;box(X,TOP,BW-4,ch,6);g.fillStyle=tc;g.textAlign='center';g.font='600 18px Geist,system-ui,sans-serif';g.fillText(on.indexOf(i)+1,X+BW/2-2,TOP+ch/2-9);g.font='13px Geist,system-ui,sans-serif';g.fillText((S[i].b-S[i].a).toFixed(1)+' s',X+BW/2-2,TOP+ch/2+12)};
+    rest.forEach((i,k)=>tile(i,(k>=lift.to?k+1:k)*BW-lift.sc,ink,panel));
+    g.strokeStyle=HOT;g.lineWidth=2;g.setLineDash([5,4]);g.strokeRect(lift.to*BW-lift.sc+1,TOP+1,BW-6,ch-2);g.setLineDash([]);
+    g.shadowColor='#0008';g.shadowBlur=12;tile(lift.i,lift.x-BW/2,HOT,'#0c0d0e');g.shadowBlur=0;
+    $('info').textContent=`Moving clip ${lift.from+1} to place ${lift.to+1}`;return;
+  }
+  const M=ch/2-6,mid=TOP+ch/2;g.textAlign='left';
+  on.forEach((i,k)=>{const q=S[i],l=L[i],a=x(l.e0)+1,b=x(l.e1)-1;if(b<0||a>W)return;
+    g.fillStyle=ink;box(a,TOP,Math.max(1,b-a),ch,5);
+    if(cur.lv){g.fillStyle=panel;g.globalAlpha=.8;for(let X=Math.max(a+2,0);X<Math.min(b-1,W);X+=3){const t=q.a+(X-a)/px,i0=Math.floor(t/HOP),i1=Math.max(i0+1,Math.floor((t+3/px)/HOP));let m=0;for(let j=i0;j<i1&&j<cur.lv.length;j++)m=Math.max(m,cur.lv[j]);const h=Math.max(1,M*Math.max(0,(m-25)/60));g.fillRect(X,mid-h,1.6,h*2)}g.globalAlpha=1}
+    if(b-a>34){const X=Math.max(a,0)+(i===sel&&a>-12?12:5),n=String(k+1);g.font='600 13px Geist,system-ui,sans-serif';g.fillStyle=ink;box(X-2,TOP+2,g.measureText(n).width+6,17,3);g.fillStyle=panel;g.fillText(n,X+1,TOP+11)}
+    if(q.flag){g.fillStyle=HOT;g.beginPath();g.arc(Math.max(a,0)+7,7,4.5,0,7);g.fill()}
+    if(i===sel){const big=trim&&b-a>=GRIP;g.fillStyle=HOT;if(big)for(const e of[a,b])box(e-7,TOP,14,ch,5);g.fillRect(a,TOP,b-a,3);g.fillRect(a,bot-3,b-a,3);if(big){g.fillStyle='#fff';for(const e of[a,b])g.fillRect(e-1,mid-9,2,18)}}
+  });
+  S.forEach((q,i)=>{if(q.on)return;const X=x(L[i].e0);if(X<-9||X>W+9)return;const me=i===sel; /* marker: something was cut at this join */
+    g.fillStyle=q.flag||me?HOT:soft;box(X-(me?8:5),H-18,me?16:10,me?16:10,me?8:5);if(me){g.fillStyle='#fff';box(X-3,H-13,6,6,3)}});
+  g.fillStyle=HOT;g.fillRect(ph-1,0,2,bot);g.beginPath();g.moveTo(ph-7,0);g.lineTo(ph+7,0);g.lineTo(ph,9);g.fill();
+  $('fit').textContent=fitted()?'Clip':'All';$('fit').ariaLabel=fitted()?'Zoom to the selected clip':'Show the whole video';
+  $('clock').textContent=`${fmt(pos)} / ${fmt(kept(cur))}`;const k=on.indexOf(sel),len=(s.b-s.a).toFixed(1);
+  $('info').textContent=(s.on?`${trim?'Trimming clip':'Clip'} ${k+1} of ${on.length}, ${len} s`:`Cut out here, ${len} s`)+(s.flag?'. '+s.flag:'');
+  {const t=trim&&s.on;$('onTools').hidden=!t;$('mv').hidden=t}$('mvL').hidden=$('mvR').hidden=!s.on;$('swap').hidden=s.on||!s.alt;$('vol').textContent=`Volume ${Math.round((cur.gain||1)*100)}%`;
+  $('mvL').disabled=k<1;$('mvR').disabled=k<0||k===on.length-1;
+  $('toggle').textContent=s.on?'Cut this':'Bring back';$('toggle').className=s.on?'':'main';
+  vid.classList.toggle('flip',!!cur.flip);$('flip').className=cur.flip?'main':'';$('flip').setAttribute('aria-pressed',!!cur.flip);
+  const f=flags(cur);$('flag').disabled=!f;$('flag').textContent=s.flag?'Looks right':f?`Next of ${f} to check`:'Nothing flagged';
+  $('undo').disabled=!cur.undo.length;$('redo').disabled=!cur.redo.length;
+}
+/* timeline touch: swipe scrolls, tap selects, orange handles trim, press and hold picks a clip up */
+for(const n of['touchstart','contextmenu','selectstart'])wave.addEventListener(n,e=>e.preventDefault(),{passive:false});
+const eAt=X=>(X-ox())/px,local=e=>{const b=wave.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+const clipAt=e=>lay().find(l=>cur.segs[l.i].on&&e>=l.e0&&e<l.e1)?.i;
+function liftClip(){
+  const i=clipAt(eAt(drag.x)),on=onIdx();if(i==null)return;if(on.length<2)return toast('There is only one clip. Split it first to move a piece.');
+  const from=on.indexOf(i);trim=false;sel=i;lift={i,from,to:from,x:drag.x,sc:from*BW+BW/2-drag.x};try{navigator.vibrate?.(15)}catch{}paint();requestAnimationFrame(glide);
+}
+function place(){const n=onIdx().length;lift.to=Math.max(0,Math.min(n-1,Math.floor((lift.x+lift.sc)/BW)))}
+function glide(){if(!lift||!cur)return;const W=wave.clientWidth,n=onIdx().length*BW,d=lift.x<44?-6:lift.x>W-44?6:0;
+  if(d&&lift.moved){lift.sc=Math.max(Math.min(0,n-W)-60,Math.min(Math.max(0,n-W)+60,lift.sc+d));place();paint()}requestAnimationFrame(glide)}
+wave.onpointerdown=e=>{
+  if(pts.size>1)return;const[X,Y]=local(e);pts.set(e.pointerId,X);wave.setPointerCapture(e.pointerId);halt();stopAt=null;
+  if(pts.size===2){ /* second finger: drop whatever the first one began and zoom instead */
+    if(drag){clearTimeout(drag.t);if(drag.side&&drag.moved){cur.segs=JSON.parse(drag.before);sel=drag.sel}else if(drag.moved)pos=drag.pos}drag=lift=hold=null;
+    const[a,b]=pts.values();pinch={d:Math.max(20,Math.abs(a-b)),px,pos,e:eAt((a+b)/2)};paint();return}
+  const s=cur.segs[sel],l=lay()[sel],E=eAt(X),w=20/px,ds=Math.abs(E-l.e0),de=Math.abs(E-l.e1),low=Y>wave.clientHeight-24,grip=(l.e1-l.e0)*px>=GRIP;
+  drag={x:X,low,pos,ox:ox(),moved:false,side:trim&&s.on&&grip&&!low&&Math.min(ds,de)<w?(ds<=de&&!(E>l.e1)?'s':'e'):null,before:JSON.stringify(cur.segs),sel};
+  if(!drag.side&&!low)drag.t=setTimeout(()=>{if(drag&&!drag.moved)liftClip()},380);
+};
+function zoomAt(q,ratio,mid){px=clampPx(q.px*ratio);seekE(q.e-(mid-wave.clientWidth/2)/px)}
+wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;const[X]=local(e);pts.set(e.pointerId,X);
+  if(pinch){if(pts.size<2)return;const[a,b]=pts.values();zoomAt(pinch,Math.max(20,Math.abs(a-b))/pinch.d,(a+b)/2);return}
+  if(!drag)return;const dx=X-drag.x;
+  if(lift){if(Math.abs(dx)>4)lift.moved=true;lift.x=X;place();paint();return}
+  if(!drag.moved&&Math.abs(dx)<6)return;drag.moved=true;clearTimeout(drag.t);
+  if(drag.side){cur.segs=JSON.parse(drag.before);const s=cur.segs[drag.sel];drag.at=(drag.side==='s'?s.a:s.b)+dx/px;sel=edge(drag.sel,drag.side,drag.at);const n=cur.segs[sel],l=lay()[sel];
+    /* keep the strip still so the handle stays under the finger */
+    hold=drag.side==='s'?drag.ox+(lay0(drag)-l.e1)*px:drag.ox;pos=drag.side==='s'?l.e0:l.e1;jump(drag.side==='s'?n.a:Math.max(n.a,n.b-.04));paint()}
+  else seekE(drag.pos-dx/px)};
+const lay0=d=>{let e=0;const S=JSON.parse(d.before);for(let i=0;i<=d.sel;i++)if(S[i].on)e+=S[i].b-S[i].a;return e};
+wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;if(!trim)sel=at(pos)?.i??sel;paint()}return}hold=null;const d=drag,f=lift;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);const[X]=local(e);
+  if(f){if(f.to!==f.from)moveTo(f.i,f.to);else show(f.i);return}
+  if(!d.moved){
+    const L=lay();let m=null,best=16;if(d.low)L.forEach(l=>{if(cur.segs[l.i].on)return;const q=Math.abs(ox()+l.e0*px-X);if(q<best){best=q;m=l.i}});
+    if(m!=null){trim=false;return show(m)}const E=eAt(X),i=clipAt(E);if(i==null){trim=false;paint();return}
+    trim=!(trim&&sel===i);sel=i;if(trim&&(cur.segs[i].b-cur.segs[i].a)*px<GRIP)toast('Zoom in on this clip to trim it.');seekE(E);return}
+  if(d.side){ /* settle on the quietest moment close to where the finger let go */
+    let t=d.at;if(cur.lv){const c=Math.round(t/HOP);let best=1e9;for(let i=c-8;i<=c+8;i++)if(i>=0&&i<cur.lv.length){const q=cur.lv[i]+Math.abs(i-c)*.4;if(q<best){best=q;t=i*HOP}}}
+    cur.segs=JSON.parse(d.before);sel=d.sel;if(change(()=>{sel=edge(d.sel,d.side,t)}))hearEdge(d.side);else show(sel)}
+  else{if(!trim)sel=at(pos)?.i??sel;paint()}};
+/* trackpad: pinch zooms, two-finger swipe scrolls */
+wave.addEventListener('wheel',e=>{if(!cur)return;e.preventDefault();halt();const[X]=local(e);if(e.ctrlKey||e.metaKey)zoomAt({px,pos,e:eAt(X)},Math.exp(-e.deltaY*.01),X);else seekE(pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/px);if(!trim)sel=at(pos)?.i??sel;paint()},{passive:false});
+wave.onpointercancel=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size)pinch=null;return}hold=null;const d=drag;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);if(d.side){cur.segs=JSON.parse(d.before);sel=d.sel;show(sel)}else paint()};
+addEventListener('keydown',e=>{if(!cur||$('ask').open||$('od').open||$('vd').open||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();halt();trim=false;seekE(pos+(e.key==='ArrowLeft'?-.1:.1));sel=at(pos)?.i??sel;paint()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+  else if(e.key==='Escape')shut()});
+const ro=new ResizeObserver(()=>paint());ro.observe(wave);
+
+
+/* ---------- filming ---------- */
+const FQ={1080:{w:1920,h:1080,rate:20e6,name:'1080p'},2160:{w:3840,h:2160,rate:45e6,name:'4K'}};
+let film=null,camT=0;const pend=[]; /* finished while filming: put together once the camera is closed, so recording never stutters */
+const cv=$('cv'),rv=$('rv'),saveSet=()=>{try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}};
+const camSay=(t,why='')=>{$('camMsgT').textContent=t;$('camWhy').textContent=why&&`Code: ${why}, ${whereAmI()}`;$('camMsg').hidden=!t};
+/* where the page is open, for the small code on the error screen */
+const whereAmI=()=>{const u=navigator.userAgent,v=/Version\/([\d.]+)/.exec(u)?.[1];return matchMedia('(display-mode: standalone)').matches||navigator.standalone?'installed app':v&&/Safari\//.test(u)?'Safari '+v:/Chrome\/|CriOS\//.test(u)?'Chrome':'inside an app'};
+const takeLen=v=>v.takes.reduce((n,t)=>n+t.dur,0);
+async function camStop(){const s=film?.stream;if(film)film.stream=null;s?.getTracks().forEach(t=>{t.onended=null;t.stop()});cv.srcObject=null}
+async function camStart(){
+  const f=film;await camStop();camSay('Starting the camera');f.ready=false;camDraw();const q=FQ[set.camQ]||FQ[1080];
+  /* some apps never answer the camera request, so do not wait forever */
+  f.dead=false;clearTimeout(f.slow);f.slow=setTimeout(()=>{if(film!==f||f.ready||f.dead)return;note('camera slow');f.dead=true;camSay('The camera has not started. If you are asked for permission, tap Allow. Otherwise tap Film with phone camera below.','no answer');camDraw()},8000);
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){f.dead=true;camSay('The live camera is not available in this app. Tap Film with phone camera below.','no camera access');camDraw();return}
+  if(!set.camOk){set.camAsk=true;saveSet()}
+  try{
+    /* always ask for the wide size: an iPhone turns it upright by itself, and asking for a tall one gives a worse picture */
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:set.camF},width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(film!==f){s.getTracks().forEach(t=>t.stop());return}
+    f.stream=s;cv.srcObject=s;await new Promise(r=>{if(cv.videoWidth)r();else{cv.onloadedmetadata=r;setTimeout(r,4000)}});await cv.play().catch(()=>{});
+    if(film!==f)return;cv.classList.toggle('flip',set.camF==='user');
+    const t=s.getVideoTracks()[0],g=t.getSettings?.()||{};note('camera',set.camF,'asked',q.w+'x'+q.h,'shows',cv.videoWidth+'x'+cv.videoHeight,'track',g.width+'x'+g.height,g.frameRate);
+    for(const k of s.getTracks())k.onended=()=>{if(film!==f)return;recStop();camSay('The camera or microphone was turned off. Tap Restart camera.');f.ready=false;f.dead=true;camDraw()};
+    f.dead=false;f.ready=true;camSay('');if(!set.camOk){set.camOk=true;saveSet()}
+  }catch(e){
+    note('camera failed',e.name,e.message);if(film!==f)return;f.dead=true;f.no=true;
+    camSay(e.name==='NotAllowedError'?'Clip Desk needs your permission for the camera and microphone. If you just tapped Allow, tap Restart camera. If this keeps showing, tap Film with phone camera below.'
+      :e.name==='NotFoundError'?'No camera or microphone was found on this device.':e.name==='NotReadableError'?'Another app is using the camera. Close it, then tap Restart camera.':'The camera did not start: '+(e.message||e.name),e.name);
+  }
+  camDraw();
+}
+function camDraw(){
+  if(!film)return;const v=film.v,n=v.takes.length,rec=!!film.rec,k=film.look,busy=film.saving;
+  $('camName').textContent=rec?'Recording':v.name;$('camTime').textContent=rec?fmt((performance.now()-film.t0)/1000):n?`${n} clip${n>1?'s':''}, ${fmt(takeLen(v))}`:'';$('camTime').classList.toggle('live',rec);
+  $('camLines').replaceChildren(...v.takes.map((t,i)=>{const b=btn('','',()=>look(i),`Review clip ${i+1}, ${fmt(t.dur)}`);b.style.flexGrow=Math.max(.6,t.dur);b.className=k===i?'on':'';b.disabled=rec||busy;return b}));
+  const seen=k!=null;$('camLook').hidden=!seen;$('camLive').hidden=seen;rv.hidden=!seen;
+  if(seen)$('camLookT').textContent=`Clip ${k+1} of ${n}, ${fmt(v.takes[k].dur)}`;
+  $('rec').disabled=!rec&&(!film.ready||busy);$('rec').className=rec?'on':'';$('rec').setAttribute('aria-label',rec?'Stop recording':'Record');
+  $('camFlip').style.visibility=$('camQ').style.visibility=rec?'hidden':'visible'; /* keep the space, so the picture does not move when recording starts */$('camFlip').textContent=film.dead?'Restart camera':set.camF==='user'?'Back camera':'Front camera';
+  const w=cv.videoWidth,h=cv.videoHeight;$('camQ').textContent=film.ready&&w?`${Math.min(w,h)>=2160?'4K':Math.min(w,h)+'p'} picture`:FQ[set.camQ].name;
+  $('camNext').hidden=$('camDone').hidden=rec||!n;$('camNext').disabled=$('camDone').disabled=busy;$('camX').disabled=rec||busy;
+  $('camOwn').hidden=!film.dead||rec||busy;$('camFile').setAttribute('capture',set.camF);
+  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':n?'Record more, or tap a line above to check a clip.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
+}
+/* small grey picture used to tell which way up a recording is */
+function thumb(src,w,h,rot){const N=24,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.translate(N/2,N/2);g.rotate(rot*Math.PI/180);g.drawImage(src,-N/2,-N/2,N,N);const d=g.getImageData(0,0,N,N).data,o=[];for(let i=0;i<d.length;i+=4)o.push(d[i]*.3+d[i+1]*.6+d[i+2]*.1);const m=o.reduce((a,b)=>a+b)/o.length;return o.map(x=>x-m)}
+const unlike=(a,b)=>a.reduce((n,x,i)=>n+Math.abs(x-b[i]),0);
+function recType(){return['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||''}
+function recStart(){
+  const f=film;if(!f?.ready||f.rec||f.saving)return;const q=FQ[set.camQ],mimeType=recType(),chunks=[];let r;
+  try{r=new MediaRecorder(f.stream,{...(mimeType&&{mimeType}),videoBitsPerSecond:Math.min(cv.videoWidth,cv.videoHeight)>1100?q.rate:Math.min(q.rate,20e6),audioBitsPerSecond:192000});
+    r.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+    const up={w:cv.videoWidth,h:cv.videoHeight,pic:null};try{up.pic=thumb(cv,0,0,0)}catch{}
+    r.onerror=e=>{note('record error',e.error?.name);recStop()};
+    r.onstop=()=>recSave(f,new Blob(chunks,{type:(r.mimeType||mimeType||'video/mp4').split(';')[0]}),up);
+    r.start(1000);
+  }catch(e){note('record failed',e.name,e.message);return toast('Recording did not start. Tap Restart camera and try again.')}
+  f.rec=r;f.t0=performance.now();clearInterval(camT);camT=setInterval(camDraw,250);
+  navigator.wakeLock?.request('screen').then(l=>{if(f.rec===r)f.lock=l;else l.release()}).catch(()=>{});camDraw();
+}
+function recStop(){const f=film,r=f?.rec;if(!r)return;clearInterval(camT);f.rec=null;f.saving=true;f.lock?.release().catch(()=>{});f.lock=null;try{if(r.state!=='inactive')r.stop()}catch{}camDraw()}
+async function recSave(f,blob,up){
+  const v=f.v;f.saving=true;f.rec=null;clearInterval(camT);camDraw();
+  try{
+    if(!blob.size)throw new Error('nothing was recorded');
+    let t={type:blob.type},b=blob;
+    try{const x=await joinTakes([blob],up);b=x.blob;Object.assign(t,x.info)}catch(e){note('tidy failed',e.name,e.message);t.dur=(await clipLen(blob))||1}
+    if(t.dur<.3){toast('That clip was too short to keep.');return}
+    t.id=(v.takeN=(v.takeN||0)+1);t.size=b.size;t.type=b.type;note('clip',t.dur.toFixed(1)+'s',(t.w||0)+'x'+(t.h||0),(b.size*8/t.dur/1e6).toFixed(1)+'Mbps','turned',t.turned||0,t.codec||'');
+    if(!vids.includes(v)){vids.push(v);navigator.storage?.persist?.().catch(()=>{})}
+    v.takes.push(t);(v.live??=new Map()).set(t.id,b);
+    try{if(!fdb)throw new Error('no storage');let n=0;for(let o=0;o<b.size;o+=PIECE){const a=await b.slice(o,o+PIECE).arrayBuffer();await ftx('readwrite',s=>s.put(a,pk(v.id,'t'+t.id,n)));n++}t.n=n;v.live.delete(t.id)}
+    catch(e){note('clip not stored',e.name);toast('This clip could not be saved on this device. Finish the video before you close the page. Storage may be low.')}
+    await saveMeta(v);
+  }catch(e){note('clip lost',e.name,e.message);toast('That clip did not record: '+e.message+'. Please film it again.')}
+  finally{f.saving=false;camDraw()}
+}
+const clipLen=async b=>{const M=await lib(),i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(b)});try{return await i.computeDuration()}finally{i.dispose()}};
+async function takeBlob(v,t,live){
+  const b=live?.get(t.id);if(b)return b;if(!t.n||!fdb)throw new Error('a clip is missing');const a=[];
+  for(let i=0;i<t.n;i++){const p=await ftx('readonly',s=>s.get(pk(v.id,'t'+t.id,i)));if(!p)throw new Error('a clip is missing');a.push(new Blob([p]))}
+  return new Blob(a,{type:t.type});
+}
+/* collects a file in pieces so a long recording is never held in one block of memory */
+function gather(M){
+  const parts=[],late=[];let size=0;
+  const w=new WritableStream({write({data,position:p}){const d=data.slice();if(p===size){parts.push(parts.length?new Blob([d]):d);size+=d.length}else if(p+d.length<=size)late.push([p,d]);else throw new Error('file out of order')}});
+  return{target:new M.StreamTarget(w,{chunked:true,chunkSize:PIECE}),async blob(){let b=new Blob(parts,{type:'video/mp4'});for(const[p,d]of late)b=new Blob([b.slice(0,p),d,b.slice(p+d.length)],{type:'video/mp4'});return b}};
+}
+/* put clips end to end. The picture and sound are copied as they are, so nothing is lost; only clips that do not match each other are made again */
+async function joinTakes(blobs,up){
+  const M=await lib(),ins=blobs.map(b=>new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(b)}));let out;
+  try{
+    const P=[];for(const i of ins){const v=await i.getPrimaryVideoTrack(),a=await i.getPrimaryAudioTrack();if(!v)throw new Error('no picture in the recording');
+      const t0=Math.min(await v.getFirstTimestamp(),a?await a.getFirstTimestamp():1e9);P.push({v,a,t0,len:Math.max(await v.computeDuration(),a?await a.computeDuration():0)-t0,vc:await v.getDecoderConfig(),ac:a?await a.getDecoderConfig():null})}
+    let rot=P[0].v.rotation,turned=0;
+    if(up?.w&&(up.w<up.h)!==(P[0].v.displayWidth<P[0].v.displayHeight)){ /* saved sideways: turn it the way it looked on screen */
+      let best=90;try{const c=await new M.CanvasSink(P[0].v,{poolSize:1}).getCanvas(await P[0].v.getFirstTimestamp());if(c&&up.pic)best=[90,270].sort((x,y)=>unlike(up.pic,thumb(c.canvas,0,0,x))-unlike(up.pic,thumb(c.canvas,0,0,y)))[0]}catch(e){note('turn check',e.message)}
+      turned=best;rot=(rot+best)%360}
+    const bytes=d=>d?[...new Uint8Array(d.buffer||d,d.byteOffset||0,d.byteLength)].join():'',sig=p=>[p.vc?.codec,p.v.codedWidth,p.v.codedHeight,p.v.rotation,bytes(p.vc?.description),p.a?.codec,p.ac?.sampleRate,p.ac?.numberOfChannels,bytes(p.ac?.description)].join('|');
+    const same=P.every(p=>sig(p)===sig(P[0])),G=gather(M);let off=0;const joins=[];
+    out=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:G.target});
+    if(same){
+      const vs=new M.EncodedVideoPacketSource(P[0].v.codec),as=P[0].a&&new M.EncodedAudioPacketSource(P[0].a.codec);out.addVideoTrack(vs,{rotation:rot});if(as)out.addAudioTrack(as);await out.start();
+      for(const p of P){const put=async(track,src,cfg)=>{for await(const k of new M.EncodedPacketSink(track).packets())await src.add(k.clone({timestamp:Math.max(0,k.timestamp-p.t0+off)}),{decoderConfig:cfg})};
+        await Promise.all([put(p.v,vs,p.vc),as&&put(p.a,as,p.ac)]);off+=p.len;joins.push(off)}
+    }else{
+      note('clips differ, making again');const top=P.reduce((a,b)=>b.v.displayWidth*b.v.displayHeight>a.v.displayWidth*a.v.displayHeight?b:a).v,W=top.displayWidth,H=top.displayHeight,sr=P.find(p=>p.a)?.a.sampleRate||48000,br=Math.min(W,H)>1100?45e6:20e6;
+      const vc=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9'],{width:W,height:H,bitrate:br}),ac=await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:1,sampleRate:sr,bitrate:192000});if(!vc||!ac)throw new Error('this browser cannot join these clips');
+      const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{alpha:false}),vs=new M.CanvasSource(c,{codec:vc,bitrate:br,keyFrameInterval:2}),as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addVideoTrack(vs);out.addAudioTrack(as);await out.start();
+      for(const p of P){
+        const n=Math.round(p.len*sr),buf=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:sr});
+        if(p.a){const oc=new OfflineAudioContext(1,n,sr);for await(const{buffer:b,timestamp:t}of new M.AudioBufferSink(p.a).buffers()){const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start(Math.max(0,t-p.t0))}buf.copyToChannel((await oc.startRendering()).getChannelData(0),0)}
+        await as.add(buf);
+        for await(const x of new M.CanvasSink(p.v,{width:W,height:H,fit:'cover',poolSize:2}).canvases()){g.drawImage(x.canvas,0,0);await vs.add(off+Math.max(0,x.timestamp-p.t0),x.duration)}
+        off+=n/sr;joins.push(off)}
+    }
+    await out.finalize();const tall=turned?[P[0].v.displayHeight,P[0].v.displayWidth]:[P[0].v.displayWidth,P[0].v.displayHeight];
+    return{blob:await G.blob(),joins:joins.slice(0,-1),info:{dur:off,w:tall[0],h:tall[1],codec:P[0].v.codec,turned}};
+  }catch(e){try{await out?.cancel()}catch{}throw e}finally{ins.forEach(i=>i.dispose())}
+}
+let lookUrl='';
+function lookEnd(){rv.pause();rv.removeAttribute('src');rv.load();URL.revokeObjectURL(lookUrl);lookUrl='';if(film)film.look=null}
+async function look(i){
+  const f=film,v=f.v;if(f.rec||f.saving)return;lookEnd();f.look=i;camDraw();
+  try{const b=await takeBlob(v,v.takes[i],v.live);if(film!==f||f.look!==i)return;lookUrl=URL.createObjectURL(b);rv.src=lookUrl;await rv.play()}
+  catch(e){if(e.name!=='AbortError'){note('review',e.name,e.message);if(film===f&&f.look===i&&e.name!=='NotAllowedError')toast('This clip could not be played.')}}
+}
+rv.onclick=()=>rv.paused?rv.play().catch(()=>{}):rv.pause();
+$('camBack').onclick=()=>{lookEnd();camDraw()};
+$('camDel').onclick=async()=>{const f=film,v=f.v,i=f.look,t=v.takes[i];rv.pause();if(!await ask(`Delete clip ${i+1}? You cannot get it back.`,'Delete')||film!==f||v.takes[i]!==t)return;lookEnd();v.takes.splice(i,1);v.live?.delete(t.id);await delParts(v.id,'t'+t.id);if(v.takes.length)await saveMeta(v);else{await forget(v)}camDraw()};
+const newFilm=()=>({id:crypto.randomUUID(),name:niceName('00000000000000000000'),flip:false,filmed:true,status:'filming',at:Date.now(),takes:[]});
+function camOpen(v){
+  if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');
+  film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();camStart();$('camX').focus({preventScroll:true});
+}
+async function camClose(){if(film?.rec||film?.saving)return;lookEnd();await camStop();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v)}
+/* clips become one ordinary video, then the pauses are cut like any other */
+async function finish(v){
+  if(v.status!=='filming'||!v.takes.length)return;v.status='joining';v.err='';draw();
+  try{
+    const bs=[];for(const t of v.takes)bs.push(await takeBlob(v,t,v.live));
+    const r=bs.length>1?await joinTakes(bs):{blob:bs[0],joins:[]};if(!vids.includes(v))return;
+    v.file=r.blob;v.joins=r.joins;await store(v);if(!vids.includes(v))return;
+    if(v.stored){const ids=v.takes.map(t=>t.id);v.takes=[];v.status='waiting';await saveMeta(v);for(const i of ids)await delParts(v.id,'t'+i)}else v.status='waiting';
+  }catch(e){note('join failed',e.name,e.message);v.status='filming';v.err='The clips could not be put together: '+e.message+'. They are still here.';saveMeta(v)}
+  draw();pump();
+}
+/* the phone's own camera hands back a finished video, which joins the others as a clip */
+$('camFile').onchange=e=>{const b=e.target.files[0],f=film;e.target.value='';if(b&&f&&!f.rec&&!f.saving)recSave(f,b)};
+$('film').onclick=()=>camOpen();$('camX').onclick=camClose;
+$('rec').onclick=()=>film.rec?recStop():recStart();
+$('camFlip').onclick=()=>{film.no=false;if(!film.dead){set.camF=set.camF==='user'?'environment':'user';saveSet()}camStart()};
+$('camQ').onclick=()=>{set.camQ=set.camQ===2160?1080:2160;saveSet();toast(set.camQ===2160?'Asking for 4K. Files are more than twice as big.':'Using 1080p, the size TikTok shows.');camStart()};
+$('camDone').onclick=async()=>{const{v}=film;if(v.takes.length)pend.push(v);camClose()};
+$('camNext').onclick=()=>{const{v}=film;lookEnd();const f=film={...film,look:null};pend.push(v);draw();f.v=newFilm();camDraw();toast(`${v.name} is done. Film the next one.`)};
+document.addEventListener('visibilitychange',()=>{if(!film)return;if(document.hidden)recStop();else if(!film.rec&&!film.no&&!film.saving&&(film.dead||film.stream?.getTracks().some(t=>t.readyState==='ended')))camStart();else cv.play().catch(()=>{})});
+const splitAt=(S,J)=>{for(const j of J||[]){const i=S.findIndex(s=>s.a+.05<j&&s.b-.05>j);if(i<0)continue;const s=S[i],n={...s,a:j};delete n.flag;s.b=j;S.splice(i+1,0,n)}return S};
+$('raw').onclick=async()=>{
+  const v=cur;$('od').close();if(!await ensure(v))return toast('The saved copy of this video is gone.');
+  try{await deliver([[v.file,fileName(v)+' original.'+(/webm/.test(v.file.type)?'webm':'mp4')]])}catch(e){saveSaid(e)}
+};
+
+if(set.camAsk&&!set.camOk){set.camAsk=false;saveSet();toast('If you just allowed the camera, tap Film a video again.')}
+showSet();draw();
+[db,fdb]=await Promise.all([openDb(),openFiles()]);const move=[];
+try{
+  const m=await tx('meta','readonly',s=>s.getAll())||[];const old=[];
+  for(const v of m){
+    if(v.status==='cutting')v.status='waiting';if(v.status==='exporting')v.status='queued';
+    if(v.status==='joining')v.status='filming';
+    if(v.status==='filming'){if(v.takes?.length)old.push(v);else forget(v);continue}
+    if(!v.stored){ /* saved by an earlier version: move it over if it can still be read */
+      const get=k=>tx('blob','readonly',s=>s.get(k)).catch(()=>null),f=await get(v.id),o=await get(v.id+':out');
+      if(await alive(f)){v.file=f;move.push(v)}
+      if(!v.outStored&&v.status==='exported'&&await alive(o))v.out=o;
+      if(!v.file&&v.status!=='missing'&&!v.out&&!v.outStored){v.back=/waiting|failed/.test(v.status)?(v.segs?'ready':'waiting'):v.status==='ready'||v.status==='exported'?'ready':'approved';v.status='missing';v.err='';saveMeta(v)}
+    }
+    if(v.status==='exported'&&!v.out&&!v.outStored)v.status='approved';
+    old.push(v)}
+  old.sort((x,y)=>(x.at||0)-(y.at||0));const now=vids;vids=[...old,...now];for(const v of old)if(/^[0-9a-f-]{16,}$/i.test(v.name)){v.name=niceName(v.name);saveMeta(v)}
+}catch(e){console.error(e)}
+draw();pump();
+for(const v of move){await store(v);if(v.out&&!v.outStored)await putParts(v,'out',v.out);if(v.stored)await keep('blob',s=>{s.delete(v.id);return s.delete(v.id+':out')})}
+for(const v of vids)if(v.status==='exported'&&!v.saved&&!v.out){v.out=await getParts(v,'out')}
+
+/* works with no internet once it has been opened: sw.js keeps a copy of the app itself, never your videos */
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('Clip Desk has been updated. Close it and open it again when you are done.')});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(e=>note('offline copy failed',e.message))}
+if(whereAmI()!=='installed app'){
+  const ios=/iPhone|iPad/.test(navigator.userAgent)||(handheld&&/Mac/.test(navigator.userAgent));
+  if(ios){$('instT').textContent='In Safari, tap Share, then Add to Home Screen, and leave Open as Web App on. Then open it from the new icon. Videos you add here do not move to the app.';$('inst').hidden=false}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('instT').textContent='It opens in its own window and works without internet.';$('inst').hidden=$('instGo').hidden=false;$('instGo').onclick=()=>e.prompt()});
+  addEventListener('appinstalled',()=>$('inst').hidden=true);
+}
+</script></body></html>
