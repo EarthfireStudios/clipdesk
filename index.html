@@ -107,6 +107,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 </style></head><body>
 <div class="shell">
 <header><h1>Clip Desk</h1></header>
+<div id="upd" class="note" hidden><b>A new version is ready.</b> Your videos and edits stay.<button id="updGo" class="go" style="width:100%;margin-top:10px">Update now</button></div>
 <div id="inst" class="note" hidden><b>Put Clip Desk on your device.</b> <span id="instT"></span><button id="instGo" class="main" style="width:100%;margin-top:10px" hidden>Install Clip Desk</button></div>
 
 <main id="pVideos">
@@ -1115,7 +1116,10 @@ for(const v of move){await store(v);if(v.out&&!v.outStored)await putParts(v,'out
 for(const v of vids)if(v.status==='exported'&&!v.saved&&!v.out){v.out=await getParts(v,'out')}
 
 /* works with no internet once it has been opened: sw.js keeps a copy of the app itself, never your videos */
-if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('Clip Desk has been updated. Close it and open it again when you are done.')});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(e=>note('offline copy failed',e.message))}
+if('serviceWorker'in navigator){let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false;had=true});
+  $('updGo').onclick=()=>{if(busy||vids.some(v=>v.storing||v.status==='joining'))return toast('Still working on a video. Try again when it is done.');location.reload()};
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(e=>note('offline copy failed',e.message))}
 if(whereAmI()!=='installed app'){
   const ios=/iPhone|iPad/.test(navigator.userAgent)||(handheld&&/Mac/.test(navigator.userAgent));
   if(ios){$('instT').textContent='In Safari, tap Share, then Add to Home Screen, and leave Open as Web App on. Then open it from the new icon. Videos you add here do not move to the app.';$('inst').hidden=false}
