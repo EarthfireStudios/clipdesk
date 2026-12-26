@@ -143,7 +143,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
   <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">10</b></div>
+  <div class="field"><span>Version</span><b id="ver">11</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -183,7 +183,7 @@ dialog .row button{background:var(--bg)}dialog .row .main{background:var(--solid
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="10"</script>
+<script>window.VER="11"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -584,6 +584,7 @@ const jump=t=>{if(Math.abs(vid.currentTime-t)<.015)return;aim={t,at:performance.
 const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen';$('voHear').textContent=going?'Stop':'Listen'};
 const halt=()=>{going=false;raw=false;stopE=null;voQuiet();ownStop();vid.pause();label()};
 /* the preview only goes through the sound mixer when a video is not at its original volume */
+let ear=null,loudOut=0,mixAt=null;const earD=new Float32Array(1024);
 let mix=null,gainN=null,limit=null,noMix=false;
 /* The video's own sound, played by the app instead of by the video. An iPhone that sends a video through the mixer loses step at every jump,
    so the sound is read from the file and lined up with the picture that is really on screen, again after each jump */
@@ -628,8 +629,10 @@ function sound(){
   if(rec)return;const v=cur?.gain||1,has=vos().length>0;session('playback');const mine=!!own&&!own.bad&&!noMix&&(!gainN||gainN.own);vid.muted=mine&&(v!==1||has||!!gainN)||noMix&&has&&duckOf(cur)<.5;
   if(!mix&&v===1&&!has)return;
   try{ /* all in one go inside the tap, before the video starts, so nothing is rewired while it plays */
+    if(mix&&(mix.state==='closed'||mix.state==='interrupted')&&(!gainN||gainN.own)){note('mixer replaced',mix.state);voQuiet();ownStop();mix.onstatechange=null;mix.close().catch(()=>{});mix=gainN=limit=null}
     if(!mix){mix=new AudioContext();mix.onstatechange=()=>{note('sound',mix.state);if(going&&!rec&&(gainN||vos().length)&&mix.state!=='running')mix.resume().catch(()=>{})};
-      limit=mix.createDynamicsCompressor();limit.threshold.value=-4;limit.ratio.value=20;limit.knee.value=2;limit.attack.value=.002;limit.release.value=.12;limit.connect(mix.destination)}
+      limit=mix.createDynamicsCompressor();limit.threshold.value=-4;limit.ratio.value=20;limit.knee.value=2;limit.attack.value=.002;limit.release.value=.12;limit.connect(mix.destination);ear=mix.createAnalyser();ear.fftSize=1024;limit.connect(ear);loudOut=0}
+    mixAt=[mix.currentTime,performance.now()];
     if(mix.state!=='running')mix.resume().catch(()=>{});
     if(!gainN&&!noMix&&(v!==1||has)){gainN=mix.createGain();gainN.own=mine;if(!mine)mix.createMediaElementSource(vid).connect(gainN);gainN.connect(limit)}
     if(gainN){const t=v*(voActive()?duckOf(cur):1);gainN.to=t;gainN.gain.cancelScheduledValues(0);gainN.gain.value=t}
@@ -640,6 +643,10 @@ function play(){
     if(e.name==='NotAllowedError'){halt();return toast('Ready. Press Play once more.')}rescue(e.message||e.name)});
 }
 function start(){sound();going=true;frame.n=0;again=false;began=performance.now();seen={t:-1,at:began};label();note('start',state());play();loop()}
+let away=false;
+function left(){away=true;if(!rec&&going){halt();paint()}}
+function back(){if(!away||document.hidden)return;away=false;if(rec||film)return;note('back in the app',mix?.state||'no mixer');halt();freshPlayer();if(cur){session('playback');paint()}}
+document.addEventListener('visibilitychange',()=>document.hidden?left():back());addEventListener('pageshow',e=>{if(e.persisted)away=true;back()});
 let raf=0;const loop=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
 /* playback broke. First a brand new player with plain sound, then a copy of the video held in memory, then say why */
 async function rescue(why){
@@ -776,7 +783,7 @@ async function edit(v){
   const i=f>=0?f:Math.max(0,v.segs.findIndex(s=>s.on));vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
 }
 const shutIf=()=>{if(cur)shut()};
-function shut(){if(rec)voStop();halt();ownShut();session('auto');vbuf.clear();vid.removeAttribute('src');vid.load();cur=null;lift=drag=null;$('ed').hidden=true;draw()}
+function shut(){if(rec)voStop();halt();ownShut();vbuf.clear();cur=null;freshPlayer();session('playback');lift=drag=null;$('ed').hidden=true;draw()}
 function change(fn){
   const before=snap();fn();if(snap()===before)return false;
   cur.undo.push(before);if(cur.undo.length>60)cur.undo.shift();cur.redo=[];touched();return true;
@@ -851,7 +858,7 @@ $('fit').onclick=()=>{if(!fitted()){px=fitPx();paint();return}const s=cur.segs[s
 $('play').onclick=()=>{if(going)return halt();trim=false;raw=false;stopAt=null;const k=kept(cur);if(!k)return;seekE(pos>=k-.05?0:pos);start()};
 /* how far the picture trails the sound's clock while playing, for the report */
 let slip=[];
-function slipNote(){if(slip.length>5){const a=slip.map(x=>x*1000).sort((x,y)=>x-y);note('picture behind clock, ms: usual',a[a.length>>1].toFixed(0),'most',a.at(-1).toFixed(0),'least',a[0].toFixed(0),'jumps put right',own?.fixes??'-','own sound',!!gainN?.own,'mixer',mix?`${mix.sampleRate} ${((mix.baseLatency||0)*1000).toFixed(0)}+${((mix.outputLatency||0)*1000).toFixed(0)}`:'none')}slip=[]}
+function slipNote(){if(slip.length>5){const a=slip.map(x=>x*1000).sort((x,y)=>x-y);note('picture behind clock, ms: usual',a[a.length>>1].toFixed(0),'most',a.at(-1).toFixed(0),'least',a[0].toFixed(0),'jumps put right',own?.fixes??'-','own sound',!!gainN?.own,'loudest sent out',loudOut.toFixed(2),'mixer ran',mix&&mixAt?`${(mix.currentTime-mixAt[0]).toFixed(1)}s of ${((performance.now()-mixAt[1])/1000).toFixed(1)}`:'-','video muted',vid.muted,'session',navigator.audioSession?.type,'mixer',mix?`${mix.sampleRate} ${((mix.baseLatency||0)*1000).toFixed(0)}+${((mix.outputLatency||0)*1000).toFixed(0)}`:'none')}slip=[];loudOut=0}
 function wire(){
   const me=vid;if(me.requestVideoFrameCallback){const f=(now,m)=>{if(vid!==me)return;if(!me.seeking&&!me.paused&&(!aim||Math.abs(m.mediaTime-aim.t)<.6)){if(m.mediaTime>frame.t||!frame.n)frame.n++;frame.t=m.mediaTime;frame.at=Math.max(now,m.expectedDisplayTime||0)}if(going&&!me.paused&&!me.seeking&&slip.length<4000)slip.push(me.currentTime-m.mediaTime);me.requestVideoFrameCallback(f)};me.requestVideoFrameCallback(f)}
   vid.onpause=()=>{slipNote();note('paused',going?'unasked':'ok');
@@ -885,6 +892,9 @@ function tick(){
     if(stopE!=null&&pos>=stopE-.02){halt();paint();return}
   }
   voSync();ownSync();
+  if(ear&&mix){ear.getFloatTimeDomainData(earD);for(let i=0;i<1024;i+=4){const x=Math.abs(earD[i]);if(x>loudOut)loudOut=x}
+    /* says it is running but its clock stands still */
+    if(gainN&&!rec&&now-began>900&&mix.state==='running'&&mixAt&&mix.currentTime-mixAt[0]<.05&&now-mixAt[1]>900){note('mixer clock stopped');return rescue('the sound did not start')}}
   paint();loop();
 }
 const probe=document.body.appendChild(el('i'));probe.hidden=true;
