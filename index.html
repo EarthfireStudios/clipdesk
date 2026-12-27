@@ -224,13 +224,13 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <div class="card"><div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
   <label class="check"><input id="tidyNew" type="checkbox"><span>After I save, ask if I want to free up space</span></label></div>
   <h3>Storage</h3>
-  <div class="card"><div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
+  <div class="card"><div class="field"><span>Drafts and clips</span><span id="useD" class="soft"></span></div><div class="field"><span>Finished videos</span><span id="useF" class="soft"></span></div><div class="field"><span>Total on this device</span><span id="used" class="soft">Unknown</span></div><p id="useW" class="soft small" hidden>Your device is still holding some space from things you deleted. It can take a while to let go of it.</p>
   <div class="bar"><button id="clean" style="width:100%">Remove videos already saved</button></div></div>
   <p class="soft small">Videos stay in this browser on this device and are not uploaded. Your browser can clear them, so keep your originals.</p>
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">42</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">43</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -283,7 +283,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="42"</script>
+<script>window.VER="43"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -717,7 +717,19 @@ async function forget(v){vids=vids.filter(x=>x!==v);
   for(const r of mixUse(v)){for(const[k]of GR)r.p[k]=r.p[k].filter(q=>q.v!==v.id);saveMix(r)}
   if(v.mix&&v.saved){const r=mixes.find(x=>x.id===v.mix.r);if(r){r.done=[...new Set([...r.done,v.mix.key])];r.skip=[...new Set([...r.skip,v.mix.key])];saveMix(r)}}
   await keep('meta',s=>s.delete(v.id));await keep('blob',s=>{s.delete(v.id);return s.delete(v.id+':out')});await delParts(v.id)}
-async function usage(){try{const e=await navigator.storage.estimate();$('used').textContent=(e.usage/1e9).toFixed(2)+' GB'}catch{}}
+const big=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>0&&n<1e6?'Under 1 MB':Math.round(n/1e6)+' MB';
+async function usage(){
+  let d=0,f=0;for(const v of vids){d+=(v.stored?.size||0)+(v.takes||[]).reduce((n,t)=>n+(t.size||0),0)+Object.values(v.pics||{}).reduce((n,m)=>n+(m?.size||0),0);f+=v.outStored?.size||0}
+  $('useD').textContent=big(d);$('useF').textContent=big(f);
+  try{const e=await navigator.storage.estimate();$('used').textContent=big(e.usage);$('useW').hidden=e.usage-d-f<1e8}catch{}}
+/* Pieces of video that belong to nothing, left when the app was closed at the wrong moment. Only pieces that were there before this start are looked at,
+   only when every video on record was read, and never while a second window is open. */
+async function sweep(keys,blobs){
+  const mineIs=k=>{const[id,kind]=k.split('|'),v=film?.v.id===id?film.v:vids.find(x=>x.id===id);if(!v)return false;if(film?.v===v||v.storing||v===cur||/missing|joining/.test(v.status))return true;
+    if(/^t\d+$/.test(kind))return(v.takes||[]).some(t=>'t'+t.id===kind);if(kind==='out')return!!(v.outStored||v.out||/exporting|queued/.test(v.status));if(kind==='src'||/^s[a-z0-9]{6,}$/.test(kind))return!v.stored||(v.stored.k||'src')===kind;return true};
+  let n=0,size=0;for(const k of keys){if(typeof k!=='string'||mineIs(k))continue;try{const b=await ftx('readonly',s=>s.get(k));if(mineIs(k))continue;await ftx('readwrite',s=>s.delete(k));n++;size+=b?.byteLength||0}catch(e){note('sweep',e.name)}}
+  for(const k of blobs)if(!vids.some(v=>v.id===String(k).replace(/:out$/,'')))await tx('blob','readwrite',s=>s.delete(k)).catch(()=>{});
+  note('swept',n,'of',keys.length,'pieces',big(size));if(size>=1e6)toast(`Cleaned up ${big(size)} left over from things you deleted.`);if(!$('pSet').hidden)usage()}
 
 /* phones and tablets: hand the files to the share sheet, which has Save Video, Files and Google Drive. Computers: download */
 const handheld=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -758,7 +770,7 @@ $('refind').onchange=async e=>{
   }catch(x){note('refind failed',x.message);toast('That file could not be read. Try choosing it again.')}
 };
 $('expAll').onclick=()=>exportNow(vids.filter(v=>mine(v)&&v.status==='approved'));
-$('clean').onclick=async()=>{const s=vids.filter(v=>v.saved&&v.status==='exported'&&!mixUse(v).length);if(!s.length)return toast('Nothing has been saved yet.');if(await ask(`Remove ${s.length} saved ${s.length>1?'videos':'video'} and the edits from this page?`,'Remove')){for(const v of s)await forget(v);draw()}};
+$('clean').onclick=async()=>{const s=vids.filter(v=>v.saved&&v.status==='exported'&&!mixUse(v).length);if(!s.length)return toast('Nothing to remove. This only clears finished videos that you already saved.');if(await ask(`Remove ${s.length} saved ${s.length>1?'videos':'video'} and the edits from this page?`,'Remove')){for(const v of s)await forget(v);draw()}};
 function go(p){const was=picks;picks=null;for(const b of document.querySelectorAll('nav button')){const on=b.dataset.p===p;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('p'+b.dataset.p).hidden=!on}if(p==='Set')usage();if(p==='Mix')drawMix();if(was)draw();else pickBar();scrollTo(0,0)}
 document.querySelector('nav').onclick=e=>e.target.dataset.p&&go(e.target.dataset.p);
 function showHues(){
@@ -1941,9 +1953,14 @@ try{
     if(v.status==='exported'&&!v.out&&!v.outStored)v.status='approved';
     old.push(v)}
   mixes.sort((x,y)=>x.at-y.at);old.sort((x,y)=>(x.at||0)-(y.at||0));const now=vids;vids=[...old,...now];for(const v of old)if(/^[0-9a-f-]{16,}$/i.test(v.name)){v.name=niceName(v.name);saveMeta(v)}
+  /* a clip added for a remix that never got there would be out of sight, so it goes with the drafts */
+  for(const v of old)if(v.part&&!v.to&&!mixUse(v).length){delete v.part;saveMeta(v)}
   loaded=true;
 }catch(e){console.error(e)}
 draw();pump();hello();
+if(loaded&&db&&fdb&&navigator.locks){
+  const keys=await ftx('readonly',s=>s.getAllKeys()).catch(()=>[]),blobs=await tx('blob','readonly',s=>s.getAllKeys()).catch(()=>[]);
+  navigator.locks.request('clip-desk',{ifAvailable:true},async l=>{if(l&&!move.length)await sweep(keys,blobs||[])}).catch(e=>note('sweep',e.name)).finally(()=>navigator.locks.request('clip-desk',{mode:'shared'},()=>new Promise(()=>{})).catch(()=>{}))}
 for(const v of move){await store(v);if(v.out&&!v.outStored)await putParts(v,'out',v.out);if(v.stored)await keep('blob',s=>{s.delete(v.id);return s.delete(v.id+':out')})}
 for(const v of vids)if(v.status==='exported'&&!v.saved&&!v.out&&!v.mix){v.out=await getParts(v,'out')}
 
