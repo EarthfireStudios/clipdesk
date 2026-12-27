@@ -204,12 +204,14 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <div class="card"><label class="check"><input id="dotOnC" type="checkbox"><span id="dotOnT">Show Dot</span></label><div id="dotCard"><canvas class="dotc" id="dotSet" data-mood="hi" data-k="0.27" aria-hidden="true"></canvas><div><label for="dotNm">Name your mascot</label><input id="dotNm" class="nmIn" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="14" placeholder="Dot"></div></div></div>
   <h3>Filming</h3>
   <div class="card"><div class="field"><label for="camQ">Video quality</label><select id="camQ" aria-describedby="camQN"><option value="720">720p</option><option value="1080">1080p</option><option value="2160">4K</option></select><p id="camQN" class="soft small"></p></div><div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div>
-  <label class="check"><input id="mirNew" type="checkbox" aria-describedby="mirN"><span>Mirror the front camera</span></label></div>
-  <p class="soft small" id="mirN">On saves your video the way you see yourself while filming, so writing is backwards. Off saves it the way other people see you.</p>
-  <h3>New videos</h3>
-  <div class="card"><label class="check"><input id="flipNew" type="checkbox"><span>Flip videos so writing reads the right way</span></label>
-  <label class="check"><input id="loudNew" type="checkbox"><span>Make quiet videos louder</span></label></div>
-  <p class="soft small">These apply to videos you add from your photos or files. Louder also applies to videos you film.</p>
+  <label class="check"><input id="mirNew" type="checkbox" aria-describedby="mirN"><span>Mirror videos I film with the front camera</span></label></div>
+  <p class="soft small" id="mirN">Leave this off if you show products or labels, so writing reads the right way. On saves the video the way you see yourself while filming, with writing backwards.</p>
+  <h3>Videos you add</h3>
+  <div class="card"><label class="check"><input id="flipNew" type="checkbox" aria-describedby="flipN"><span>Flip videos I add</span></label></div>
+  <p class="soft small" id="flipN">For videos from your photos or files. Only turn this on if writing looks backwards in them.</p>
+  <h3>Sound</h3>
+  <div class="card"><label class="check"><input id="loudNew" type="checkbox" aria-describedby="loudN"><span>Make quiet videos louder</span></label></div>
+  <p class="soft small" id="loudN">For new videos, both the ones you film and the ones you add.</p>
   <h3>Auto cut</h3>
   <div class="card"><div class="field"><label for="autoNew">Auto cut new videos</label><select id="autoNew"><option value="off">Off</option><option value="long">Long only</option><option value="normal">Normal</option><option value="tight">Tight</option><option value="own" hidden>My settings</option></select></div><div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
   <div class="field"><label for="pad">Space left around your words</label><output id="padO"></output><input id="pad" type="range" min="0.02" max="0.3" step="0.02"></div>
@@ -226,7 +228,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">49</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">50</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -280,7 +282,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="49"</script>
+<script>window.VER="50"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
