@@ -56,7 +56,7 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 .note{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:15px}
 .field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
 .field input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:var(--hot)}
-.field select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px}
+.field p{grid-column:1/-1;margin:0}.field select{font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px}
 #cam{position:fixed;inset:0;background:#0c0d0e;color:#fff;z-index:6;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #cam button{background:#2b2e33;color:#fff}#cam .go{background:var(--hot);color:#0c0d0e}#cam p{margin:0;text-align:center}
 .ct{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 8px;font-variant-numeric:tabular-nums}.ct button{justify-self:start}#cam .ct button{background:transparent}#camTime{justify-self:end;padding-right:8px;font-size:15px}#camTime.live::before{content:'';display:inline-block;width:10px;height:10px;border-radius:5px;background:#ff3b30;margin-right:6px}
@@ -192,10 +192,10 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <p class="soft">These apply to videos you add next. To apply them to one you already have, open it, tap Auto cut and choose how tight.</p>
   <div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
   <div class="field"><label for="pad">Space left around your words</label><output id="padO"></output><input id="pad" type="range" min="0.02" max="0.3" step="0.02"></div>
-  <div class="field"><label for="sens">How much counts as quiet</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05"></div>
+  <div class="field"><label for="sens">How quiet is a pause?</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05" aria-describedby="sensN"><p id="sensN" class="soft">Slide left if it cuts off your words. Slide right if it leaves pauses in.</p></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
   <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">26</b></div>
+  <div class="field"><span>Version</span><b id="ver">27</b></div>
   <div class="bar"><button id="verGo">Check for updates</button></div>
   <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
@@ -248,7 +248,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="26"</script>
+<script>window.VER="27"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
