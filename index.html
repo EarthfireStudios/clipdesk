@@ -230,7 +230,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">43</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">44</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -283,7 +283,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="43"</script>
+<script>window.VER="44"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -312,7 +312,7 @@ async function putParts(v,kind,blob){
     if(!fdb)throw new Error('no storage');await delParts(v.id,kind);let n=0;
     for(let o=0;o<blob.size;o+=PIECE){const b=await blob.slice(o,o+PIECE).arrayBuffer();if(!vids.includes(v)){await delParts(v.id);return}await ftx('readwrite',s=>s.put(b,pk(v.id,kind,n)));n++}
     v[key]={n,size:blob.size,type:blob.type||'video/mp4'};
-  }catch(e){note('store failed',kind,e.name,e.message);await delParts(v.id,kind);if(!storeWarned){storeWarned=true;toast('Drafts are not being saved here, so finish before you close the page. A private tab or low storage can cause this.')}}
+  }catch(e){note('store failed',kind,e.name,e.message);await delParts(v.id,kind);if(!storeWarned&&!(kind==='src'&&canRemake(v))){storeWarned=true;toast('Drafts are not being saved here, so finish before you close the page. A private tab or low storage can cause this.')}}
   if(vids.includes(v))await saveMeta(v);
 }
 async function getParts(v,kind){
@@ -321,7 +321,10 @@ async function getParts(v,kind){
   const b=new Blob(a,{type:m.type});return b.size===m.size?b:null;
 }
 const alive=async b=>{try{return!!b&&b.size>0&&(await b.slice(0,16).arrayBuffer()).byteLength>0}catch{return false}};
-async function ensure(v){if(v.file)return true;v.file=await getParts(v,'src');return!!v.file}
+const canRemake=v=>!v.mix&&!v.stored&&!!v.takes?.length&&v.takes.every(t=>t.n),remaking=new Map();
+async function ensure(v){if(v.file)return true;v.file=await getParts(v,'src');
+  if(!v.file&&canRemake(v)){if(!remaking.has(v.id))remaking.set(v.id,joinOf(v).then(x=>x.blob).catch(e=>(note('remake failed',e.name,e.message),null)).finally(()=>remaking.delete(v.id)));const b=await remaking.get(v.id);v.file??=b}
+  return!!v.file}
 function lost(v){if(v.status!=='missing')v.back=/waiting|cutting/.test(v.status)?'waiting':/ready|exported/.test(v.status)?'ready':'approved';v.status='missing';v.file=null;v.stored=null;saveMeta(v);draw()}
 /* keep one video ready in memory, drop the others that are safely stored */
 const trimMem=v=>{for(const x of vids)if(x!==v&&x!==cur&&x.stored&&!/cutting|exporting/.test(x.status))x.file=null};
@@ -628,7 +631,7 @@ function row(v,acts){
   m.append(el('div','nm',v.name),st);st.append(el('b','',v.status==='ready'&&boxOf(v)==='edited'?'Not exported yet':words[v.status]));
   if(v.segs){st.append(`, ${fmt(v.dur)} down to ${fmt(kept(v))}`);const n=flags(v);if(n&&v.status==='ready')st.append(el('div','f',n+(n>1?' spots':' spot')+' to check'))}
   if(v.err)st.append(el('div','f',v.err));
-  if(v.status==='missing')st.append(el('div','f',v.segs?'Your edits are safe. Choose the same video to carry on.':'Choose the same video to carry on.'));
+  if(v.status==='missing')st.append(el('div','f',v.filmed?'It is no longer stored on this device. If you saved the original, choose it to carry on.':v.segs?'Your edits are safe. Choose the same video to carry on.':'Choose the same video to carry on.'));
   if(v.storing)st.append(el('div','','Saving a copy, keep this page open'));
   if(/cutting|exporting/.test(v.status)){const p=el('progress');p.max=1;p.value=v.prog||0;p.id='p'+v.id;m.append(p)}
   a.append(...acts);li.append(th,m,a);return li;
@@ -684,7 +687,7 @@ function tidyAsk(vs){
   $('tdA').onclick=()=>end(async()=>{for(const v of L)free.includes(v)&&!inUse(v)?await forget(v):await clearOut(v)},'Deleted.');
   $('tdN').onclick=()=>end(async()=>{for(const v of L){v.keepIt=true;await saveMeta(v)}});D.showModal()}
 function doneMenu(v){
-  const D=$('pm'),ok=v.status==='exported';$('pmT').textContent=v.name;$('pmW').hidden=true;$('pmE').hidden=!ok;$('pmE').textContent='Watch';$('pmD').textContent='Delete';
+  const D=$('pm'),ok=v.status==='exported';$('pmT').textContent=v.name;$('pmW').hidden=$('pmS').hidden=$('pmP').hidden=true;$('pmE').hidden=!ok;$('pmE').textContent='Watch';$('pmD').textContent='Delete';
   $('pmE').onclick=()=>{D.close();watch(v)};$('pmD').onclick=()=>{D.close();dropDone([v])};$('pmX').onclick=()=>D.close();D.showModal()}
 function draw(){
   const n=s=>vids.filter(v=>v.status===s).length;
@@ -1402,7 +1405,7 @@ function camDraw(){
   const w=cv.videoWidth,h=cv.videoHeight;$('camQ').textContent=film.ready&&w?`${Math.min(w,h)>=2160?'4K':Math.min(w,h)+'p'} picture`:FQ[set.camQ].name;
   $('camNext').textContent=v.to?'Next middle':'Next video';$('camNext').hidden=!!v.addTo||!!v.to&&v.to.k!=='m';$('camNext').disabled=$('camDone').disabled=!rec&&!busy&&!n;$('camX').disabled=rec||busy;
   $('camOwn').hidden=!film.dead||rec||busy;$('camFile').setAttribute('capture',set.camF);
-  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':v.to&&v.to.k!=='m'&&!film.dead?`Each clip you record becomes its own ${v.to.k==='h'?'hook':'ending'}.`:n?'Tap the red button to record more.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
+  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.room<.5&&!film.dead?'Almost out of space. Make some room first.':film.room<5&&!film.dead?`Low on space: room for about ${Math.max(1,Math.floor(film.room))} more ${film.room<2?'minute':'minutes'}.`:film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':v.to&&v.to.k!=='m'&&!film.dead?`Each clip you record becomes its own ${v.to.k==='h'?'hook':'ending'}.`:n?'Tap the red button to record more.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
 }
 /* small grey picture used to tell which way up a recording is */
 function thumb(src,w,h,rot){const N=24,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.translate(N/2,N/2);g.rotate(rot*Math.PI/180);g.drawImage(src,-N/2,-N/2,N,N);const d=g.getImageData(0,0,N,N).data,o=[];for(let i=0;i<d.length;i+=4)o.push(d[i]*.3+d[i+1]*.6+d[i+2]*.1);const m=o.reduce((a,b)=>a+b)/o.length;return o.map(x=>x-m)}
@@ -1434,11 +1437,11 @@ async function recSave(f,blob,up){
     t.id=(v.takeN=(v.takeN||0)+1);t.size=b.size;t.type=b.type;note('clip',t.dur.toFixed(1)+'s',(t.w||0)+'x'+(t.h||0),(b.size*8/t.dur/1e6).toFixed(1)+'Mbps','turned',t.turned||0,t.codec||'');
     if(!vids.includes(v)){vids.push(v);navigator.storage?.persist?.().catch(()=>{})}
     v.takes.push(t);kept=true;(v.live??=new Map()).set(t.id,b);
-    try{if(!fdb)throw new Error('no storage');let n=0;for(let o=0;o<b.size;o+=PIECE){const a=await b.slice(o,o+PIECE).arrayBuffer();await ftx('readwrite',s=>s.put(a,pk(v.id,'t'+t.id,n)));n++}t.n=n;v.live.delete(t.id)}
-    catch(e){note('clip not stored',e.name);toast('This clip could not be saved on this device. Finish the video before you close the page. Storage may be low.')}
+    try{if(!fdb)throw new Error('no storage');let n=0;for(let o=0;o<b.size;o+=PIECE){const a=await b.slice(o,o+PIECE).arrayBuffer();await ftx('readwrite',s=>s.put(a,pk(v.id,'t'+t.id,n)));n++}t.n=n;v.live.delete(t.id);f.full=false}
+    catch(e){note('clip not stored',e.name);await delParts(v.id,'t'+t.id);f.full=true;f.room=0;clipFull(v,v.takes.length,b)}
     await saveMeta(v);
   }catch(e){note('clip lost',e.name,e.message);toast('That clip did not record: '+e.message+'. Please film it again.')}
-  finally{f.saving=false;const go=f.then;f.then=null;camDraw();if(go&&kept&&film===f&&(!f.dead||go===cutLast))go()}
+  finally{f.saving=false;const go=f.then;f.then=null;camDraw();if(film===f)roomLeft();if(go&&kept&&film===f&&(!f.dead||go===cutLast))go()}
 }
 /* a button tapped while recording, or while a clip is being saved: stop, keep the clip, then do it */
 function afterClip(fn){return()=>{const f=film;if(!f)return;if(f.rec||f.saving){f.then=fn;recStop();camDraw()}else fn()}}
@@ -1529,7 +1532,7 @@ async function addOn(v,L){
     if(!vids.includes(v)||cur!==v)throw new Error('the video was closed');$('bdN').disabled=true;
     /* everything is ready: change over in one go */
     const oldK=v.stored?v.stored.k||'src':null,first=v.segs.length;if(Math.abs(d0)>1e-6){shiftAll({s:v.segs,vo:v.vo,ov:v.ov},d0);for(const k of['undo','redo'])v[k]=v[k].map(x=>JSON.stringify(shiftAll(JSON.parse(x),d0)))}
-    const before=snap();Object.assign(v,{file:R.blob,stored,dur:n.dur,lv:n.lv||null,fp:n.fp||null,joins,segs:[...v.segs,...S]});v.undo.push(before);v.redo=[];sel=0;touched();await saveMeta(v);newK=null;if(oldK&&oldK!==stored?.k)delParts(v.id,oldK);
+    const before=snap();Object.assign(v,{file:R.blob,stored,dur:n.dur,lv:n.lv||null,fp:n.fp||null,joins,segs:[...v.segs,...S]});v.undo.push(before);v.redo=[];sel=0;touched();await saveMeta(v);if(v.stored&&v.takes?.length)await dropTakes(v);newK=null;if(oldK&&oldK!==stored?.k)delParts(v.id,oldK);
     await edit(v);const i=v.segs.findIndex((s,k)=>k>=first&&s.on);px=fitPx();if(i>=0)show(i);note('added to the end',L.length,R.info.dur.toFixed(1));
     toast(`Added to the end. Press and hold ${L.length>1?'a clip':'it'}, then drag it where you want.`);return true;
   }catch(e){if(newK)delParts(v.id,newK);if(!e.stopped)note('add failed',e.name,e.message);toast(e.stopped?'Stopped. Your video is as it was.':/quota|storage/i.test(e.name+e.message)?'There is not enough room on this device to add it. Your video is as it was.':'That could not be added. Your video is as it was. '+(document.hidden||hidden?'Keep the app open while it works.':'Try a different one.'));return false}
@@ -1572,18 +1575,34 @@ $('camDel').onclick=async()=>{const f=film,v=f.v,i=f.look,t=v.takes[i];rv.pause(
 const newFilm=()=>({id:crypto.randomUUID(),name:niceName('00000000000000000000'),flip:false,filmed:true,status:'filming',at:Date.now(),takes:[]});
 function camOpen(v){
   if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');
-  film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();if(mix)freshPlayer();camStart();$('camX').focus({preventScroll:true});
+  film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();if(mix)freshPlayer();camStart();roomLeft();$('camX').focus({preventScroll:true});
 }
 async function camClose(){if(film?.rec||film?.saving)return;const home=film?.v.addTo&&!pend.includes(film.v)?vids.find(x=>x.id===film.v.addTo):null;goneFor(film);lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();readyAsk();const q=pend.splice(0);for(const v of q)await finish(v);if(home&&!cur&&!film)edit(home)}
+async function joinOf(v){
+  const bs=[];for(const t of v.takes)bs.push(await takeBlob(v,t,v.live));
+  const F=v.takes.map(t=>!!t.mir),both=F.some(x=>x!==F[0]); /* front and back clips together: turn the ones that differ from the first */
+  return bs.length>1?await joinTakes(bs,both?{flip:F.map(x=>x!==F[0])}:undefined):{blob:bs[0],joins:[]}}
+/* once the whole video is stored, the single clips are no longer needed */
+/* a video still held as single clips, because the device was full: try again to keep it whole */
+async function tidyTakes(){for(const v of[...vids]){if(busy||film||cur)return;if(v.status==='filming')continue;if(v.stored){if(v.takes?.length)await dropTakes(v)}else if(canRemake(v)&&settled(v)&&await ensure(v)&&!film&&!cur){await store(v);if(v.stored)await dropTakes(v)}}}
+async function dropTakes(v){const ids=(v.takes||[]).map(t=>t.id);if(!ids.length)return;v.takes=[];await saveMeta(v);for(const i of ids)await delParts(v.id,'t'+i)}
+/* after a start: clips that never reached the device are gone, so carry on with the ones that did */
+function salvage(v){
+  const had=v.takes?.length||0;if(!had||v.stored||v.mix||v.outStored)return;const L=v.takes.filter(t=>t.n),out=had-L.length;if(!out)return;note('clips not kept',out,'of',had);v.takes=L;if(!L.length)return;
+  if(v.segs||v.status!=='filming'){for(const k of['segs','undo','redo','lv','fp','joins','vo','ov','box','recipe','back'])delete v[k];v.out=v.outStored=null;v.saved=false;v.status='filming';
+    if(v.part){const r=mixUse(v)[0];if(r){const k=GR.find(([k])=>r.p[k].some(q=>q.v===v.id))[0];r.p[k]=r.p[k].filter(q=>q.v!==v.id);saveMix(r);v.to={r:r.id,k}}delete v.part;delete v.sep}}
+  v.err=`Out of space: ${out} ${out>1?'clips':'clip'} not kept, ${L.length} still here.`;saveMeta(v)}
+/* how much more can be filmed. Every clip is held twice for a moment while the clips are put together */
+async function roomLeft(){const f=film;if(f?.full)return;try{const e=await Promise.race([navigator.storage.estimate(),wait(1500)]);if(!e?.quota||film!==f||!f)return;const rate=set.camQ>1080?45e6:20e6;f.room=(e.quota-e.usage)/(rate/8*2)/60;if(!f.rec)camDraw()}catch{}}
+async function clipFull(v,n,b){if(!await ask('Your device is out of space, so this clip will be gone when you close the app. Save it to your device now, or make room and film it again?','Save this clip'))return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${v.name.replace(/[\\/:*?"<>|]+/g,' ')}, clip ${n}.${/webm/.test(b.type)?'webm':'mp4'}`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 /* clips become one ordinary video, then the pauses are cut like any other */
 async function finish(v){
   if(v.status!=='filming'||!v.takes.length)return;if(v.addTo){const t=vids.find(x=>x.id===v.addTo&&x.segs&&!/cutting|exporting|queued|missing/.test(x.status));if(t)return finishOnto(v,t);delete v.addTo}v.status='joining';v.err='';draw();
   try{
-    const bs=[];for(const t of v.takes)bs.push(await takeBlob(v,t,v.live));
-    const F=v.takes.map(t=>!!t.mir),both=F.some(x=>x!==F[0]); /* front and back clips together: turn the ones that differ from the first */
-    const r=bs.length>1?await joinTakes(bs,both?{flip:F.map(x=>x!==F[0])}:undefined):{blob:bs[0],joins:[]};if(!vids.includes(v))return;v.flip=F[0];
+    const r=await joinOf(v);if(!vids.includes(v))return;v.flip=!!v.takes[0].mir;
     v.file=r.blob;v.joins=r.joins;await store(v);if(!vids.includes(v))return;if(v.to)filmedFor(v);
-    if(v.stored){const ids=v.takes.map(t=>t.id);v.takes=[];v.status='waiting';await saveMeta(v);for(const i of ids)await delParts(v.id,'t'+i)}else v.status='waiting';
+    v.status='waiting';if(v.stored)await dropTakes(v);else await saveMeta(v);
   }catch(e){note('join failed',e.name,e.message);v.status='filming';v.err='The clips could not be put together: '+e.message+'. They are still here.';saveMeta(v)}
   draw();pump();
 }
@@ -1938,13 +1957,14 @@ if(set.camAsk&&!set.camOk){set.camAsk=false;saveSet();toast('If you just allowed
 showSet();draw();
 [db,fdb]=await Promise.all([openDb(),openFiles()]);const move=[];
 try{
-  const m=await tx('meta','readonly',s=>s.getAll())||[];const old=[];
+  const m=await tx('meta','readonly',s=>s.getAll())||[];const old=[],late=[];
   for(const v of m){
     if(v.kind==='remix'){mixes.push(v);continue}
     if(v.status==='cutting')v.status='waiting';if(v.status==='exporting')v.status='queued';
     if(v.status==='joining')v.status='filming';
+    if(v.takes?.length&&!v.stored&&!v.mix){if(v.takes.some(t=>t.n))late.push(v);else if(v.status==='filming')v.takes=[]}
     if(v.status==='filming'){if(v.takes?.length)old.push(v);else forget(v);continue}
-    if(!v.stored&&!v.mix){ /* saved by an earlier version: move it over if it can still be read */
+    if(!v.stored&&!v.mix&&!late.includes(v)){ /* saved by an earlier version: move it over if it can still be read */
       const get=k=>tx('blob','readonly',s=>s.get(k)).catch(()=>null),f=await get(v.id),o=await get(v.id+':out');
       if(await alive(f)){v.file=f;move.push(v)}
       if(!v.outStored&&v.status==='exported'&&await alive(o))v.out=o;
@@ -1952,7 +1972,7 @@ try{
     }
     if(v.status==='exported'&&!v.out&&!v.outStored)v.status='approved';
     old.push(v)}
-  mixes.sort((x,y)=>x.at-y.at);old.sort((x,y)=>(x.at||0)-(y.at||0));const now=vids;vids=[...old,...now];for(const v of old)if(/^[0-9a-f-]{16,}$/i.test(v.name)){v.name=niceName(v.name);saveMeta(v)}
+  mixes.sort((x,y)=>x.at-y.at);old.sort((x,y)=>(x.at||0)-(y.at||0));const now=vids;vids=[...old,...now];late.forEach(salvage);for(const v of old)if(/^[0-9a-f-]{16,}$/i.test(v.name)){v.name=niceName(v.name);saveMeta(v)}
   /* a clip added for a remix that never got there would be out of sight, so it goes with the drafts */
   for(const v of old)if(v.part&&!v.to&&!mixUse(v).length){delete v.part;saveMeta(v)}
   loaded=true;
@@ -1960,7 +1980,7 @@ try{
 draw();pump();hello();
 if(loaded&&db&&fdb&&navigator.locks){
   const keys=await ftx('readonly',s=>s.getAllKeys()).catch(()=>[]),blobs=await tx('blob','readonly',s=>s.getAllKeys()).catch(()=>[]);
-  navigator.locks.request('clip-desk',{ifAvailable:true},async l=>{if(l&&!move.length)await sweep(keys,blobs||[])}).catch(e=>note('sweep',e.name)).finally(()=>navigator.locks.request('clip-desk',{mode:'shared'},()=>new Promise(()=>{})).catch(()=>{}))}
+  navigator.locks.request('clip-desk',{ifAvailable:true},async l=>{if(l&&!move.length)await sweep(keys,blobs||[])}).catch(e=>note('sweep',e.name)).then(tidyTakes).finally(()=>navigator.locks.request('clip-desk',{mode:'shared'},()=>new Promise(()=>{})).catch(()=>{}))}
 for(const v of move){await store(v);if(v.out&&!v.outStored)await putParts(v,'out',v.out);if(v.stored)await keep('blob',s=>{s.delete(v.id);return s.delete(v.id+':out')})}
 for(const v of vids)if(v.status==='exported'&&!v.saved&&!v.out&&!v.mix){v.out=await getParts(v,'out')}
 
