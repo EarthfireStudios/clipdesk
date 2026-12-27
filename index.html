@@ -232,7 +232,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">65</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">66</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -301,7 +301,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="1" max="100" step="1" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="65"</script>
+<script>window.VER="66"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1502,9 +1502,9 @@ function camDraw(){
   if(seen)$('camLookT').textContent=`Clip ${k+1} of ${n}, ${fmt(v.takes[k].dur)}`;
   $('rec').disabled=!rec&&(!film.ready||busy);$('rec').className=rec?'on':'';DOT.dotRec.mood=rec?'rec':'wait';$('rec').setAttribute('aria-label',rec?'Stop recording':'Record');
   $('camFlip').disabled=rec||busy; /* every button stays where it is, so nothing jumps when recording starts or stops */$('camFlip').textContent=film.dead?'Restart camera':set.camF==='user'?'Back camera':'Front camera';
-  $('camNext').textContent=v.to?'Next middle':'Next video';$('camNext').hidden=!!v.addTo||!!v.to&&v.to.k!=='m';$('camNext').disabled=$('camDone').disabled=!rec&&!busy&&!n;$('camX').disabled=rec||busy;
+  $('camNext').textContent=v.to?'Next '+oneOf(v.to.k):'Next video';$('camNext').hidden=!!v.addTo;$('camNext').disabled=$('camDone').disabled=!rec&&!busy&&!n;$('camX').disabled=rec||busy;
   $('camOwn').hidden=!film.dead||rec||busy;$('camFile').setAttribute('capture',set.camF);
-  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.room<.5&&!film.dead?'Almost out of space. Make some room first.':film.room<5&&!film.dead?`Low on space: room for about ${Math.max(1,Math.floor(film.room))} more ${film.room<2?'minute':'minutes'}.`:film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':v.to&&v.to.k!=='m'&&!film.dead?`Each clip you record becomes its own ${v.to.k==='h'?'hook':'ending'}.`:n?'Tap the red button to record more.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
+  $('camHint').textContent=busy?'Saving your clip':rec?'Tap to stop':film.room<.5&&!film.dead?'Almost out of space. Make some room first.':film.room<5&&!film.dead?`Low on space: room for about ${Math.max(1,Math.floor(film.room))} more ${film.room<2?'minute':'minutes'}.`:film.deaf&&!film.dead?'The microphone is not picking anything up. Tap Restart camera, or film with your phone camera.':n?'Tap the red button to record more.':film.dead?'Each video you film is added here as a clip.':'Tap the red button to record. Stop and start as you like.';
 }
 /* small grey picture used to tell which way up a recording is */
 function thumb(src,w,h,rot){const N=24,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.translate(N/2,N/2);g.rotate(rot*Math.PI/180);g.drawImage(src,-N/2,-N/2,N,N);const d=g.getImageData(0,0,N,N).data,o=[];for(let i=0;i<d.length;i+=4)o.push(d[i]*.3+d[i+1]*.6+d[i+2]*.1);const m=o.reduce((a,b)=>a+b)/o.length;return o.map(x=>x-m)}
@@ -1711,7 +1711,7 @@ $('film').onclick=()=>camOpen();$('camX').onclick=camClose;
 $('rec').onclick=()=>film.rec?recStop():recStart();
 $('camFlip').onclick=()=>{film.no=false;if(!film.dead){set.camF=set.camF==='user'?'environment':'user';saveSet()}camStart()};
 $('camDone').onclick=afterClip(()=>{const{v}=film;if(v.takes.length)pend.push(v);camClose()});
-$('camNext').onclick=afterClip(()=>{const{v}=film;goneFor(film);lookEnd();const f=film={...film,look:null};pend.push(v);draw();f.v={...newFilm(),...(v.to?{to:v.to}:{})};camDraw();toast(v.to?'That one is saved. Now film the next middle.':`${v.name} is saved. Now filming ${f.v.name}.`)});
+$('camNext').onclick=afterClip(()=>{const{v}=film;goneFor(film);lookEnd();const f=film={...film,look:null};pend.push(v);draw();f.v={...newFilm(),...(v.to?{to:v.to,name:v.name}:{})};camDraw();toast(v.to?`That one is saved. Now film the next ${oneOf(v.to.k)}.`:`${v.name} is saved. Now filming ${f.v.name}.`)});
 document.addEventListener('visibilitychange',()=>{if(!film)return;if(document.hidden)recStop();else if(!film.rec&&!film.no&&!film.saving&&(film.dead||film.stream?.getTracks().some(t=>t.readyState==='ended')))camStart();else cv.play().catch(()=>{})});
 const splitAt=(S,J)=>{for(const j of J||[]){const i=S.findIndex(s=>s.a+.05<j&&s.b-.05>j);if(i<0)continue;const s=S[i],n={...s,a:j};delete n.flag;s.b=j;S.splice(i+1,0,n)}return S};
 $('raw').onclick=async()=>{
@@ -1824,7 +1824,7 @@ function drawMix(){
   if(!r){
     $('mixEmpty').hidden=!!mixes.length&&!howOn;$('mixHow').hidden=!mixes.length;$('mixHow').textContent=howOn?'Hide how it works':'How it works';$('mixHow').setAttribute('aria-expanded',howOn);$('dotMix').classList.toggle('sm',!!mixes.length);
     $('mixList').replaceChildren(...mixes.map(r=>{const li=el('li','v'),th=el('div','th'),m=el('div'),a=el('div','act'),q=r.p.h[0]||r.p.m[0]||r.p.e[0],v=q&&vidOf(q),n=combos(r).length;pic(th,q?.th||v?.thumb);if(v?.flip)th.classList.add('flip');
-      m.append(el('div','nm',r.name),el('div','st',GR.map(([k,one,many])=>`${r.p[k].length} ${(r.p[k].length===1?one:many).toLowerCase()}`).join(', ')+(n?`. Makes ${n} ${n===1?"video":"videos"}`:'')));a.append(btn('Open','main',()=>{mixOn=r.id;draw();scrollTo(0,0)},'Open '+r.name));li.append(th,m,a);return li}));return}
+      m.append(el('div','nm',r.name),el('div','st',GR.map(([k,one,many])=>`${r.p[k].length} ${(r.p[k].length===1?one:many).toLowerCase()}`).join(', ')+(n?`. Makes ${n} ${n===1?"video":"videos"}`:'')));a.append(btn('Open','main',()=>{mixOn=r.id;draw();scrollTo(0,0)},'Open '+r.name),btn('⋯','icon quiet',()=>mixMenu(r),'Delete '+r.name));li.append(th,m,a);return li}));return}
   if(document.activeElement!==$('mixName'))$('mixName').value=r.name;let wait=0;
   const old=[...document.querySelectorAll('#mixG .strip')].map(s=>s.scrollLeft);
   $('mixG').replaceChildren(...GR.flatMap(([k,one,many,what])=>{
@@ -1969,7 +1969,7 @@ function pieceMenu(r,k,q){
 /* adding pieces */
 let addTo=null;
 function mixAdd(r,k){
-  const[,one,many]=GR.find(g=>g[0]===k);addTo={r,k};$('raT').textContent='Add '+many.toLowerCase();$('raS').textContent=k==='m'?'Everything you film becomes one middle.':`Film them one after another. Each clip becomes its own ${one.toLowerCase()}.`;
+  const[,one,many]=GR.find(g=>g[0]===k);addTo={r,k};$('raT').textContent='Add '+many.toLowerCase();$('raS').textContent=`Stop and start as you film. It all joins into one ${one.toLowerCase()} until you tap Next ${one.toLowerCase()}.`;
   const L=vids.filter(v=>!v.mix&&settled(v)&&kept(v)>.1).reverse();$('raD').hidden=!L.length;
   $('raL').replaceChildren(...L.map(v=>{const b=el('button'),t=el('i'),m=el('span'),n=(v.joins||[]).length+1;pic(t,v.thumb);m.append(v.name,el('small','',fmt(kept(v))+(n>1?`, ${n} filmed clips`:'')));b.append(t,m);b.onclick=()=>{$('ra').close();n>1?clipAsk(r,k,v):addPieces(r,k,[[v.id,null]])};return b}));
   $('ra').showModal();
@@ -1983,14 +1983,17 @@ function clipAsk(r,k,v){
 $('raN').onclick=()=>$('ra').close();
 $('raFile').onchange=e=>{const F=[...e.target.files],{r,k}=addTo;e.target.value='';$('ra').close();if(F.length){getting.add(r.id);bring(F,{part:true},L=>{getting.delete(r.id);addPieces(r,k,L.map(v=>[v.id,null]))})}};
 $('raFilm').onclick=()=>{const{r,k}=addTo;$('ra').close();camOpen({...newFilm(),name:`${GR.find(g=>g[0]===k)[2]} for ${r.name}`,to:{r:r.id,k}})};
-/* filmed for a remix: hooks and endings are one clip each, a middle is everything together */
-function filmedFor(v){const r=mixes.find(x=>x.id===v.to.r),k=v.to.k;delete v.to;if(!r)return;r.p[k]=r.p[k].filter(q=>q.v!==v.id);v.part=true;v.sep=k!=='m';addPieces(r,k,v.sep&&v.joins?.length?[...Array(v.joins.length+1).keys()].map(g=>[v.id,g]):[[v.id,null]])}
+/* filmed for a remix: everything up to Next hook, Next middle or Next ending is one piece */
+function filmedFor(v){const r=mixes.find(x=>x.id===v.to.r),k=v.to.k;delete v.to;if(!r)return;r.p[k]=r.p[k].filter(q=>q.v!==v.id);v.part=true;addPieces(r,k,[[v.id,null]])}
+const oneOf=k=>GR.find(g=>g[0]===k)[1].toLowerCase();
 $('mixNew').onclick=()=>{const r={id:crypto.randomUUID(),kind:'remix',name:'Remix '+(Math.max(0,...mixes.map(m=>+(/^Remix (\d+)$/.exec(m.name)?.[1]||0)))+1),at:Date.now(),p:{h:[],m:[],e:[]},no:{h:0,m:0,e:0},skip:[],done:[],sh:!!set.mx?.sh,hk:!!set.mx?.hk};mixes.push(r);mixOn=r.id;saveMix(r);draw();scrollTo(0,0)};
 $('mixBack').onclick=()=>{mixOn=null;draw();scrollTo(0,0)};
 $('mixName').onchange=e=>{const r=mixes.find(x=>x.id===mixOn),n=e.target.value.trim();if(r&&n){r.name=n;saveMix(r)}e.target.blur();draw()};$('mixName').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-$('mixDel').onclick=async()=>{const r=mixes.find(x=>x.id===mixOn);if(!r)return;const own=vids.filter(v=>v.part&&mixUse(v).length===1&&mixUse(v)[0]===r);if(own.some(v=>/cutting|joining/.test(v.status))||vids.some(v=>v.mix?.r===r.id&&v.status==='exporting'))return toast('Still working on it. Try again when it is done.');
+async function dropMix(r){if(!mixes.includes(r))return;const own=vids.filter(v=>v.part&&mixUse(v).length===1&&mixUse(v)[0]===r);if(own.some(v=>/cutting|joining/.test(v.status))||vids.some(v=>v.to?.r===r.id&&v.status==='joining'||v.mix?.r===r.id&&v.status==='exporting'))return toast('Still working on it. Try again when it is done.');
   if(!await ask(`Delete "${r.name}"?${own.length?' The clips you added only for it are deleted too.':''} Finished videos stay on your Desk.`,'Delete'))return;
-  mixes=mixes.filter(x=>x!==r);mixOn=null;await keep('meta',s=>s.delete(r.id));for(const v of[...own,...vids.filter(v=>v.mix?.r===r.id&&v.status==='queued')])await forget(v);draw()};
+  mixes=mixes.filter(x=>x!==r);mixOn=null;await keep('meta',s=>s.delete(r.id));for(const v of[...own,...vids.filter(v=>v.mix?.r===r.id&&v.status==='queued')])await forget(v);draw()}
+$('mixDel').onclick=()=>dropMix(mixes.find(x=>x.id===mixOn));
+function mixMenu(r){const D=$('pm');$('pmT').textContent=r.name;$('pmW').hidden=true;$('pmB').className='';$('pmE').hidden=$('pmS').hidden=true;$('pmD').textContent='Delete';$('pmD').onclick=()=>{D.close();dropMix(r)};$('pmX').onclick=()=>D.close();D.showModal()}
 
 /* ---------- tutorial ----------
    Small moving pictures with a line or two each. The same cards are used for the tips shown the first time a video is opened */
@@ -2017,7 +2020,7 @@ const TUTOR=[
   ['Getting started','Film or add your first video',[['begin','Film or add','Tap Film a video to use the camera. Or tap Add videos to pick some from your photos, Google Drive or a hard drive. You can pick several at once.'],['pause','Pauses come out','Clip Desk listens to each video and cuts the long pauses for you. Nothing is lost. You can bring any part back.'],['folders','Three folders','They are on your Desk. New videos start in Drafts. Once you change one, it moves to Edited. Tap Finish and it moves to Finished, ready to save.']]],
   ['Filming','Record in short clips',[['rec','Stop and start','Tap {dot}, the red button, to record. {dot} turns into a star while you film. Tap again to stop. All your clips join into one video.'],['oops','Made a mistake?','Tap the X button to delete your last clip. To delete a different one, tap its number at the top to watch it, then tap Delete clip.'],['done','Next video or Done','Next video finishes this one and starts a new one. Done means you are finished filming.'],['rec','Video quality','Choose 720p, 1080p or 4K in Settings, under Filming. Bigger ones look sharper and take up more space.']]],
   ['Editing','Trim, move and cut',[['trim','Tap a clip to trim it','Then drag either end in or out. Tap the clip again when you are done.'],['move','Press and hold to move it','Hold a clip until it lifts, then drag it where you want it to play.'],['zoom','Pinch to zoom','Spread two fingers to see more detail. Tap All to see the whole video again.'],['split','Take out a part','Put the line where the part starts and tap Split. Do the same where it ends. Then tap Cut this on the piece in between.'],['pause','Do several at once','On your Desk, tap Select and pick your videos. Auto cut trims them all, one after another. Finish makes them all the same way.'],['tools','More you can do','Vol makes it louder or quieter. 50% is how you recorded it. Flip mirrors the picture. Overlay puts a photo or video on top. V.O. records your voice over the video.']]],
-  ['Remix','Turn a few clips into many videos',[['mix','Mix and match','Add hooks, middles and endings. Clip Desk makes a finished video from every combination, so 2 hooks and 2 endings make 4 videos.'],['shuffle','Shuffle for more variety','If you film a middle in 2 or more clips, Remix can also play them in a different order.'],['split','Hook ran into the middle?','Tap the clip and choose Trim or split. Put the line where the hook ends and tap Split here. Play it to check, then tap Accept. The rest becomes its own middle. You can trim the ends there too.'],['tools','Polish one video','On your Desk, tap the three dots on a finished remix video and choose Edit. A copy opens in the full editor, and the original stays as it was.']]],
+  ['Remix','Turn a few clips into many videos',[['mix','Mix and match','Add hooks, middles and endings. Clip Desk makes a finished video from every combination, so 2 hooks and 2 endings make 4 videos.'],['done','Film several in a row','Stop and start as much as you like. It stays one hook until you tap Next hook. Middles and endings work the same way.'],['shuffle','Shuffle for more variety','If you film a middle in 2 or more clips, Remix can also play them in a different order.'],['split','Hook ran into the middle?','Tap the clip and choose Trim or split. Put the line where the hook ends and tap Split here. Play it to check, then tap Accept. The rest becomes its own middle. You can trim the ends there too.'],['tools','Polish one video','On your Desk, tap the three dots on a finished remix video and choose Edit. A copy opens in the full editor, and the original stays as it was.']]],
   ['Saving','Get videos to your photos',[['save','Finish, then save','Tap Finish when your video looks right. It moves to your Finished folder. It is only in this app until you save it. Tap Save, then Save Video to put it in your photos.'],['kit','Post kit','Tap Post kit on a finished video to keep its title, caption, hashtags and product name. Tap Copy post, then paste it where you post. Pick the same product again and its hashtags fill in.'],['folders','Where files go','On iPhone and iPad, Save lets you pick your photos, Google Drive, or Save to Files for a connected drive. On a computer, the file goes to your downloads.'],['space','Free up space','After you save, Clip Desk asks if you want to delete what you no longer need. Check that the video is in your photos first.']]]];
 let tu=null;
 /* how the pop-up is laid out: a card with Dot small beside its title, or Dot large on top */
