@@ -153,7 +153,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(76px + env(safe-area-in
 @keyframes aZoom{0%,15%{transform:scaleX(.62)}60%,85%{transform:none}100%{transform:scaleX(.62)}}@keyframes aF1{0%,15%{transform:translateX(34px)}60%,85%{transform:none}100%{transform:translateX(34px)}}@keyframes aF2{0%,15%{transform:translateX(-34px)}60%,85%{transform:none}100%{transform:translateX(-34px)}}
 @keyframes aX{0%,45%{opacity:1}50%,95%{opacity:.2}100%{opacity:1}}@keyframes aY{0%,45%{opacity:.2}50%,95%{opacity:1}100%{opacity:.2}}
 @keyframes aP1{0%,20%{transform:none}45%,85%{transform:translateX(152px)}100%{transform:none}}@keyframes aP2{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aP3{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aDrop{0%,20%{transform:none}55%,88%{transform:translateY(40px)}100%{transform:none}}
-#logo{display:block;height:clamp(110px,26svh,240px);margin:8svh auto 3svh}#hello{margin:0 0 5svh;text-align:center;text-wrap:balance;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em}#logo.sm{height:clamp(72px,18svh,170px);margin:3svh auto 2svh}#logo.sm+#hello{font-size:18px;margin-bottom:3svh}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
+#logo{display:block;height:clamp(110px,26svh,240px);margin:8svh auto 3svh}#hello{margin:0 0 5svh;text-align:center;text-wrap:balance;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em}#logo.sm{height:clamp(72px,18svh,170px);margin:3svh auto 2svh}#hello{opacity:0;transition:opacity .25s}#hello.on{opacity:1}#hello span{display:inline-block;white-space:nowrap}#hello i{display:inline-block;font-style:normal;position:relative}#hello .w{z-index:1;border-radius:7px}#logo.sm+#hello{font-size:18px;margin-bottom:3svh}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.800 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4L21 7l-2.500 3M18.500 14l2.500 3-2.500 3'/%3E%3C/svg%3E")}#mixNew::before{content:none}
 </style></head><body>
 <div class="shell">
@@ -163,7 +163,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
 <main id="pVideos">
   <svg id="logo" viewBox="17 14 66 72" role="img" aria-label="Clip Desk"><g fill="none" stroke-width="11.5"><path d="M75.294 70.074A30 30 0 0 1 34.530 73.640M34.530 26.360A30 30 0 0 1 75.294 29.926" stroke="var(--hot)"/><path d="M31.059 70.460A30 30 0 0 1 31.059 29.540" stroke="#f5f6f7"/></g><path transform="translate(53 50) scale(.84)" d="M-7-11 11 0-7 11Z" fill="#f5f6f7" stroke="#f5f6f7" stroke-width="5" stroke-linejoin="round"/></svg>
-  <p id="hello">Less editing. More creating.</p>
+  <p id="hello" role="img" aria-label="Less editing. More creating."><span><i>Less</i> <i class="w">editing</i><i>.</i></span> <span><i>More</i> <i class="w">creating</i><i>.</i></span></p>
   <button id="film" class="go" style="width:100%;min-height:56px;font-size:17px;margin-bottom:8px">Film a video</button>
   <label class="pick main"><span>Add videos</span><input id="files" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" multiple></label>
   <div class="bar" id="bulk" hidden><button id="expAll" class="go"></button></div>
@@ -219,7 +219,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">35</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">36</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -271,7 +271,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="35"</script>
+<script>window.VER="36"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1801,6 +1801,21 @@ function readyAsk(){
   $('rdyT').textContent=n>1?`${n} videos are ready`:'Your video is ready';$('rdyW').textContent=n>1?'':v.name;$('rdyS').textContent=n>10?`Save the first 10 of ${n}`:n>1?`Save all ${n}`:'Save';$('rdyV').hidden=n>1;
   $('rdyS').onclick=()=>{D.close();save(...L.slice(0,10))};$('rdyV').onclick=()=>watch(v);$('rdyN').onclick=()=>D.close();D.showModal()}
 
+/* the welcome line edits itself: it opens as "Less creating. More editing." and the two words are lifted and swapped, the way clips are in the editor. Tap the logo to see it again */
+let helloA=[];
+async function hello(){
+  const H=$('hello'),P=[...H.querySelectorAll('i')],[a,b]=H.querySelectorAll('.w');for(const x of helloA)x.cancel();helloA=[];
+  await Promise.race([document.fonts?.ready,wait(700)]);H.classList.add('on');
+  if(!H.offsetParent||!H.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const at=()=>P.map(e=>{const q=e.getBoundingClientRect();return[q.left,q.top]}),end=at();a.textContent='creating';b.textContent='editing';const from=at();a.textContent='editing';b.textContent='creating';
+  const A=P.indexOf(a),B=P.indexOf(b);[from[A],from[B]]=[from[B],from[A]];
+  const c=getComputedStyle(document.documentElement),hot=c.getPropertyValue('--hot').trim(),on=c.getPropertyValue('--onhot').trim(),ink=getComputedStyle(H).color,T=3000;
+  helloA=P.map((e,i)=>{const x=from[i][0]-end[i][0],y=from[i][1]-end[i][1],t=(x,y,k=1)=>`translate(${x}px,${y}px) scale(${k})`;
+    if(e!==a&&e!==b)return e.animate([{transform:t(x,y)},{transform:t(x,y),offset:.52,easing:'ease-in-out'},{transform:t(0,0),offset:.8},{transform:t(0,0)}],{duration:T});
+    const off={backgroundColor:'transparent',color:ink,boxShadow:'0 0 0 0 transparent'},lit={backgroundColor:hot,color:on,boxShadow:`0 0 0 3px ${hot}`},s=e===b?-1:1,tall=Math.abs(y)>9,up=tall?0:24*s,side=tall?-52*s:0;
+    return e.animate([{transform:t(x,y),...off},{transform:t(x,y),...off,offset:.4,easing:'ease-out'},{transform:t(x,y,1.06),...lit,offset:.5,easing:'ease-in'},{transform:t(x/2+side,y/2+up,1.1),...lit,offset:.65,easing:'ease-out'},{transform:t(0,0,1.06),...lit,offset:.8},{transform:t(0,0),...lit,offset:.86,easing:'ease-out'},{transform:t(0,0),...off}],{duration:T})})}
+$('logo').onclick=hello;
+
 if(set.camAsk&&!set.camOk){set.camAsk=false;saveSet();toast('If you just allowed the camera, tap Film a video again.')}
 showSet();draw();
 [db,fdb]=await Promise.all([openDb(),openFiles()]);const move=[];
@@ -1821,7 +1836,7 @@ try{
     old.push(v)}
   mixes.sort((x,y)=>x.at-y.at);old.sort((x,y)=>(x.at||0)-(y.at||0));const now=vids;vids=[...old,...now];for(const v of old)if(/^[0-9a-f-]{16,}$/i.test(v.name)){v.name=niceName(v.name);saveMeta(v)}
 }catch(e){console.error(e)}
-draw();pump();
+draw();pump();hello();
 for(const v of move){await store(v);if(v.out&&!v.outStored)await putParts(v,'out',v.out);if(v.stored)await keep('blob',s=>{s.delete(v.id);return s.delete(v.id+':out')})}
 for(const v of vids)if(v.status==='exported'&&!v.saved&&!v.out&&!v.mix){v.out=await getParts(v,'out')}
 
