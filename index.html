@@ -219,7 +219,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">36</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">37</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -271,7 +271,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="36"</script>
+<script>window.VER="37"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1809,7 +1809,7 @@ async function hello(){
   if(!H.offsetParent||!H.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const at=()=>P.map(e=>{const q=e.getBoundingClientRect();return[q.left,q.top]}),end=at();a.textContent='creating';b.textContent='editing';const from=at();a.textContent='editing';b.textContent='creating';
   const A=P.indexOf(a),B=P.indexOf(b);[from[A],from[B]]=[from[B],from[A]];
-  const c=getComputedStyle(document.documentElement),hot=c.getPropertyValue('--hot').trim(),on=c.getPropertyValue('--onhot').trim(),ink=getComputedStyle(H).color,T=3000;
+  const c=getComputedStyle(document.documentElement),hot=c.getPropertyValue('--hot').trim(),on=c.getPropertyValue('--onhot').trim(),ink=getComputedStyle(H).color,T=4500;
   helloA=P.map((e,i)=>{const x=from[i][0]-end[i][0],y=from[i][1]-end[i][1],t=(x,y,k=1)=>`translate(${x}px,${y}px) scale(${k})`;
     if(e!==a&&e!==b)return e.animate([{transform:t(x,y)},{transform:t(x,y),offset:.52,easing:'ease-in-out'},{transform:t(0,0),offset:.8},{transform:t(0,0)}],{duration:T});
     const off={backgroundColor:'transparent',color:ink,boxShadow:'0 0 0 0 transparent'},lit={backgroundColor:hot,color:on,boxShadow:`0 0 0 3px ${hot}`},s=e===b?-1:1,tall=Math.abs(y)>9,up=tall?0:24*s,side=tall?-52*s:0;
