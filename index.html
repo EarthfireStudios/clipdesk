@@ -153,7 +153,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(76px + env(safe-area-in
 @keyframes aZoom{0%,15%{transform:scaleX(.62)}60%,85%{transform:none}100%{transform:scaleX(.62)}}@keyframes aF1{0%,15%{transform:translateX(34px)}60%,85%{transform:none}100%{transform:translateX(34px)}}@keyframes aF2{0%,15%{transform:translateX(-34px)}60%,85%{transform:none}100%{transform:translateX(-34px)}}
 @keyframes aX{0%,45%{opacity:1}50%,95%{opacity:.2}100%{opacity:1}}@keyframes aY{0%,45%{opacity:.2}50%,95%{opacity:1}100%{opacity:.2}}
 @keyframes aP1{0%,20%{transform:none}45%,85%{transform:translateX(152px)}100%{transform:none}}@keyframes aP2{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aP3{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aDrop{0%,20%{transform:none}55%,88%{transform:translateY(40px)}100%{transform:none}}
-.dotc{display:block;touch-action:manipulation}.dotc[hidden]{display:none}#dotSave,#dotMix,#dotWork{width:100%;max-width:320px;height:150px;margin:4px auto 8px}#dotWork{height:120px}#dotWs{text-align:center;margin:0 0 12px}
+.dotc{display:block;touch-action:manipulation}.dotc[hidden]{display:none}#mixHome h2{margin-bottom:0}#dotMix.dotc{width:230px;height:116px;margin:0 auto 6px}#dotMix.dotc.sm{width:160px;height:80px}#mixTag{margin:0 0 14px;text-align:center;font-size:min(19px,5vw);font-weight:600}#mixCols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:13px;line-height:1.3;color:var(--soft);max-width:400px;margin:0 auto}#mixCols b{display:block;font-size:15px;font-weight:600;color:var(--ink)}#mixDemo{display:block;width:100%;max-width:400px;height:212px;margin:8px auto 0}#mixSay{text-align:center;margin:8px 0 12px;font-size:15px}#mixHow{display:block;margin:12px auto 0;color:var(--soft)}#mixHow[hidden]{display:none}#dotSave,#dotMix,#dotWork{width:100%;max-width:320px;height:150px;margin:4px auto 8px}#dotWork{height:120px}#dotWs{text-align:center;margin:0 0 12px}
 #dotCard[hidden]{display:none}#dotCard{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;padding:10px 0;margin-left:-8px}#dotCard>*+*{border:0}#dotSet{width:110px;height:96px}#dotCard label,#tuNmB label{display:block;margin-bottom:6px}.nmIn{width:100%;min-height:46px;border:0;border-radius:14px;background:#45474b;color:var(--ink);font:inherit;font-size:17px;padding:0 14px}.nmIn::placeholder{color:#a9acb1}
 #rdyY{margin:0;font-size:28px;font-weight:700;line-height:1.15;color:var(--hot)}#rdyT{margin:4px 0 0;font-weight:500;font-size:17px;outline:none}#rdyB{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}#rdyB #rdyS,#rdyV[hidden]+#rdyN{grid-column:1/-1}#rdyB button{padding:0 10px}#rdyC{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #tuH{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:12px}#tut #tuH h3{margin:0}#dotTut{width:52px;height:52px}#tut.big #tuH{grid-template-columns:1fr;justify-items:center;text-align:center;margin-top:0;gap:0}#tut.big #dotTut{width:220px;height:132px}#tut.meet #dotTut{height:170px}#tut.big #tuW{text-align:center;margin:6px 4px 0}#tut.big #tuW{min-height:0}#tuNmB{margin:14px 4px 4px}#tuNav.one{grid-template-columns:1fr}#tut.meet #tuNav{margin-top:12px}
@@ -187,9 +187,12 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
 <main id="pMix" hidden>
   <section id="mixHome"><h2>Remix</h2>
-    <canvas hidden class="dotc" id="dotMix" data-mood="nap" data-k="0.25" aria-hidden="true"></canvas>
-    <p class="soft" id="mixEmpty">Add a few hooks, a middle and a few endings. Clip Desk makes a finished video out of every combination, so 3 hooks and 2 endings turn one video into 6.</p>
-    <button id="mixNew" class="go" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">New remix</button><ul id="mixList"></ul></section>
+    <canvas class="dotc" id="dotMix" data-mood="dj" data-k="0.25" aria-hidden="true"></canvas>
+    <div id="mixEmpty"><p id="mixTag">Film a few clips. Get a lot of videos.</p>
+      <div id="mixCols"><div><b>Hook</b>Grabs attention</div><div><b>Middle</b>Shows the product</div><div><b>Ending</b>Wraps it up</div></div>
+      <canvas id="mixDemo" role="img" aria-label="2 hooks, 1 middle and 2 endings make 4 different videos"></canvas>
+      <p class="soft" id="mixSay">Add your clips, and Clip Desk mixes them for you.</p></div>
+    <button id="mixNew" class="go" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">New remix</button><ul id="mixList"></ul><button id="mixHow" class="quiet" aria-expanded="false" hidden>How it works</button></section>
   <section id="mixOne" hidden><div class="mh"><button id="mixBack" class="quiet icon" aria-label="All remixes" style="font-size:24px">‹</button><input id="mixName" aria-label="Name of this remix" autocomplete="off" maxlength="60"></div>
     <div id="mixG"></div>
     <div id="mixVar" class="card"><label class="check"><input id="mxS" type="checkbox"><span>Shuffle the clips inside a middle</span></label><label class="check"><input id="mxK" type="checkbox"><span>Also use middle clips as hooks</span></label><p id="mxN" class="soft small"></p><div id="mxBox"><div class="mxT"><label for="mxM">How many videos</label><output id="mxO" for="mxM"></output></div><div class="mxR"><button id="mxL" aria-label="One less">−</button><input id="mxM" type="range" min="1" step="1"><button id="mxG" aria-label="One more">+</button></div><p id="mxW" class="soft small"></p></div></div>
@@ -229,7 +232,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">57</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">58</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -298,7 +301,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="57"</script>
+<script>window.VER="58"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1801,12 +1804,13 @@ async function piecePics(r){
 const keepMix=r=>{set.mx={sh:!!r.sh,hk:!!r.hk};saveSet();saveMix(r);drawMix()};
 const pic=(t,src)=>{if(src)t.style.backgroundImage=`url(${src})`};
 /* a remix left with nothing in it goes away by itself. Kept: any with a clip, a name of its own, finished videos, or a clip still being filmed or brought in */
-let loaded=false;const getting=new Set();
+let loaded=false,howOn=false;const getting=new Set();
+$('mixHow').onclick=()=>{howOn=!howOn;draw();if(howOn)scrollTo({top:0,behavior:'smooth'})};
 function tidyMix(){if(!loaded)return;for(const r of[...mixes])if(r.id!==mixOn&&GR.every(([k])=>!r.p[k].length)&&/^Remix \d+$/.test(r.name)&&!getting.has(r.id)&&film?.v?.to?.r!==r.id&&!vids.some(v=>v.mix?.r===r.id||v.to?.r===r.id)){mixes=mixes.filter(x=>x!==r);keep('meta',s=>s.delete(r.id))}}
 function drawMix(){
   tidyMix();const r=mixes.find(x=>x.id===mixOn);$('mixHome').hidden=!!r;$('mixOne').hidden=!r;
   if(!r){
-    $('mixEmpty').hidden=!!mixes.length;dotMood('dotMix',mixes.length?null:'nap');
+    $('mixEmpty').hidden=!!mixes.length&&!howOn;$('mixHow').hidden=!mixes.length;$('mixHow').textContent=howOn?'Hide how it works':'How it works';$('mixHow').setAttribute('aria-expanded',howOn);$('dotMix').classList.toggle('sm',!!mixes.length);
     $('mixList').replaceChildren(...mixes.map(r=>{const li=el('li','v'),th=el('div','th'),m=el('div'),a=el('div','act'),q=r.p.h[0]||r.p.m[0]||r.p.e[0],v=q&&vidOf(q),n=combos(r).length;pic(th,q?.th||v?.thumb);if(v?.flip)th.classList.add('flip');
       m.append(el('div','nm',r.name),el('div','st',GR.map(([k,one,many])=>`${r.p[k].length} ${(r.p[k].length===1?one:many).toLowerCase()}`).join(', ')+(n?`. Makes ${n} videos`:'')));a.append(btn('Open','main',()=>{mixOn=r.id;draw();scrollTo(0,0)},'Open '+r.name));li.append(th,m,a);return li}));return}
   if(document.activeElement!==$('mixName'))$('mixName').value=r.name;let wait=0;
@@ -2013,6 +2017,7 @@ function dotGoal(d,roam){
   else if(m==='wait'){const b=Math.sin(t*1.5);G.sx=1.02+b*.015;G.sy=.97+b*.03;G.shut=1;G.lx=0;G.ly=.1}
   else if(m==='desk'){const b=Math.sin(t*1.7);G.sx=1+b*.015;G.sy=1.04-b*.02;G.x=Math.sin(t*.45)*.12;G.ly=G.ly*.6+.25;if(t<.7)G.y=-.25;if(t%9>7.4)G.happy=1}
   else if(m==='sun'){const s=t%8>5;G.up=0;G.sun=1;G.sip=+s;G.x=s?.2:Math.sin(t*1.6)*.13-.12;G.sy=s?.97:.98+Math.sin(t*3.2)*.025;G.sx=2-G.sy;G.lx=s?.7:Math.sin(t*1.6)*.35;G.ly=s?.1:-.1}
+  else if(m==='dj'){const b=Math.abs(Math.sin(t*3.6));G.up=0;G.x=Math.sin(t*1.8)*.16;G.sy=.95+.09*b;G.sx=2-G.sy;G.lx=Math.sin(t*1.8)*.5;G.ly=.15;G.happy=+(t%9>4.5)}
   else if(m==='ball'){const b=ballAt(t);G.up=0;G.ball=1;G.happy=+(t%6>4.2);G.sy=.98-.16*Math.max(0,1-b*5);G.sx=2-G.sy;G.x=0;G.lx=Math.sin(t*1.1)*.15;G.ly=-.9*b-.1}
   else{G.up=0;const b=Math.sin(t*1.5);G.sx=1.2+b*.03;G.sy=.74+b*.05;G.y=.3;G.shut=1;G.lx=0;G.ly=.25}
   return G}
@@ -2057,6 +2062,19 @@ function deskBack(g,W,H,R,y,up,rgb){
   g.strokeStyle='#8b8f95';g.lineCap=g.lineJoin='round';g.lineWidth=R*.1;g.beginPath();g.moveTo(x,y-R*.05);g.lineTo(x-R*.22,y-R*.85);g.lineTo(hx-R*.02,hy);g.stroke();
   g.fillStyle='#8b8f95';boxy(g,x-R*.32,y-R*.12,R*.64,R*.14,R*.06);g.fill();
   g.save();g.translate(hx,hy);g.rotate(-.38);if(up>.02){g.fillStyle=`rgba(255,236,190,${up})`;g.beginPath();g.arc(R*.04,R*.17,R*.13,0,7);g.fill()}g.fillStyle='#a9acb1';g.beginPath();g.moveTo(-R*.13,-R*.16);g.lineTo(R*.17,-R*.16);g.lineTo(R*.34,R*.18);g.lineTo(-R*.28,R*.18);g.closePath();g.fill();g.restore();g.restore()}
+/* the DJ: headphones on, two records turning, lights moving with the beat */
+function phones(g,x,y,R,S){
+  const w=R*S.sx,h=R*S.sy;g.lineCap='round';g.strokeStyle='#e4e6ea';g.lineWidth=R*.12;g.beginPath();g.ellipse(x,y,w*1.03,h*1.06,0,Math.PI*1.04,Math.PI*1.96);g.stroke();
+  for(const s of[-1,1]){g.fillStyle='#e4e6ea';boxy(g,x+s*w*1.03-R*.12,y-R*.27,R*.24,R*.5,R*.1);g.fill();g.fillStyle='#ff7f8f';boxy(g,x+s*w*.98-R*.1-(s<0?0:R*.02),y-R*.21,R*.22,R*.38,R*.09);g.fill()}}
+function djFront(g,W,H,R,y,T,rgb,hot){
+  const t=dotCalm.matches?.6:T,l=W/2-R*2.35,w=R*4.7,b=H-R*.1;
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(W/2,b,R*2.25,R*.09,0,0,7);g.fill();
+  g.fillStyle='#45484d';boxy(g,l+R*.14,y+R*.05,w-R*.28,b-y-R*.05,R*.12);g.fill();
+  for(let i=0;i<11;i++){const n=1+Math.round(3*Math.abs(Math.sin(t*(2.3+i%3*.7)+i*1.7))),x=W/2+(i-5)*R*.3;for(let j=0;j<4;j++){g.fillStyle=j<n?(j>2?'#ff7f8f':j>1?'#ffd166':hot):'#5a5e64';boxy(g,x-R*.1,b-R*(.24+j*.155),R*.2,R*.1,R*.03);g.fill()}}
+  g.fillStyle='#6d7177';boxy(g,l,y,w,R*.2,R*.1);g.fill();
+  for(const s of[-1,1]){const x=W/2+s*R*1.62,cy=y-R*.06,rx=R*.6,ry=R*.2;g.fillStyle='#8b8f95';g.beginPath();g.ellipse(x,cy+R*.07,rx*1.04,ry*1.05,0,0,7);g.fill();g.fillStyle='#17181a';g.beginPath();g.ellipse(x,cy,rx,ry,0,0,7);g.fill();
+    g.strokeStyle='#ffffff50';g.lineWidth=R*.03;for(const o of[0,Math.PI]){const a=t*3.2*s+o;g.beginPath();g.ellipse(x,cy,rx*.72,ry*.72,0,a,a+.7);g.stroke()}g.fillStyle=s<0?'#ffd166':hot;g.beginPath();g.ellipse(x,cy,rx*.34,ry*.34,0,0,7);g.fill()}
+  for(let i=0;i<3;i++){const p=dotCalm.matches?.25+i*.22:(T*.3+i/3)%1,s=i%2?1:-1,x=W/2+s*R*(1.45+p*.5+.1*Math.sin(p*9)),yy=y-R*(.55+p*1.35);g.globalAlpha=Math.sin(p*Math.PI)*.9;g.fillStyle=g.strokeStyle=[hot,'#ffd166','#ff7f8f'][i];g.lineWidth=R*.055;g.beginPath();g.ellipse(x,yy,R*.1,R*.075,-.35,0,7);g.fill();g.beginPath();g.moveTo(x+R*.085,yy-R*.02);g.lineTo(x+R*.085,yy-R*.34);g.quadraticCurveTo(x+R*.13,yy-R*.24,x+R*.22,yy-R*.2);g.stroke()}g.globalAlpha=1}
 function deskFront(g,W,H,R,y,up,rgb,hot,ink){
   up=Math.max(0,Math.min(1,up));const l=W/2-R*2.35,w=R*4.7,b=H-R*.1;
   if(up>.02)for(let i=0;i<3;i++){const p=Math.max(0,Math.min(1,up*3-i)),h=R*.2,cy=y-h*(i+1)-(1-p)*R*.5;g.globalAlpha=p;g.fillStyle=i===1?'#c9ccd1':hot;boxy(g,l+w-R*(1.32-[0,.08,-.05][i]),cy,R*.86,h*.86,R*.05);g.fill();g.globalAlpha=1}
@@ -2065,8 +2083,8 @@ function deskFront(g,W,H,R,y,up,rgb,hot,ink){
   g.fillStyle='#6d7177';boxy(g,l,y,w,R*.2,R*.1);g.fill()}
 function dotPaint(d,W,H){
   const{g,S,c}=d,r2=Math.min(3,devicePixelRatio||1),w=Math.round(W*r2),h=Math.round(H*r2);if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.setTransform(r2,0,0,r2,0,0);g.clearRect(0,0,W,H);
-  const small=d.k>.33,desk=d===DOT.dotSave,R=H*d.k,top=H*.7,cx=W/2+S.x*R,cy=desk?top-R*(S.sy*.95-.3)+Math.min(0,S.y)*R:H/2+(d.col?0:small?R*.12:R*.05)+S.y*R+(d.col?0:(1-S.sy)*R*.9),rgb=[1,3,5].map(i=>parseInt((d.col||HOT).slice(i,i+2),16)),tint=t=>`rgb(${rgb.map(v=>Math.round(v+(255-v)*t)).join()})`,K='#1b1c1e';
-  if(desk){deskBack(g,W,H,R,top,S.up,rgb);g.save();g.beginPath();g.rect(0,0,W,top+R*.1);g.clip()}if(!small&&!desk){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx,H/2+R*1.32,Math.max(3,R*S.sx*(.8+Math.min(0,S.y)*.5)),R*.09,0,0,7);g.fill()}
+  const small=d.k>.33,dj=d===DOT.dotMix,desk=d===DOT.dotSave||dj,R=H*d.k,top=H*.7,cx=W/2+S.x*R,cy=desk?top-R*(S.sy*.95-.3)+Math.min(0,S.y)*R:H/2+(d.col?0:small?R*.12:R*.05)+S.y*R+(d.col?0:(1-S.sy)*R*.9),rgb=[1,3,5].map(i=>parseInt((d.col||HOT).slice(i,i+2),16)),tint=t=>`rgb(${rgb.map(v=>Math.round(v+(255-v)*t)).join()})`,K='#1b1c1e';
+  if(desk){if(!dj)deskBack(g,W,H,R,top,S.up,rgb);g.save();g.beginPath();g.rect(0,0,W,top+R*.1);g.clip()}if(!small&&!desk){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx,H/2+R*1.32,Math.max(3,R*S.sx*(.8+Math.min(0,S.y)*.5)),R*.09,0,0,7);g.fill()}
   if(S.glow>.02&&!small){const q=g.createRadialGradient(cx,cy,R*.6,cx,cy,Math.min(W/2,R*2.1));q.addColorStop(0,`rgba(${rgb},${.32*S.glow})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(0,0,W,H);
     g.strokeStyle=tint(.45);g.lineCap='round';g.lineWidth=R*.1;g.globalAlpha=Math.min(1,S.glow*1.1);for(let i=0;i<10;i++){const a=(i+.5)*Math.PI/5,p=R*(1.38+.08*S.glow),q=p+R*(.08+.14*S.glow);g.beginPath();g.moveTo(cx+Math.cos(a)*p,cy+Math.sin(a)*p);g.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q);g.stroke()}g.globalAlpha=1}
   const N=180,L=[],Q=14,soft=Math.max(0,Math.min(1,S.tri+S.sq));for(let i=0;i<N;i++){const a=i/N*2*Math.PI,u=a+Math.PI/2;L.push((1+(1.5*dotPoly(a,3)**.8-1)*S.tri)*(1+(1.17*dotPoly(a+Math.PI/4,4)**.78-1)*S.sq)*(1+S.star*(.15*Math.cos(5*u)+.02*Math.cos(10*u))))}
@@ -2077,12 +2095,13 @@ function dotPaint(d,W,H){
     else{const q=S.happy>S.shut?-1:1;g.lineWidth=R*.06;g.beginPath();g.moveTo(x-ew*1.15,fy-q*R*.03);g.quadraticCurveTo(x,fy+q*R*.2,x+ew*1.15,fy-q*R*.03);g.stroke()}}
   if(S.star>.4){g.fillStyle=K;g.beginPath();g.moveTo(fx-R*.12,my-R*.03);g.quadraticCurveTo(fx,my+R*.02,fx+R*.12,my-R*.03);g.bezierCurveTo(fx+R*.12,my+R*.24,fx-R*.12,my+R*.24,fx-R*.12,my-R*.03);g.fill();g.fillStyle='#f29bb0';g.beginPath();g.ellipse(fx,my+R*.105,R*.06,R*.03,0,0,7);g.fill()}
   else{const w=S.shut>.5?.04:.07;g.lineWidth=R*.05;g.beginPath();g.moveTo(fx-R*w,my);g.quadraticCurveTo(fx,my+R*w,fx+R*w,my);g.stroke()}
-  if(desk){if(S.sun>.02)shades(g,fx,fy,R,S.sun);g.restore();if(S.ball>.02)beachBall(g,cx,cy-R*S.sy,R,d,S.ball);deskFront(g,W,H,R,top,S.up,rgb,tint(.12),K);if(S.sun>.02)colada(g,W/2+R*1.5,top,R,S.sun,S.sip)}
+  if(dj){phones(g,cx,cy,R,S);g.restore();djFront(g,W,H,R,top,d.T,rgb,tint(.12))}
+  else if(desk){if(S.sun>.02)shades(g,fx,fy,R,S.sun);g.restore();if(S.ball>.02)beachBall(g,cx,cy-R*S.sy,R,d,S.ball);deskFront(g,W,H,R,top,S.up,rgb,tint(.12),K);if(S.sun>.02)colada(g,W/2+R*1.5,top,R,S.sun,S.sip)}
   if(S.shut>.5&&d.yay<=0&&!small){g.fillStyle='#b4b7bc';for(let i=0;i<3;i++){const p=dotCalm.matches?.2+i*.3:(d.T*.35+i/3)%1;g.globalAlpha=Math.sin(p*Math.PI);g.font=`600 ${R*(.2+p*.2)}px Geist,system-ui`;g.fillText('z',cx+R*(.95+p*.5),cy-R*(.55+p*.75))}g.globalAlpha=1}}
 let dotOn=false,dotLast=0;
 function dotRun(now){
   const L=Object.values(DOT).filter(dotSeen);if(!L.length||document.hidden){dotOn=false;return}
-  const gap=film?.rec?62:busy||film||L.every(d=>d===DOT.dotSave)?32:15;if(now-dotLast<gap)return requestAnimationFrame(dotRun);const dt=Math.min(.08,(now-dotLast)/1000);dotLast=now;
+  const gap=film?.rec?62:busy||film||L.every(d=>d===DOT.dotSave||d===DOT.dotMix)?32:15;if(now-dotLast<gap)return requestAnimationFrame(dotRun);const dt=Math.min(.08,(now-dotLast)/1000);dotLast=now;
   for(const d of L){const W=d.c.offsetWidth,H=d.c.offsetHeight,roam=d.k>.33?0:Math.max(0,Math.min(.9,(W/2/(H*d.k)-1.2)));
     if(dotCalm.matches){const key=d.mood+(d.yay>0)+HOT+W;if(d.still===key){if(d.yay>0)d.yay-=dt;continue}d.t=.3;for(let i=0;i<60;i++){d.t=d.mood==='work'?1.8:.3;const y=d.yay;dotStep(d,.03,0);d.yay=y}d.blink=0;d.still=key}else for(const n=dt>.04?2:1,q=[...Array(n)];q.length;q.pop())dotStep(d,dt/n,roam);
     if(d!==DOT.dotRec)dotPaint(d,W,H);else try{dotPaint(d,W,H);$('recBox').classList.add('dotty')}catch(e){d.bad=true;d.c.hidden=true;$('recBox').classList.remove('dotty');note('dot button',e.message)}}
@@ -2091,6 +2110,25 @@ function dotRun(now){
 setInterval(()=>{if(!dotOn&&!document.hidden&&Object.values(DOT).some(dotSeen)){dotOn=true;dotLast=performance.now();requestAnimationFrame(dotRun)}},200);
 for(const d of Object.values(DOT))if(d!==DOT.dotRec)d.c.onclick=()=>{d.yay=2.4;d.t=0};
 DOT.dotRec.col='#ff4b44'; /* red, so it still reads as the record button */
+/* How Remix works, as a picture: one hook, one middle and one ending drop into each video. It plays twice, then rests. Tap it to play again */
+const demo={on:false,done:false,t0:0,w:0};
+function demoPaint(t){
+  const c=$('mixDemo'),W=c.offsetWidth,H=c.offsetHeight,q=Math.min(3,devicePixelRatio||1);if(c.width!==Math.round(W*q)){c.width=Math.round(W*q);c.height=Math.round(H*q)}const g=c.getContext('2d');g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,W,H);demo.w=W;
+  const col=i=>W*(i*2+1)/6,tw=Math.min(76,W/3-18),th=40,F=c=>getComputedStyle(document.body).fontFamily,font=`600 14px ${F()}`,ST=1.7,K='#1b1c1e';
+  const T=[{x:col(0),y:22,c:'#ff8f9c',s:'1',k:0},{x:col(0),y:70,c:'#ffd166',s:'2',k:0},{x:col(1),y:46,c:HOT,s:'1',k:1},{x:col(2),y:22,c:'#6cc0f5',s:'1',k:2},{x:col(2),y:70,c:'#b9a3f5',s:'2',k:2}],V=[[0,2,3],[1,2,3],[0,2,4],[1,2,4]];
+  const n=Math.floor(t/ST),u=t/ST-n,now=n<4?V[n]:null,vw=42,vh=66,vy=112,vx=i=>W*(i*2+1)/8,ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+  g.textAlign='center';g.textBaseline='middle';g.font=font;
+  T.forEach((a,i)=>{const lit=!now||now.includes(i)&&u<.95,s=now&&now.includes(i)?1+.07*Math.sin(Math.min(1,u/.3)*Math.PI):1;g.globalAlpha=lit?1:.3;g.fillStyle=a.c;boxy(g,a.x-tw*s/2,a.y-th*s/2,tw*s,th*s,12);g.fill();g.fillStyle=K;g.fillText(a.s,a.x,a.y+1)});g.globalAlpha=1;
+  const band=vh/3,part=(i,k,x,y,w,h)=>{g.fillStyle=T[i].c;boxy(g,x-w/2,y-h/2,w,h,k);g.fill();g.fillStyle=K;g.font=font;g.fillText(T[i].s,x,y+1)};
+  for(let i=0;i<4;i++){const x=vx(i),full=i<n||n>=4,land=i===n&&u>.72;g.strokeStyle=full||land?'#ffffff40':'#ffffff26';g.lineWidth=1.5;g.setLineDash(full||land?[]:[4,4]);boxy(g,x-vw/2-3,vy-3,vw+6,vh+6,11);g.stroke();g.setLineDash([]);
+    if(full||land){g.save();const s=land?1+.1*Math.sin((u-.72)/.28*Math.PI):1;g.translate(x,vy+vh/2);g.scale(s,s);boxy(g,-vw/2,-vh/2,vw,vh,8);g.clip();V[i].forEach((p,k)=>{g.fillStyle=T[p].c;g.fillRect(-vw/2,-vh/2+k*band,vw,band+.5);g.fillStyle=K;g.font=`600 11px ${F()}`;g.fillText(T[p].s,0,-vh/2+(k+.5)*band+.5)});g.restore()}
+    g.font=`500 12px ${F()}`;g.fillStyle=full||land?'#e4e6ea':'#8b8f95';g.fillText('Video '+(i+1),x,vy+vh+18)}
+  if(now&&u<=.72)now.forEach((p,k)=>{const e=ez((u-.22-k*.05)/.4);if(e<=0)return;const a=T[p],x=a.x+(vx(n)-a.x)*e,y=a.y+(vy+(k+.5)*band-a.y)*e;part(p,12-8*e,x,y,tw+(vw-tw)*e,th+(band-th)*e)})}
+function demoRun(){demo.on=true;demo.t0=performance.now();let last=0;const go=now=>{
+  if($('mixDemo').offsetParent===null||cur||film||document.hidden){demo.on=false;return}if(now-last<30)return requestAnimationFrame(go);last=now;
+  const t=Math.max(0,now-demo.t0)/1000,L=10.4;if(t>L*2-1||dotCalm.matches){demo.on=false;demo.done=true;return demoPaint(99)}demoPaint(t%L);requestAnimationFrame(go)};requestAnimationFrame(go)}
+setInterval(()=>{const c=$('mixDemo');if(c.offsetParent===null)demo.done=false;else if(demo.on||cur||film||document.hidden)return;else if(!demo.done)demoRun();else if(c.offsetWidth!==demo.w)demoPaint(99)},200);
+$('mixDemo').onclick=()=>{if(demo.on)demo.t0=performance.now();else demo.done=false};
 const dotNames=[$('dotNm'),$('tuNm')],dotSay=()=>{$('tuT').textContent=set.dotOn?`Hi, I'm ${dotName()}!`:'Tutorial'},dotShow=()=>{document.documentElement.classList.toggle('nodot',!set.dotOn);$('dotCard').hidden=!set.dotOn;$('dotOnC').checked=set.dotOn;$('dotOnT').textContent='Show '+dotName()};
 $('dotOnC').onchange=e=>{set.dotOn=e.target.checked;saveSet();dotShow();draw();drawMix()};dotShow();
 for(const n of dotNames){n.value=set.dot||'';n.oninput=()=>{set.dot=n.value.trim().slice(0,14);saveSet();for(const m of dotNames)if(m!==n)m.value=set.dot;dotShow();if(n.id==='tuNm')dotSay()};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
