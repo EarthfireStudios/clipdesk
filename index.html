@@ -133,12 +133,13 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
 #cmb{list-style:none;padding:0}#cmb li{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:8px 8px 8px 14px;min-height:60px}#cmb li>div{flex:1;min-width:0}#cmb b{display:block;font-weight:500}#cmb small{display:block;font-size:13px;color:var(--soft)}#cmb .check{margin:0;padding:0 6px 0 0;flex:1;min-width:0}#cmb button{min-height:44px;padding:0 14px}
 #ra button,#ra .pick:not(.go),#rc button:not(.go),#pm button{background:var(--panel)}#raL,#rcL{display:grid;gap:8px;max-height:38dvh;overflow:auto}#raL button,#rcL button{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;width:100%;padding:6px 10px;min-height:60px;text-align:left;border-radius:16px}#raL i,#rcL i{width:36px;height:48px;border-radius:6px;background:#000 center/cover}#raL small,#rcL small{display:block;font-size:13px;opacity:.75;font-weight:400}#rcL [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--hot)}#raN,#rcN,#pmX{background:transparent!important}
 #wd{padding:12px;width:min(92vw,420px)}#wd video{display:block;width:100%;max-height:72dvh;border-radius:16px;background:#000}
-#pMix .bar{display:grid;gap:8px}#pMix .bar button{min-height:52px}#pm{width:min(88vw,320px)}
+#pMix .bar{display:grid;gap:8px}#pMix .bar button{min-height:52px}#pm,#td{width:min(88vw,340px)}#pSet h3{margin:26px 0 8px;font-size:18px;font-weight:600}
+.card{background:var(--card);border-radius:16px;padding:4px 16px}.card>*{margin-top:0}.card>*+*{border-top:1px solid var(--line)}.card>.field:first-child{border-top:0}.card .check{padding:12px 0}.card .bar{padding:12px 0;margin:0}.card .field select{background-color:#45474b}.card+p{margin-top:8px}.card .check:has(input:disabled){opacity:.5}#mixVar{margin-top:20px}#mixVar p{padding:12px 0;margin:0}
 .hs{display:flex;align-items:center;gap:12px}.hs h2{flex:1;min-width:0}.hs button{border-radius:999px;min-height:44px;padding:0 18px;font-size:15px}#selV{margin-top:10px}#list:not(:empty){margin-top:10px}
 #selBar{position:fixed;z-index:3;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;max-width:560px;margin:0 auto;padding:10px 12px;background:#333437f7;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px #0005}#selBar[hidden]{display:none}#selBar button{border-radius:999px;padding:0 8px;white-space:nowrap;font-size:15px}.shell:has(~#selBar:not([hidden])){padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 li.v.pk{cursor:pointer;-webkit-user-select:none;user-select:none}li.v.pk.on{box-shadow:inset 0 0 0 2px var(--hot)}li.v.pk.no{opacity:.45}.tick{width:28px;height:28px;margin:0 8px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}.on>.act .tick{background:var(--hot);border-color:var(--hot)}.on>.act .tick::after{content:'';width:7px;height:13px;margin-top:-3px;border:solid var(--onhot);border-width:0 3px 3px 0;transform:rotate(45deg)}
 body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(76px + env(safe-area-inset-top))}@media(max-width:350px){#recEnd{gap:4px!important}#recEnd #camCut{flex-basis:38px!important}#camNext{font-size:14px;padding:0 6px}}
-.demo i{background:var(--clip)}
+#logo{display:block;height:132px;margin:44px auto 40px}#logo.sm{height:52px;margin:8px auto 18px}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.800 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4L21 7l-2.500 3M18.500 14l2.500 3-2.500 3'/%3E%3C/svg%3E")}#mixNew::before{content:none}
 </style></head><body>
 <div class="shell">
@@ -147,15 +148,11 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <div id="inst" class="note" hidden><b>Put Clip Desk on your device.</b> <span id="instT"></span><button id="instGo" class="main" style="width:100%;margin-top:10px" hidden>Install Clip Desk</button></div>
 
 <main id="pVideos">
-  <section id="empty">
-    <div class="demo" aria-hidden="true"><i style="flex:5"></i><i class="c" style="flex:2"></i><i style="flex:8"></i><i class="c" style="flex:3"></i><i style="flex:4"></i><i class="c" style="flex:1"></i><i style="flex:7"></i></div>
-    <h2>Add your raw videos and the pauses come out</h2>
-    <p class="soft">Solid is what stays. Striped is what gets cut. You check every cut before anything is exported.</p>
-  </section>
+  <svg id="logo" viewBox="17 14 66 72" role="img" aria-label="Clip Desk"><g fill="none" stroke-width="11.5"><path d="M75.294 70.074A30 30 0 0 1 34.530 73.640M34.530 26.360A30 30 0 0 1 75.294 29.926" stroke="var(--hot)"/><path d="M31.059 70.460A30 30 0 0 1 31.059 29.540" stroke="#f5f6f7"/></g><path transform="translate(53 50) scale(.84)" d="M-7-11 11 0-7 11Z" fill="#f5f6f7" stroke="#f5f6f7" stroke-width="5" stroke-linejoin="round"/></svg>
   <label class="pick go"><span>Add videos</span><input id="files" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" multiple></label>
   <button id="film" class="main" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">Film a video</button>
-  <label class="check"><input id="flipNew" type="checkbox"><span>Flip videos as I add them, so writing reads the right way</span></label>
-  <label class="check" style="margin-top:0"><input id="loudNew" type="checkbox"><span>Make quiet videos louder as I add them</span></label>
+  <label class="check"><input id="flipNew" type="checkbox"><span>Flip videos so writing reads the right way</span></label>
+  <label class="check" style="margin-top:0"><input id="loudNew" type="checkbox"><span>Make quiet videos louder</span></label>
   <div class="field" style="margin-top:8px"><label for="autoNew">Auto cut pauses as I add them</label><select id="autoNew"><option value="off">Off</option><option value="long">Long only</option><option value="normal">Normal</option><option value="tight">Tight</option><option value="own" hidden>My settings</option></select></div>
   <p class="soft small">Choose Photo Library, or Choose Files to reach Google Drive or a hard drive. Keep this page open while it works.</p>
   <div class="bar" id="bulk" hidden><button id="expAll" class="go"></button></div>
@@ -169,6 +166,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
     <button id="mixNew" class="go" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">New remix</button><ul id="mixList"></ul></section>
   <section id="mixOne" hidden><div class="mh"><button id="mixBack" class="quiet icon" aria-label="All remixes" style="font-size:24px">‹</button><input id="mixName" aria-label="Name of this remix" autocomplete="off" maxlength="60"></div>
     <div id="mixG"></div>
+    <div id="mixVar" class="card"><label class="check"><input id="mxS" type="checkbox"><span>Shuffle the clips inside a middle</span></label><label class="check"><input id="mxK" type="checkbox"><span>Also use middle clips as hooks</span></label><p id="mxN" class="soft small"></p><div class="field"><label for="mxM">How many videos</label><select id="mxM"><option value="5">Up to 5</option><option value="10">Up to 10</option><option value="15">Up to 15</option><option value="25">Up to 25</option><option value="50">Up to 50</option><option value="0">All of them</option></select></div></div>
     <div id="mixHead" class="gh" style="justify-content:space-between;align-items:center"><h3 id="mixN"></h3><button id="mixAll" class="quiet"></button></div>
     <p id="mixHint" class="soft"></p><div class="bar" style="flex-direction:column"><button id="mixGo" class="go" style="width:100%"></button><button id="mixStop" style="width:100%">Stop after this one</button><button id="mixSave" class="main" style="width:100%"></button></div><p id="mixSize" class="soft small"></p>
     <ul id="cmb"></ul><div class="bar" style="flex-direction:column"><button id="mixTidy" style="width:100%"></button><button id="mixDel" class="quiet" style="width:100%">Delete this remix</button></div></section>
@@ -186,20 +184,25 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <main id="pSet" hidden>
   <h2 id="lookT">Your color</h2>
   <div id="hues" role="radiogroup" aria-labelledby="lookT"></div>
-  <h2>Filming</h2>
-  <div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></div>
-  <h2>How it cuts</h2>
-  <p class="soft">These apply to videos you add next. To apply them to one you already have, open it, tap Auto cut and choose how tight.</p>
-  <div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
+  <h3>Filming</h3>
+  <div class="card"><div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></div>
+  <label class="check"><input id="mirNew" type="checkbox" aria-describedby="mirN"><span>Mirror the front camera</span></label></div>
+  <p class="soft small" id="mirN">On saves your video the way you see yourself while filming, so writing is backwards. Off saves it the way other people see you.</p>
+  <h3>Auto cut</h3>
+  <div class="card"><div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
   <div class="field"><label for="pad">Space left around your words</label><output id="padO"></output><input id="pad" type="range" min="0.02" max="0.3" step="0.02"></div>
-  <div class="field"><label for="sens">How quiet is a pause?</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05" aria-describedby="sensN"><p id="sensN" class="soft">Slide left if it cuts off your words. Slide right if it leaves pauses in.</p></div>
-  <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label>
-  <div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
-  <div class="field"><span>Version</span><b id="ver">29</b></div>
-  <div class="bar"><button id="verGo">Check for updates</button></div>
-  <div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
-  <div class="bar"><button id="clean">Remove videos already saved</button><button id="rep2">Copy report for Claude</button></div>
+  <div class="field"><label for="sens">How quiet is a pause?</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05" aria-describedby="sensN"><p id="sensN" class="soft small">Slide left if it cuts off your words. Slide right if it leaves pauses in.</p></div>
+  <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label></div>
+  <p class="soft small">These apply to videos you add next. To apply them to one you already have, open it, tap Auto cut and choose how tight.</p>
+  <h3>Saving</h3>
+  <div class="card"><div class="field"><label for="shape">Export shape</label><select id="shape"><option value="tall">Vertical 9:16, 1080 by 1920</option><option value="same">Same as the original</option></select></div>
+  <label class="check"><input id="tidyNew" type="checkbox"><span>After I save, ask if I want to free up space</span></label></div>
+  <h3>Storage</h3>
+  <div class="card"><div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
+  <div class="bar"><button id="clean" style="width:100%">Remove videos already saved</button></div></div>
   <p class="soft small">Videos stay in this browser on this device and are not uploaded. Your browser can clear them, so keep your originals.</p>
+  <h3>About</h3>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">30</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -243,12 +246,13 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="rc" aria-labelledby="rcT"><p id="rcT" style="margin:0 0 4px;font-weight:600">Which clips?</p><p class="soft" style="margin:0 0 12px">Each clip you pick is added on its own.</p><div id="rcL"></div><div style="display:grid;gap:8px;margin-top:12px"><button id="rcY" class="go"></button><button id="rcW">Use the whole video instead</button><button id="rcN">Cancel</button></div></dialog>
 <dialog id="pm" aria-labelledby="pmT"><p id="pmT" style="margin:0 0 4px;font-weight:600"></p><p class="soft" id="pmW" style="margin:0 0 8px"></p><div style="display:grid;gap:8px;margin-top:8px"><button id="pmE"></button><button id="pmD">Remove</button><button id="pmX">Cancel</button></div></dialog>
 <dialog id="wd" aria-labelledby="wdT"><p id="wdT" style="margin:0 4px 10px;font-weight:600"></p><video id="wdV" playsinline controls></video><button id="wdX" class="main" style="width:100%;margin-top:10px">Done</button></dialog>
+<dialog id="td" aria-labelledby="tdT"><p id="tdT" style="margin:0 0 6px;font-weight:600"></p><p class="soft" id="tdW" style="margin:0"></p><div style="display:grid;gap:8px;margin-top:14px"><button id="tdN" class="main">Keep everything</button><button id="tdF"></button><button id="tdA"></button></div></dialog>
 <dialog id="ask"><p id="askT"></p><div class="row"><button id="askN">Cancel</button><button id="askY" class="main"></button></div></dialog>
 
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="29"</script>
+<script>window.VER="30"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -291,7 +295,7 @@ function lost(v){if(v.status!=='missing')v.back=/waiting|cutting/.test(v.status)
 /* keep one video ready in memory, drop the others that are safely stored */
 const trimMem=v=>{for(const x of vids)if(x!==v&&x!==cur&&x.stored&&!/cutting|exporting/.test(x.status))x.file=null};
 
-const set=Object.assign({gap:.35,pad:.08,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
+const set=Object.assign({gap:.35,pad:.08,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,mirror:false,tidy:true,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
 /* the presets became tighter: move anyone who was on one of the old ones */
 if(!set.cutV){for(const[g,p,G,P]of[[.8,.1,.7,.1],[.45,.1,.35,.08],[.25,.06,.2,.06]])if(Math.abs(set.gap-g)<.001&&Math.abs(set.pad-p)<.001){set.gap=G;set.pad=P;break}set.cutV=2;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}}
 /* the accent colour. A very dark choice is lightened until it can be seen on charcoal, and the words on it turn black or white to suit */
@@ -631,16 +635,29 @@ async function dropDone(L){
   const n=L.length,one=n===1,left=L.filter(v=>v.status==='exported'&&!v.saved).length;if(!n)return false;
   const gone=L.filter(v=>v.mix&&!v.mix.p.every(p=>vids.some(x=>x.id===p.v))).length;
   if(!await ask(`Delete ${one?`"${L[0].name}"`:n+' finished videos'}?${left?one?' It is not saved yet.':left===n?' None of them are saved yet.':` ${left} of them ${left>1?'are':'is'} not saved yet.`:''} ${gone?`${one?'It':gone===n?'They':gone+' of them'} cannot be made again, because the clips are gone.`:`Your edits stay, so you can make ${one?'it':'them'} again.`}`,'Delete'))return false;
-  for(const v of L){if(!vids.includes(v)||v.status==='exporting')continue;
+  for(const v of L)await clearOut(v);
+  draw();toast(one?'Deleted.':`Deleted ${n} videos.`);return true}
+/* take away a finished copy only */
+async function clearOut(v){
+  if(!vids.includes(v)||v.status==='exporting')return;
     if(v.mix){const r=mixes.find(x=>x.id===v.mix.r);if(r&&!r.skip.includes(v.mix.key)){r.skip.push(v.mix.key);saveMix(r)}await forget(v)}
     else{v.status='ready';v.box='edited';v.out=null;v.outStored=null;v.saved=false;v.err='';await delParts(v.id,'out');await saveMeta(v)}}
-  draw();toast(one?'Deleted.':`Deleted ${n} videos.`);return true}
+/* once everything is saved, or after saving several together, offer to make room. Nothing goes without a tap */
+function tidyAsk(vs){
+  const all=vids.filter(v=>v.status==='exported'),L=all.filter(v=>v.saved&&!v.keepIt);if(!set.tidy||cur||film||!L.length||(vs.length<2&&all.some(v=>!v.saved)))return;
+  const D=$('td'),n=L.length,one=n===1,own=L.filter(v=>!v.mix),free=own.filter(v=>!mixUse(v).length&&!inUse(v)),end=async(f,m)=>{D.close();await f();draw();if(m)toast(m)};
+  $('tdT').textContent=`${one?'1 saved video is':n+' saved videos are'} still taking up space`;
+  $('tdW').textContent=`First, check that ${one?'it is':'they are'} in your photos or wherever you saved ${one?'it':'them'}. Deleting cannot be undone.`+(free.length&&free.length<n?' Remix keeps the clips it uses.':'');
+  $('tdA').hidden=!free.length;$('tdA').textContent=free.length&&own.length?'Delete the originals and edits too':'';$('tdF').textContent=`Delete the finished ${one?'copy':'copies'} only`;
+  $('tdF').onclick=()=>end(async()=>{for(const v of L)await clearOut(v)},'Deleted.');
+  $('tdA').onclick=()=>end(async()=>{for(const v of L)free.includes(v)&&!inUse(v)?await forget(v):await clearOut(v)},'Deleted.');
+  $('tdN').onclick=()=>end(async()=>{for(const v of L){v.keepIt=true;await saveMeta(v)}});D.showModal()}
 function doneMenu(v){
   const D=$('pm'),ok=v.status==='exported';$('pmT').textContent=v.name;$('pmW').hidden=true;$('pmE').hidden=!ok;$('pmE').textContent='Watch';$('pmD').textContent='Delete';
   $('pmE').onclick=()=>{D.close();watch(v)};$('pmD').onclick=()=>{D.close();dropDone([v])};$('pmX').onclick=()=>D.close();D.showModal()}
 function draw(){
   const n=s=>vids.filter(v=>v.status===s).length;
-  const M=vids.filter(mine);$('empty').hidden=!!M.length;
+  const M=vids.filter(mine);$('logo').classList.toggle('sm',!!M.length);
   const box=set.box==='edited'?'edited':'draft',L=M.filter(v=>boxOf(v)===box);$('boxes').hidden=!M.length;
   for(const[k,b,t]of[['draft','boxD','Drafts'],['edited','boxE','Edited']]){$(b).textContent=`${t} ${M.filter(v=>boxOf(v)===k).length}`;$(b).setAttribute('aria-selected',k===box)}
   $('boxNone').hidden=!M.length||!!L.length;$('boxNone').textContent=box==='draft'?'Nothing waiting. New videos you add or film show up here.':'Nothing here yet. A video moves here once you change or export it.';
@@ -681,7 +698,7 @@ const fileName=v=>v.name.replace(/[\\/:*?"<>|]+/g,' ').trim()||'video';
 const saveSaid=e=>{note('save',e?.name,e?.message);toast(e?.name==='AbortError'?'Not saved.':e?.name==='NotAllowedError'?'Ready now. Tap Save once more.':'Could not save. Try one video at a time.')};
 async function save(...vs){
   for(const v of vs)if(!v.out){v.out=await getParts(v,'out');if(!v.out){v.status='approved';saveMeta(v);draw();return toast('An export is no longer stored here. Export it again.')}}
-  try{await deliver(vs.map((v,i)=>[v.out,fileName(v)+(vs.slice(0,i).some(o=>fileName(o)===fileName(v))?' '+(i+1):'')+'.mp4']));for(const v of vs){v.saved=true;saveMeta(v)}draw()}catch(e){saveSaid(e)}
+  try{await deliver(vs.map((v,i)=>[v.out,fileName(v)+(vs.slice(0,i).some(o=>fileName(o)===fileName(v))?' '+(i+1):'')+'.mp4']));for(const v of vs){v.saved=true;v.keepIt=false;saveMeta(v)}draw();tidyAsk(vs)}catch(e){saveSaid(e)}
 }
 $('saveAll').onclick=()=>save(...vids.filter(x=>x.status==='exported'&&!x.saved).slice(0,10));
 
@@ -716,6 +733,7 @@ function showHues(){
   const now=(set.hue||HUES[0][1]).toLowerCase(),known=HUES.some(h=>h[1]===now),pickHue=h=>{set.hue=h;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}applyLook();showHues()};
   const own=el('label',known?'':'on'),n=el('input');own.id='hueOwn';own.title='Your own color';n.type='color';n.value=known?HOT:now;n.ariaLabel='Pick your own color';n.oninput=()=>{set.hue=n.value;applyLook()};n.onchange=()=>pickHue(n.value);own.append(n);
   $('hues').replaceChildren(...HUES.map(([name,h])=>{const b=btn('','',()=>pickHue(h),name);b.role='radio';b.setAttribute('role','radio');b.setAttribute('aria-checked',h===now);b.style.setProperty('--c',h);return b}),own)}
+for(const[i,k]of[['mirNew','mirror'],['tidyNew','tidy']]){$(i).checked=set[k];$(i).onchange=e=>{set[k]=e.target.checked;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}}}
 $('ringLen').onchange=e=>{set.ring=+e.target.value;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}};
 const showSet=()=>{showHues();$('ringLen').value=set.ring||300;for(const k of['gap','pad','sens','shape'])$(k).value=set[k];$('gapO').textContent=(+set.gap).toFixed(2)+' s';$('padO').textContent=(+set.pad).toFixed(2)+' s';$('sensO').textContent=set.sens<.3?'Only near silence':set.sens<.45?'Normal':'Quiet talking too';
   const own=!Object.values(PRESET).some(isPreset);$('autoNew').querySelector('[value=own]').hidden=!own;$('autoNew').value=!set.auto?'off':own?'own':Object.keys(PRESET).find(k=>isPreset(PRESET[k]))};
@@ -1353,7 +1371,7 @@ function recStart(){
   const f=film;if(!f?.ready||f.rec||f.saving)return;const q=FQ[set.camQ],mimeType=recType(),chunks=[];let r;
   try{r=new MediaRecorder(f.stream,{...(mimeType&&{mimeType}),videoBitsPerSecond:Math.min(cv.videoWidth,cv.videoHeight)>1100?q.rate:Math.min(q.rate,20e6),audioBitsPerSecond:192000});
     r.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
-    const up={w:cv.videoWidth,h:cv.videoHeight,pic:null};try{up.pic=thumb(cv,0,0,0)}catch{}
+    const up={w:cv.videoWidth,h:cv.videoHeight,pic:null,mir:set.camF==='user'?set.mirror||undefined:false};try{up.pic=thumb(cv,0,0,0)}catch{}
     r.onerror=e=>{note('record error',e.error?.name);recStop()};
     r.onstop=()=>recSave(f,new Blob(chunks,{type:(r.mimeType||mimeType||'video/mp4').split(';')[0]}),up);
     r.start(1000);
@@ -1366,7 +1384,7 @@ async function recSave(f,blob,up){
   const v=f.v;let kept=false;f.saving=true;f.rec=null;clearInterval(camT);camDraw();
   try{
     if(!blob.size)throw new Error('nothing was recorded');
-    let t={type:blob.type},b=blob;
+    let t={type:blob.type,mir:up?.mir},b=blob;
     try{const x=await joinTakes([blob],up);b=x.blob;Object.assign(t,x.info)}catch(e){note('tidy failed',e.name,e.message);t.dur=(await clipLen(blob))||1}
     try{const l=await loudest(b);t.loud=Math.round(l);note('clip sound',t.loud);
       if(l<12){const o=b===blob?l:await loudest(blob);note('as recorded',Math.round(o));if(o>=12){b=blob;t.turned=0}
@@ -1488,14 +1506,14 @@ $('adFilm').onclick=()=>{const v=cur;$('ad').close();if(!set.camOk&&vids.some(x=
 /* clips filmed for a video that is already there */
 async function finishOnto(v,t){
   v.status='joining';draw();let ok=false;
-  try{const L=[];for(const k of v.takes)L.push({blob:await takeBlob(v,k,v.live),flip:t.flip});await edit(t);ok=cur===t&&await addOn(t,L)}catch(e){note('add failed',e.name,e.message)}
+  try{const L=[];for(const k of v.takes)L.push({blob:await takeBlob(v,k,v.live),flip:k.mir??t.flip});await edit(t);ok=cur===t&&await addOn(t,L)}catch(e){note('add failed',e.name,e.message)}
   if(ok)await forget(v);else{v.status='filming';v.err='Not added yet. Tap Finish to try again.';saveMeta(v)}draw();
 }
 let lookUrl='';
 function lookEnd(){rv.pause();rv.removeAttribute('src');rv.load();URL.revokeObjectURL(lookUrl);lookUrl='';if(film)film.look=null}
 async function look(i){
   const f=film,v=f.v;if(f.rec||f.saving)return;lookEnd();f.look=i;await camStop();f.ready=false;session('playback');if(film!==f)return;camDraw();
-  try{const b=await takeBlob(v,v.takes[i],v.live);if(film!==f||f.look!==i)return;lookUrl=URL.createObjectURL(b);rv.src=lookUrl;await rv.play()}
+  try{const b=await takeBlob(v,v.takes[i],v.live);if(film!==f||f.look!==i)return;lookUrl=URL.createObjectURL(b);rv.src=lookUrl;rv.classList.toggle('flip',!!v.takes[i].mir);await rv.play()}
   catch(e){if(e.name!=='AbortError'){note('review',e.name,e.message);if(film===f&&f.look===i&&e.name!=='NotAllowedError')toast('This clip could not be played.')}}
 }
 rv.onclick=()=>rv.paused?rv.play().catch(()=>{}):rv.pause();
@@ -1519,7 +1537,8 @@ async function finish(v){
   if(v.status!=='filming'||!v.takes.length)return;if(v.addTo){const t=vids.find(x=>x.id===v.addTo&&x.segs&&!/cutting|exporting|queued|missing/.test(x.status));if(t)return finishOnto(v,t);delete v.addTo}v.status='joining';v.err='';draw();
   try{
     const bs=[];for(const t of v.takes)bs.push(await takeBlob(v,t,v.live));
-    const r=bs.length>1?await joinTakes(bs):{blob:bs[0],joins:[]};if(!vids.includes(v))return;
+    const F=v.takes.map(t=>!!t.mir),both=F.some(x=>x!==F[0]); /* front and back clips together: turn the ones that differ from the first */
+    const r=bs.length>1?await joinTakes(bs,both?{flip:F.map(x=>x!==F[0])}:undefined):{blob:bs[0],joins:[]};if(!vids.includes(v))return;v.flip=F[0];
     v.file=r.blob;v.joins=r.joins;await store(v);if(!vids.includes(v))return;if(v.to)filmedFor(v);
     if(v.stored){const ids=v.takes.map(t=>t.id);v.takes=[];v.status='waiting';await saveMeta(v);for(const i of ids)await delParts(v.id,'t'+i)}else v.status='waiting';
   }catch(e){note('join failed',e.name,e.message);v.status='filming';v.err='The clips could not be put together: '+e.message+'. They are still here.';saveMeta(v)}
@@ -1552,11 +1571,36 @@ const takeOf=(v,s)=>(v.joins||[]).filter(j=>(s.a+s.b)/2>j).length;
 function piece(v,g){if(g==null)return v;const segs=v.segs.filter(s=>takeOf(v,s)===g),has=q=>segs.some(s=>q.at>=s.a-.01&&q.at<=s.b+.01);return{...v,segs,vo:(v.vo||[]).filter(has),ov:(v.ov||[]).filter(has)}}
 const settled=v=>!!v?.segs&&!/waiting|cutting|missing|filming|joining|failed/.test(v.status),pieceLen=q=>{const v=vidOf(q);return settled(v)?kept(piece(v,q.g)):0};
 const MOST=300;
+/* a middle filmed in several clips can be put in another order. One with a voiceover or something added on top is left alone, because those belong to a moment */
+function mixClips(q){const v=vidOf(q);if(q.g!=null||!settled(v)||!v.joins?.length||v.vo?.length||v.ov?.length)return[];const C=[...new Set(v.segs.filter(s=>s.on).map(s=>takeOf(v,s)))].filter(g=>kept(piece(v,g))>.1);return C.length>1?C:[]}
+/* different orders for n clips, the filmed order first and always the same list */
+const ORD={};
+function orders(n){
+  if(ORD[n])return ORD[n];let x=n*7919;const rnd=k=>(x=(x*1103515245+12345)%2147483648,Math.floor(x/2147483648*k)),mixUp=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},first=[...Array(n).keys()];let L=[];
+  if(n<=4){const go=(a,b)=>b.length?b.forEach((y,i)=>go([...a,y],[...b.slice(0,i),...b.slice(i+1)])):L.push(a);go([],first);L=mixUp(L.slice(1))}
+  else{const S=new Set([first.join()]);for(let i=0;i<400&&L.length<59;i++){const a=mixUp([...first]);if(!S.has(a.join())){S.add(a.join());L.push(a)}}}
+  return ORD[n]=[first,...L]}
+const mixOnNow=r=>!!(r.sh||r.hk)&&r.p.m.some(q=>mixClips(q).length),mixMax=r=>r.max??(mixOnNow(r)?15:0);
+/* every video this remix can make, or a varied choice of them when there is a limit. c.p lists what plays, in order */
 function combos(r){
-  let L=[[]];const many=GR.some(([k])=>r.p[k].length>1);for(const[k,one]of GR){const P=r.p[k].filter(q=>pieceLen(q)>.1);if(P.length)L=L.flatMap(c=>P.map(q=>[...c,{q,k,one}])).slice(0,MOST)}
-  return L[0].length>1?L.map(c=>({c,key:c.map(x=>x.q.id).join('+'),name:c.filter(x=>!many||r.p[x.k].length>1).map(x=>x.one+' '+x.q.n).join(', '),len:c.reduce((n,x)=>n+pieceLen(x.q),0)})):[];
-}
-const pieceSig=q=>recipe(piece(vidOf(q),q.g)),madeFor=(r,key)=>vids.find(v=>v.mix?.r===r.id&&v.mix.key===key);
+  const rows=GR.map(([k,one])=>r.p[k].filter(q=>pieceLen(q)>.1).map(q=>({q,k,one}))),[,M,E]=rows,on=mixOnNow(r),many=on||rows.some(P=>P.length>1),limit=mixMax(r)||MOST,CL=new Map(M.map(m=>[m.q.id,on?mixClips(m.q):[]])),LN=new Map(),lenP=p=>{const k=p.q.id+'|'+p.g;if(!LN.has(k))LN.set(k,kept(piece(vidOf(p.q),p.g)));return LN.get(k)};
+  let B=[[]];for(const P of rows)if(P.length)B=B.flatMap(c=>P.map(x=>[...c,x])).slice(0,MOST);B=B.filter(c=>c.length).map(c=>({c}));
+  if(on&&r.hk)for(const m of M)for(const g of CL.get(m.q.id))for(const e of E.length?E:[null])if(B.length<MOST)B.push({c:e?[m,e]:[m],g});
+  const make=(b,i,j)=>{
+    const m=b.c.find(x=>x.k==='m'),all=m?CL.get(m.q.id):[],C=all.filter(g=>g!==b.g),O=on&&r.sh&&C.length>1?orders(C.length):[C.map((_,i)=>i)];if(j>=O.length)return null;
+    const o=O[(i+j)%O.length].map(i=>C[i]),moved=o.join()!==C.join(),p=b.g!=null?[{q:m.q,g:b.g,k:'h'}]:[];
+    for(const x of b.c)if(x===m&&(moved||b.g!=null))p.push(...o.map(g=>({q:x.q,g,k:'m'})));else p.push({q:x.q,g:x.q.g??null,k:x.k});
+    const name=[b.g!=null&&`Clip ${b.g+1} first`,...b.c.filter(x=>!many||r.p[x.k].length>1||(x.k==='h'&&on&&r.hk)).map(x=>x.one+' '+x.q.n),moved&&'order '+o.map(g=>g+1).join('-')].filter(Boolean).join(', ')||'Filmed order';
+    return{p,name,key:b.c.map(x=>x.q.id).join('+')+(b.g!=null?'~k'+b.g:'')+(moved?'~o'+o.join('-'):''),len:p.reduce((n,x)=>n+lenP(x),0),plays:p.flatMap(x=>x.g==null&&CL.get(x.q.id)?.length?CL.get(x.q.id).map(g=>x.q.id+g):[x.q.id+(x.g??'')]).join()}};
+  const got=[],spare=[],seen=new Set(),use=new Map(),gone=new Set(r.done),cost=c=>c.p.reduce((n,x)=>n+(use.get(x.q.id+'|'+x.g)||0),0),take=c=>{got.push(c);for(const x of c.p){const k=x.q.id+'|'+x.g;use.set(k,(use.get(k)||0)+1)}};
+  for(let j=0,at=0;got.length<limit;j++){
+    let any=false,F=[];B.forEach((b,i)=>{const c=make(b,i,j);if(!c)return;any=true;if(c.p.length<2||seen.has(c.plays))return;seen.add(c.plays);c.at=at++;(gone.has(c.key)&&!madeFor(r,c.key)?spare:F).push(c)});if(!any)break;
+    if(F.length<=limit-got.length)F.forEach(take);else while(got.length<limit){let k=0,low=1e9;F.forEach((c,i)=>{const n=cost(c);if(n<low){low=n;k=i}});take(F.splice(k,1)[0])}}
+  got.push(...spare.slice(0,Math.max(0,limit-got.length)));got.sort((a,b)=>a.at-b.at);
+  /* ones already made stay in the list even when the choices above change */
+  for(const v of vids)if(v.mix?.r===r.id&&!got.some(c=>c.key===v.mix.key)){const p=v.mix.p.map(x=>({q:[...r.p[x.k],...r.p.m].find(q=>q.v===x.v&&(q.g==null||q.g===x.g)),g:x.g??null,k:x.k}));if(p.every(x=>x.q&&pieceLen(x.q)>.1))got.push({p,key:v.mix.key,name:v.mix.name||v.name,len:v.len||0})}
+  return got}
+const madeFor=(r,key)=>vids.find(v=>v.mix?.r===r.id&&v.mix.key===key);
 function addPieces(r,k,L){for(const[v,g]of L)r.p[k].push({id:Math.random().toString(36).slice(2,8),n:++r.no[k],v,g});saveMix(r);draw()}
 
 /* each piece is made once and then used in every video it belongs to: its picture as finished video, its sound as plain samples */
@@ -1605,6 +1649,8 @@ async function piecePics(r){
   try{for(const[k]of GR)for(const q of r.p[k]){const v=vidOf(q);if(q.g==null||q.th!=null||!settled(v))continue;q.th=await clipPic(v,q.g);any=true}}finally{thumbing=false}
   if(any){saveMix(r);drawMix()}
 }
+/* a new remix starts with the choices made last */
+const keepMix=r=>{set.mx={sh:!!r.sh,hk:!!r.hk,max:r.max};saveSet();saveMix(r);drawMix()};
 const pic=(t,src)=>{if(src)t.style.backgroundImage=`url(${src})`};
 function drawMix(){
   const r=mixes.find(x=>x.id===mixOn);$('mixHome').hidden=!!r;$('mixOne').hidden=!r;
@@ -1620,10 +1666,14 @@ function drawMix(){
       const bad=/missing|failed/.test(v?.status);if(!ok&&!bad)wait++;b.append(i,`${one} ${q.n}`,el('small',bad||ok&&l<=.1?'bad':'',ok?l>.1?fmt(l):'All cut':bad?'Tap to fix':v?.status==='joining'?'Joining':'Finding cuts'));s.append(b)}
     const a=btn('','pc add',()=>mixAdd(r,k),`Add ${many.toLowerCase()}`);a.append(el('i','','+'),'Add');s.append(a);return[h,s]}));
   document.querySelectorAll('#mixG .strip').forEach((s,i)=>s.scrollLeft=old[i]||0);
-  const L=combos(r),S=new Map();for(const[k]of GR)for(const q of r.p[k])if(pieceLen(q)>.1)S.set(q.id,pieceSig(q));
+  const L=combos(r),S=new Map(),nowIs=c=>JSON.stringify(c.p.map(x=>{const k=x.q.v+'|'+x.g;if(!S.has(k))S.set(k,recipe(piece(vidOf(x.q),x.g)));return S.get(k)}));
+  const multi=r.p.m.some(q=>mixClips(q).length),late=r.p.m.some(q=>{const v=vidOf(q);return q.g==null&&v?.joins?.length&&(v.vo?.length||v.ov?.length)});
+  $('mixVar').hidden=!GR.some(([k])=>r.p[k].length);for(const[i,k]of[['mxS','sh'],['mxK','hk']]){const x=$(i);x.disabled=!multi;x.checked=multi&&!!r[k];x.onchange=()=>{r[k]=x.checked;keepMix(r)}}
+  $('mxN').textContent=!multi?'To shuffle, you need a middle that you filmed in 2 or more clips.'+(late?' Middles with a voiceover or something added on top stay as they are.':''):'Works best when your clips make sense in any order.'+(late?' Middles with a voiceover or something added on top stay as they are.':'');
+  $('mxM').value=mixMax(r);$('mxM').onchange=e=>{r.max=+e.target.value;keepMix(r)};
   const skip=new Set(r.skip),done=new Set(r.done);let todo=[],left=[],going=0,saved=0;
   $('cmb').replaceChildren(...L.map(c=>{
-    const li=el('li'),v=madeFor(r,c.key),old=v?.status==='exported'&&v.recipe!==JSON.stringify(c.c.map(x=>S.get(x.q.id)));
+    const li=el('li'),v=madeFor(r,c.key),old=v?.status==='exported'&&v.recipe!==nowIs(c);
     if(v&&!old){const m=el('div');m.append(el('b','',c.name));
       if(v.status==='exported'){m.append(el('small','',`${fmt(v.len)}, ${v.saved?'saved':'ready to save'}`));v.saved?saved++:left.push(v);li.append(m,btn('Watch','',()=>watch(v),'Watch '+c.name),btn('Save',v.saved?'':'main',()=>save(v),'Save '+c.name))}
       else if(v.status==='exporting'){going++;const p=el('progress');p.max=1;p.value=v.prog||0;p.id='m'+v.id;m.append(el('small','','Making it now'),p);li.append(m)}
@@ -1633,7 +1683,7 @@ function drawMix(){
     const l=el('label','check'),x=el('input'),t=el('span');x.type='checkbox';x.checked=!skip.has(c.key);if(x.checked)todo.push(c);
     x.onchange=()=>{r.skip=r.skip.filter(k=>k!==c.key);if(!x.checked)r.skip.push(c.key);saveMix(r);drawMix()};
     t.append(el('b','',c.name),el('small','',fmt(c.len)+(old?', changed since you made it':done.has(c.key)?', made before':'')));l.append(x,t);li.append(l);return li}));
-  const open=L.filter(c=>{const v=madeFor(r,c.key);return!v||v.status==='exported'&&v.recipe!==JSON.stringify(c.c.map(x=>S.get(x.q.id)))});
+  const open=L.filter(c=>{const v=madeFor(r,c.key);return!v||v.status==='exported'&&v.recipe!==nowIs(c)});
   $('mixHead').hidden=!L.length;$('mixN').textContent=L.length>=MOST?`First ${MOST} combinations`:`${L.length} ${L.length>1?'combinations':'combination'}`;
   $('mixAll').hidden=open.length<2;$('mixAll').textContent=todo.length?'Turn all off':'Turn all on';$('mixAll').onclick=()=>{const K=new Set(open.map(c=>c.key));r.skip=r.skip.filter(k=>!K.has(k));if(todo.length)r.skip.push(...K);saveMix(r);drawMix()};
   $('mixHint').textContent=wait?`Getting ${wait} ${wait>1?'pieces':'piece'} ready.`:L.length?'':'Put at least one piece in two of the rows, and every combination shows up here.';$('mixHint').hidden=!$('mixHint').textContent;
@@ -1647,7 +1697,7 @@ function drawMix(){
 async function makeAll(r,L,mb){
   if(L.length>12&&!await ask(`Make ${L.length} videos? They need about ${(mb/1000).toFixed(1)} GB on this device until you save and remove them.`,'Make them'))return;
   try{const e=await Promise.race([navigator.storage.estimate(),wait(1500)]);if(e?.quota&&(e.quota-e.usage)<mb*1.1e6)return toast('There is not enough room on this device for that many. Turn some off, or remove videos you already saved.')}catch{}
-  let i=0;for(const c of L){const o=madeFor(r,c.key);if(o)await forget(o);const d=vidOf(c.c[0].q),v={id:crypto.randomUUID(),name:`${r.name}, ${c.name.toLowerCase()}`,status:'queued',at:Date.now()+i++/1e3,flip:!!d.flip,thumb:c.c[0].q.th||d.thumb,len:c.len,mix:{r:r.id,key:c.key,p:c.c.map(x=>({v:x.q.v,g:x.q.g??null,k:x.k}))}};vids.push(v);await saveMeta(v)}
+  let i=0;for(const c of L){const o=madeFor(r,c.key);if(o)await forget(o);const d=vidOf(c.p[0].q),v={id:crypto.randomUUID(),name:`${r.name}, ${c.name.toLowerCase()}`,status:'queued',at:Date.now()+i++/1e3,flip:!!d.flip,thumb:c.p[0].q.th||d.thumb,len:c.len,mix:{r:r.id,key:c.key,name:c.name,p:c.p.map(x=>({v:x.q.v,g:x.g,k:x.k}))}};vids.push(v);await saveMeta(v)}
   draw();pump();
 }
 /* watch a finished one */
@@ -1683,7 +1733,7 @@ $('raFile').onchange=e=>{const F=[...e.target.files],{r,k}=addTo;e.target.value=
 $('raFilm').onclick=()=>{const{r,k}=addTo;$('ra').close();camOpen({...newFilm(),name:`${GR.find(g=>g[0]===k)[2]} for ${r.name}`,to:{r:r.id,k}})};
 /* filmed for a remix: hooks and endings are one clip each, a middle is everything together */
 function filmedFor(v){const r=mixes.find(x=>x.id===v.to.r),k=v.to.k;delete v.to;if(!r)return;r.p[k]=r.p[k].filter(q=>q.v!==v.id);v.part=true;v.sep=k!=='m';addPieces(r,k,v.sep&&v.joins?.length?[...Array(v.joins.length+1).keys()].map(g=>[v.id,g]):[[v.id,null]])}
-$('mixNew').onclick=()=>{const r={id:crypto.randomUUID(),kind:'remix',name:'Remix '+(Math.max(0,...mixes.map(m=>+(/^Remix (\d+)$/.exec(m.name)?.[1]||0)))+1),at:Date.now(),p:{h:[],m:[],e:[]},no:{h:0,m:0,e:0},skip:[],done:[]};mixes.push(r);mixOn=r.id;saveMix(r);draw();scrollTo(0,0)};
+$('mixNew').onclick=()=>{const r={id:crypto.randomUUID(),kind:'remix',name:'Remix '+(Math.max(0,...mixes.map(m=>+(/^Remix (\d+)$/.exec(m.name)?.[1]||0)))+1),at:Date.now(),p:{h:[],m:[],e:[]},no:{h:0,m:0,e:0},skip:[],done:[],...set.mx};mixes.push(r);mixOn=r.id;saveMix(r);draw();scrollTo(0,0)};
 $('mixBack').onclick=()=>{mixOn=null;draw();scrollTo(0,0)};
 $('mixName').onchange=e=>{const r=mixes.find(x=>x.id===mixOn),n=e.target.value.trim();if(r&&n){r.name=n;saveMix(r)}e.target.blur();draw()};$('mixName').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('mixDel').onclick=async()=>{const r=mixes.find(x=>x.id===mixOn);if(!r)return;const own=vids.filter(v=>v.part&&mixUse(v).length===1&&mixUse(v)[0]===r);if(own.some(v=>/cutting|joining/.test(v.status))||vids.some(v=>v.mix?.r===r.id&&v.status==='exporting'))return toast('Still working on it. Try again when it is done.');
