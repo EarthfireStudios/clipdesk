@@ -139,6 +139,20 @@ dialog{border-radius:24px;background:var(--card)}dialog .row button:not(.main):n
 #selBar{position:fixed;z-index:3;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;max-width:560px;margin:0 auto;padding:10px 12px;background:#333437f7;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px #0005}#selBar[hidden]{display:none}#selBar button{border-radius:999px;padding:0 8px;white-space:nowrap;font-size:15px}.shell:has(~#selBar:not([hidden])){padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 li.v.pk{cursor:pointer;-webkit-user-select:none;user-select:none}li.v.pk.on{box-shadow:inset 0 0 0 2px var(--hot)}li.v.pk.no{opacity:.45}.tick{width:28px;height:28px;margin:0 8px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}.on>.act .tick{background:var(--hot);border-color:var(--hot)}.on>.act .tick::after{content:'';width:7px;height:13px;margin-top:-3px;border:solid var(--onhot);border-width:0 3px 3px 0;transform:rotate(45deg)}
 body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(76px + env(safe-area-inset-top))}@media(max-width:350px){#recEnd{gap:4px!important}#recEnd #camCut{flex-basis:38px!important}#camNext{font-size:14px;padding:0 6px}}
+#tut,#rdy{width:min(92vw,380px)}#tut{padding:16px}#tut .art{display:block;width:100%;height:auto;background:var(--bg);border-radius:18px}#tut h3{margin:16px 4px 4px;font-size:20px;font-weight:600}#tuW{margin:0 4px;min-height:96px}#tuDots{display:flex;gap:7px;justify-content:center;margin:12px 0}#tuDots i{width:7px;height:7px;border-radius:4px;background:var(--cut)}#tuDots i.on{width:20px;background:var(--hot)}
+#tuNav{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}#tuNav button,#tuX,#rdy button{border-radius:999px;min-height:50px}#tuNav #tuB{background:var(--panel)}#tuX{width:100%;margin-top:6px;background:none!important}#tuL{display:grid;gap:8px;margin-top:14px}#tuL button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:12px 16px;min-height:62px;background:var(--panel);border-radius:16px}#tuL small{display:block;font-size:14px;color:var(--soft);font-weight:400;margin-top:2px}#tuL button::after{content:'›';font-size:24px;color:var(--soft)}
+#rdy{text-align:center}#rdyP{width:108px;height:192px;border-radius:16px;margin:0 auto 14px;background:var(--cut) center/cover}#rdyP.flip{transform:scaleX(-1)}
+.art *{transform-box:fill-box}.art text{font:600 13px Geist,system-ui,sans-serif;fill:#fff;text-anchor:middle}.art .k{fill:#55585d}.art .h{fill:var(--hot)}.art .o{fill:none;stroke:var(--hot);stroke-width:3}.art .on{fill:var(--onhot)}.art .fg{fill:#fff;opacity:.9;stroke:#0005;stroke-width:1.5}.art .w{stroke:#a9acb1;stroke-width:2;stroke-linecap:round;fill:none}.art .s{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){.art [class*=a-]{animation:3.6s ease-in-out infinite both}
+.art .a-tap{animation-name:aTap}.art .a-tap2{animation-name:aTap2}.art .a-l{animation-name:aL}.art .a-r{animation-name:aR}.art .a-gone{animation-name:aGone}.art .a-late{animation-name:aLate}.art .a-ring{animation-name:aRing}.art .a-dot{animation-name:aDot}.art .a-sq{animation-name:aSq}.art .a-trim{animation-name:aTrim}.art .a-cover{animation-name:aCover;transform-origin:right}.art .a-lift{animation-name:aLift}.art .a-back{animation-name:aBack}.art .a-zoom{animation-name:aZoom;transform-origin:center}.art .a-f1{animation-name:aF1}.art .a-f2{animation-name:aF2}.art .a-x{animation-name:aX}.art .a-y{animation-name:aY}.art .a-x2{animation-name:aX;animation-duration:7.2s}.art .a-y2{animation-name:aY;animation-duration:7.2s}.art .a-p1{animation-name:aP1}.art .a-p2{animation-name:aP2}.art .a-p3{animation-name:aP3}.art .a-drop{animation-name:aDrop}}
+@keyframes aTap{0%,100%{transform:translate(18px,22px)}25%,40%{transform:none}32%{transform:scale(.75)}}@keyframes aTap2{0%,45%{transform:none}32%{transform:none}65%,82%{transform:translate(0,46px)}73%{transform:translate(0,46px) scale(.75)}100%{transform:none}}
+@keyframes aL{0%,35%{transform:none}60%,90%{transform:translateX(26px)}100%{transform:none}}@keyframes aR{0%,35%{transform:none}60%,90%{transform:translateX(-26px)}100%{transform:none}}@keyframes aGone{0%,35%{opacity:1}55%,92%{opacity:0}100%{opacity:1}}@keyframes aLate{0%,45%{opacity:0}62%,92%{opacity:1}100%{opacity:0}}
+@keyframes aRing{0%,15%{stroke-dashoffset:226}80%,95%{stroke-dashoffset:70}100%{stroke-dashoffset:226}}@keyframes aDot{0%,12%{opacity:1}15%,82%{opacity:0}85%,100%{opacity:1}}@keyframes aSq{0%,12%{opacity:0}15%,82%{opacity:1}85%,100%{opacity:0}}
+@keyframes aTrim{0%,20%{transform:none}55%,85%{transform:translateX(-56px)}100%{transform:none}}@keyframes aCover{0%,20%{transform:scaleX(0)}55%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes aLift{0%,12%{transform:none}22%{transform:translateY(-10px)}55%{transform:translate(98px,-10px)}65%,90%{transform:translateX(98px)}100%{transform:none}}@keyframes aBack{0%,35%{transform:none}55%,90%{transform:translateX(-98px)}100%{transform:none}}
+@keyframes aZoom{0%,15%{transform:scaleX(.62)}60%,85%{transform:none}100%{transform:scaleX(.62)}}@keyframes aF1{0%,15%{transform:translateX(34px)}60%,85%{transform:none}100%{transform:translateX(34px)}}@keyframes aF2{0%,15%{transform:translateX(-34px)}60%,85%{transform:none}100%{transform:translateX(-34px)}}
+@keyframes aX{0%,45%{opacity:1}50%,95%{opacity:.2}100%{opacity:1}}@keyframes aY{0%,45%{opacity:.2}50%,95%{opacity:1}100%{opacity:.2}}
+@keyframes aP1{0%,20%{transform:none}45%,85%{transform:translateX(152px)}100%{transform:none}}@keyframes aP2{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aP3{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aDrop{0%,20%{transform:none}55%,88%{transform:translateY(40px)}100%{transform:none}}
 #logo{display:block;height:132px;margin:44px auto 40px}#logo.sm{height:52px;margin:8px auto 18px}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.800 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4L21 7l-2.500 3M18.500 14l2.500 3-2.500 3'/%3E%3C/svg%3E")}#mixNew::before{content:none}
 </style></head><body>
@@ -151,10 +165,6 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <svg id="logo" viewBox="17 14 66 72" role="img" aria-label="Clip Desk"><g fill="none" stroke-width="11.5"><path d="M75.294 70.074A30 30 0 0 1 34.530 73.640M34.530 26.360A30 30 0 0 1 75.294 29.926" stroke="var(--hot)"/><path d="M31.059 70.460A30 30 0 0 1 31.059 29.540" stroke="#f5f6f7"/></g><path transform="translate(53 50) scale(.84)" d="M-7-11 11 0-7 11Z" fill="#f5f6f7" stroke="#f5f6f7" stroke-width="5" stroke-linejoin="round"/></svg>
   <label class="pick go"><span>Add videos</span><input id="files" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" multiple></label>
   <button id="film" class="main" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">Film a video</button>
-  <label class="check"><input id="flipNew" type="checkbox"><span>Flip videos so writing reads the right way</span></label>
-  <label class="check" style="margin-top:0"><input id="loudNew" type="checkbox"><span>Make quiet videos louder</span></label>
-  <div class="field" style="margin-top:8px"><label for="autoNew">Auto cut pauses as I add them</label><select id="autoNew"><option value="off">Off</option><option value="long">Long only</option><option value="normal">Normal</option><option value="tight">Tight</option><option value="own" hidden>My settings</option></select></div>
-  <p class="soft small">Choose Photo Library, or Choose Files to reach Google Drive or a hard drive. Keep this page open while it works.</p>
   <div class="bar" id="bulk" hidden><button id="expAll" class="go"></button></div>
   <div id="boxes" role="tablist" aria-label="Folders" hidden><button role="tab" id="boxD"></button><button role="tab" id="boxE"></button></div>
   <div class="hs" style="justify-content:flex-end"><button id="selV" hidden>Select</button></div><ul id="list"></ul><p id="boxNone" class="soft small" hidden></p>
@@ -188,8 +198,12 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <div class="card"><div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></div>
   <label class="check"><input id="mirNew" type="checkbox" aria-describedby="mirN"><span>Mirror the front camera</span></label></div>
   <p class="soft small" id="mirN">On saves your video the way you see yourself while filming, so writing is backwards. Off saves it the way other people see you.</p>
+  <h3>New videos</h3>
+  <div class="card"><label class="check"><input id="flipNew" type="checkbox"><span>Flip videos so writing reads the right way</span></label>
+  <label class="check"><input id="loudNew" type="checkbox"><span>Make quiet videos louder</span></label></div>
+  <p class="soft small">These apply to videos you add from your photos or files. Louder also applies to videos you film.</p>
   <h3>Auto cut</h3>
-  <div class="card"><div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
+  <div class="card"><div class="field"><label for="autoNew">Auto cut new videos</label><select id="autoNew"><option value="off">Off</option><option value="long">Long only</option><option value="normal">Normal</option><option value="tight">Tight</option><option value="own" hidden>My settings</option></select></div><div class="field"><label for="gap">Cut pauses longer than</label><output id="gapO"></output><input id="gap" type="range" min="0.2" max="1.5" step="0.05"></div>
   <div class="field"><label for="pad">Space left around your words</label><output id="padO"></output><input id="pad" type="range" min="0.02" max="0.3" step="0.02"></div>
   <div class="field"><label for="sens">How quiet is a pause?</label><output id="sensO"></output><input id="sens" type="range" min="0.15" max="0.6" step="0.05" aria-describedby="sensN"><p id="sensN" class="soft small">Slide left if it cuts off your words. Slide right if it leaves pauses in.</p></div>
   <label class="check"><input id="repNew" type="checkbox"><span>When I say the same words twice, keep the better take</span></label></div>
@@ -201,8 +215,10 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <div class="card"><div class="field"><span>Space used on this device</span><span id="used" class="soft">Unknown</span></div>
   <div class="bar"><button id="clean" style="width:100%">Remove videos already saved</button></div></div>
   <p class="soft small">Videos stay in this browser on this device and are not uploaded. Your browser can clear them, so keep your originals.</p>
+  <h3>Help</h3>
+  <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">31</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">32</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -225,13 +241,13 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <canvas id="wave" role="img" aria-label="Waveform. Drag to move through the video, tap a clip to show its trim handles, press and hold a clip to move it, pinch to zoom."></canvas>
   <div class="tools">
     <div class="seg"><button id="prev" class="icon" aria-label="Previous part">‹</button><span id="info" style="text-align:center" aria-live="polite"></span><button id="next" class="icon" aria-label="Next part">›</button></div>
-    <div class="row tl" id="tl"><button class="ico" id="split">Split</button><button class="ico" id="toggle"></button><button class="ico" id="hear">Listen</button><button class="ico" id="flip" aria-pressed="false">Flip</button><button class="ico" id="vol"></button></div>
+    <div class="row tl" id="tl"><button class="ico" id="split">Split</button><button class="ico" id="toggle"></button><button class="ico" id="hear" aria-label="Play only this clip">Play clip</button><button class="ico" id="flip" aria-pressed="false">Flip</button><button class="ico" id="vol"></button></div>
     <div id="voTools" hidden><div class="row"><button id="voRec" class="go">Record</button><label class="pick" id="voAdd"><span>Add audio</span><input id="voFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac"></label><button id="voDone">Done</button></div>
       <div class="row" id="voRow"><button id="voHear">Listen</button><button id="voVol"></button><button id="voDuck"></button><button id="voDel">Delete</button></div></div>
     <div id="ovTools" hidden><div class="row" id="ovTop"><label class="pick go"><span>Choose video or photo</span><input id="ovFile" type="file" accept="video/*,image/*,.mov,.mp4,.m4v,.webm" multiple></label><button id="ovDone">Done</button></div>
       <div class="row" id="ovRow"><button id="ovHear">Play</button><button id="ovSize"></button><button id="ovDel">Delete</button></div></div>
     <div id="onTools" class="edge" hidden><span class="small">Start</span><button data-e="s" data-d="1">Cut more</button><button data-e="s" data-d="-1">Add back</button><span class="small">End</span><button data-e="e" data-d="-1">Cut more</button><button data-e="e" data-d="1">Add back</button></div>
-    <div class="row" id="mv"><button id="swap" class="ico main" hidden aria-label="Use this take">Use this</button><button class="ico" id="auto">Auto cut</button><button class="ico" id="ovOpen" aria-label="Put a video or photo on top">On top</button><button class="ico" id="voOpen" aria-label="Voice over">V.O.</button><button class="ico" id="flag"></button></div>
+    <div class="row" id="mv"><button id="swap" class="ico main" hidden aria-label="Use this take">Use this</button><button class="ico" id="auto">Auto cut</button><button class="ico" id="ovOpen" aria-label="Overlay: put a video or photo on top">Overlay</button><button class="ico" id="voOpen" aria-label="Voice over">V.O.</button><button class="ico" id="flag"></button></div>
   </div>
 </section>
 <input id="refind" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" tabindex="-1" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0">
@@ -247,12 +263,14 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="pm" aria-labelledby="pmT"><p id="pmT" style="margin:0 0 4px;font-weight:600"></p><p class="soft" id="pmW" style="margin:0 0 8px"></p><div style="display:grid;gap:8px;margin-top:8px"><button id="pmE"></button><button id="pmD">Remove</button><button id="pmX">Cancel</button></div></dialog>
 <dialog id="wd" aria-labelledby="wdT"><p id="wdT" style="margin:0 4px 10px;font-weight:600"></p><video id="wdV" playsinline controls></video><button id="wdX" class="main" style="width:100%;margin-top:10px">Done</button></dialog>
 <dialog id="td" aria-labelledby="tdT"><p id="tdT" style="margin:0 0 6px;font-weight:600"></p><p class="soft" id="tdW" style="margin:0"></p><div style="display:grid;gap:8px;margin-top:14px"><button id="tdN" class="main">Keep everything</button><button id="tdF"></button><button id="tdA"></button></div></dialog>
+<dialog id="tut" aria-labelledby="tuT"><div id="tuA"></div><h3 id="tuT"></h3><p id="tuW" class="soft" aria-live="polite"></p><div id="tuL" hidden></div><div id="tuDots" aria-hidden="true"></div><div id="tuNav"><button id="tuB">Back</button><button id="tuN" class="go">Next</button></div><button id="tuX">Close</button></dialog>
+<dialog id="rdy" aria-labelledby="rdyT"><div id="rdyP"></div><p id="rdyT" style="margin:0;font-weight:600;font-size:20px"></p><p id="rdyW" class="soft" style="margin:4px 0 0"></p><div style="display:grid;gap:8px;margin-top:16px"><button id="rdyS" class="go">Save</button><button id="rdyV">Watch it first</button><button id="rdyN">Not now</button></div></dialog>
 <dialog id="ask"><p id="askT"></p><div class="row"><button id="askN">Cancel</button><button id="askY" class="main"></button></div></dialog>
 
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="31"</script>
+<script>window.VER="32"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -295,7 +313,7 @@ function lost(v){if(v.status!=='missing')v.back=/waiting|cutting/.test(v.status)
 /* keep one video ready in memory, drop the others that are safely stored */
 const trimMem=v=>{for(const x of vids)if(x!==v&&x!==cur&&x.stored&&!/cutting|exporting/.test(x.status))x.file=null};
 
-const set=Object.assign({gap:.35,pad:.08,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,mirror:false,tidy:true,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
+const set=Object.assign({gap:.35,pad:.08,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,mirror:false,tidy:true,tips:false,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
 /* the presets became tighter: move anyone who was on one of the old ones */
 if(!set.cutV){for(const[g,p,G,P]of[[.8,.1,.7,.1],[.45,.1,.35,.08],[.25,.06,.2,.06]])if(Math.abs(set.gap-g)<.001&&Math.abs(set.pad-p)<.001){set.gap=G;set.pad=P;break}set.cutV=2;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}}
 /* the accent colour. A very dark choice is lightened until it can be seen on charcoal, and the words on it turn black or white to suit */
@@ -564,7 +582,7 @@ const mergeOn=segs=>{const r=[];for(const s of segs)if(s.on){const p=r.at(-1);if
 
 /* one job at a time: cut everything first, then export */
 let busy=false,hidden=false;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hidden=true;else pump()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidden=true;else{pump();readyAsk()}});
 async function pump(){
   if(busy||film)return;const v=vids.find(x=>x.status==='waiting')||vids.find(x=>x.status==='queued');if(!v)return;
   busy=true;hidden=document.hidden;const was=v.status;let lock;
@@ -572,7 +590,7 @@ async function pump(){
   v.status=was==='waiting'?'cutting':'exporting';v.prog=0;v.err='';draw();
   try{
     if(was==='waiting'){await analyse(v);v.status='ready'}
-    else{const made=v.mix?'':recipe(v),b=v.mix?await makeMix(v):await render(v);if(vids.includes(v)){if(!v.mix)v.recipe=made;v.out=b;v.outSize=b.size;v.saved=false;v.status='exported';draw();await putParts(v,'out',b);if(v.mix&&v.outStored)v.out=null}}
+    else{const made=v.mix?'':recipe(v),b=v.mix?await makeMix(v):await render(v);if(vids.includes(v)){if(!v.mix)v.recipe=made;v.out=b;v.outSize=b.size;v.saved=false;v.status='exported';draw();await putParts(v,'out',b);if(v.mix&&v.outStored)v.out=null;if(!v.mix)fresh.add(v.id)}}
     v.tries=0;
   }catch(e){
     console.error(e);
@@ -583,7 +601,7 @@ async function pump(){
   try{lock?.release()}catch{}
   if(vids.includes(v))await saveMeta(v);
   if(!vids.some(x=>x.mix&&/queued|exporting/.test(x.status)))cooked.clear();
-  busy=false;draw();if(cur)paint();if(!document.hidden)pump();
+  busy=false;draw();if(cur)paint();if(!document.hidden)pump();readyAsk();
 }
 
 /* lists */
@@ -752,7 +770,7 @@ let aim=null,going=false,tries=0,fixing=false,began=0,again=false,seen={t:-1,at:
 const logs=[],note=(...a)=>{logs.push((performance.now()/1000).toFixed(2)+' '+a.join(' '));if(logs.length>140)logs.shift()};
 const state=()=>`t${vid.currentTime.toFixed(2)} paused:${vid.paused} seeking:${vid.seeking} ready:${vid.readyState} net:${vid.networkState} sound:${gainN?mix.state:'direct'} ${((cur?.file?.size||0)/1e6).toFixed(0)}MB ${cur?.w}x${cur?.h}`;
 const jump=t=>{if(Math.abs(vid.currentTime-t)<.015)return;aim={t,at:performance.now()};frame.n=0;ownStop(.06);vid.currentTime=t};
-const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Listen';$('voHear').textContent=going?'Stop':'Listen';$('ovHear').textContent=going?'Stop':'Play it'};
+const label=()=>{$('play').textContent=$('volP').textContent=going?'Pause':'Play';$('hear').textContent=going&&stopAt!=null?'Stop':'Play clip';$('voHear').textContent=going?'Stop':'Listen';$('ovHear').textContent=going?'Stop':'Play it'};
 const halt=()=>{going=false;raw=false;stopE=null;voQuiet();ownStop();vid.pause();for(const x of oels.values())if(x.p)x.e.pause();label()};
 /* the preview only goes through the sound mixer when a video is not at its original volume */
 let ear=null,loudOut=0,mixAt=null;const earD=new Float32Array(1024);
@@ -1022,7 +1040,7 @@ async function edit(v){
   if(!v)return;if(!v.file){toast('Opening.');if(!await ensure(v)){shutIf();lost(v);return toast('The saved copy of this video is gone, but your edits are safe. Tap Find video and choose it again.')}$('toast').hidden=true}
   if(cur!==v)boxWas=boxOf(v);cur=v;$('ed').hidden=false;$('ed').classList.remove('big');$('big').textContent='Full view';$('edName').textContent=v.name;URL.revokeObjectURL(url);url=URL.createObjectURL(v.file);vid.src=url;vid.load();ownOpen(v);
   stopAt=null;raw=false;trim=false;lift=drag=hold=pinch=null;pts.clear();aim=null;going=fixing=false;tries=0;vo=ovm=false;vsel=osel=null;label();ovClear();for(const id of new Set((v.ov||[]).map(q=>q.id)))picFile(v,id).then(b=>{if(!b&&cur===v)toast('A video on top is no longer stored here. Delete it and add it again.')});for(const q of v.vo||[])voLoad(v,q.id).then(b=>{if(!b&&cur===v)toast('A voiceover on this video is no longer stored here. Delete it and record it again.')});note('open',v.name.length,'gain',v.gain||1);
-  const i=Math.max(0,v.segs.findIndex(s=>s.on)); /* always the first frame; the Check button goes to spots to look at */vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});
+  const i=Math.max(0,v.segs.findIndex(s=>s.on)); /* always the first frame; the Check button goes to spots to look at */vid.onloadedmetadata=()=>{if(Math.abs(vid.duration-v.dur)>.3)note('length differs',vid.duration.toFixed(2),v.dur.toFixed(2));show(sel)};show(i);$('back').focus({preventScroll:true});tipsOnce();
 }
 const shutIf=()=>{if(cur)shut()};
 function shut(){if(rec)voStop();halt();ownShut();ovClear();vbuf.clear();if(cur&&mine(cur))showBox(boxOf(cur));cur=null;freshPlayer();session('playback');lift=drag=null;$('ed').hidden=true;draw()}
@@ -1095,7 +1113,7 @@ $('approve').onclick=()=>{
   shut();exportNow([v])};
 function exportNow(L){for(const v of L){if(v.status==='exported'){v.out=null;v.outStored=null;v.saved=false;delParts(v.id,'out')}v.status='queued';v.box='edited';v.err='';saveMeta(v)}showBox('edited');go('Save');draw();pump()}
 $('nextUp').onclick=()=>{const n=vids.find(v=>mine(v)&&v.status==='ready'&&boxOf(v)==='draft');if(n)edit(n)};
-let boxWas='';$('back').onclick=()=>{const v=cur;shut();if(v&&mine(v)&&boxWas==='draft'&&boxOf(v)==='edited')toast(`${v.name} is in Edited now.`)};
+let boxWas='';$('back').onclick=()=>{const v=cur;shut();readyAsk();if(v&&mine(v)&&boxWas==='draft'&&boxOf(v)==='edited')toast(`${v.name} is in Edited now.`)};
 const pick=i=>{if(rec)return;if(i<0||i>=cur.segs.length)return;trim=false;halt();stopAt=null;show(i)};
 $('prev').onclick=()=>pick(sel-1);$('next').onclick=()=>pick(sel+1);
 $('zin').onclick=()=>{px=clampPx(px*1.6);paint()};$('zout').onclick=()=>{px=clampPx(px/1.6);paint()};
@@ -1528,7 +1546,7 @@ function camOpen(v){
   if(!set.camOk&&vids.some(x=>x.storing))return toast('A video is still being saved. Try again in a moment.');
   film={v:v||newFilm(),look:null,ready:false};$('cam').hidden=false;lookEnd();camDraw();if(mix)freshPlayer();camStart();$('camX').focus({preventScroll:true});
 }
-async function camClose(){if(film?.rec||film?.saving)return;const home=film?.v.addTo&&!pend.includes(film.v)?vids.find(x=>x.id===film.v.addTo):null;goneFor(film);lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();const q=pend.splice(0);for(const v of q)await finish(v);if(home&&!cur&&!film)edit(home)}
+async function camClose(){if(film?.rec||film?.saving)return;const home=film?.v.addTo&&!pend.includes(film.v)?vids.find(x=>x.id===film.v.addTo):null;goneFor(film);lookEnd();await camStop();session('auto');freshPlayer();film=null;$('cam').hidden=true;draw();pump();readyAsk();const q=pend.splice(0);for(const v of q)await finish(v);if(home&&!cur&&!film)edit(home)}
 /* clips become one ordinary video, then the pauses are cut like any other */
 async function finish(v){
   if(v.status!=='filming'||!v.takes.length)return;if(v.addTo){const t=vids.find(x=>x.id===v.addTo&&x.segs&&!/cutting|exporting|queued|missing/.test(x.status));if(t)return finishOnto(v,t);delete v.addTo}v.status='joining';v.err='';draw();
@@ -1736,6 +1754,51 @@ $('mixName').onchange=e=>{const r=mixes.find(x=>x.id===mixOn),n=e.target.value.t
 $('mixDel').onclick=async()=>{const r=mixes.find(x=>x.id===mixOn);if(!r)return;const own=vids.filter(v=>v.part&&mixUse(v).length===1&&mixUse(v)[0]===r);if(own.some(v=>/cutting|joining/.test(v.status))||vids.some(v=>v.mix?.r===r.id&&v.status==='exporting'))return toast('Still working on it. Try again when it is done.');
   if(!await ask(`Delete "${r.name}"?${own.length?' The clips you added only for it are deleted too.':''} Finished videos stay on the Save page.`,'Delete'))return;
   mixes=mixes.filter(x=>x!==r);mixOn=null;await keep('meta',s=>s.delete(r.id));for(const v of[...own,...vids.filter(v=>v.mix?.r===r.id&&v.status==='queued')])await forget(v);draw()};
+
+/* ---------- tutorial ----------
+   Small moving pictures with a line or two each. The same cards are used for the tips shown the first time a video is opened */
+const wv=(x,n)=>`<path class="w" d="${Array.from({length:n},(_,i)=>{const h=[5,9,6,13,8,4,11][i%7];return`M${x+i*8} ${80-h}v${h*2}`}).join('')}"/>`,cl=(x,w,c='k')=>`<rect class="${c}" x="${x}" y="50" width="${w}" height="60" rx="10"/>`,fing=(x,y,c)=>`<circle class="fg ${c}" cx="${x}" cy="${y}" r="13"/>`,pill=(x,y,w,t,c='k')=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="38" rx="19"/><text x="${x+w/2}" y="${y+24}"${c==='h'?' class="on"':''}>${t}</text>`;
+const ART={
+  begin:pill(60,34,180,'Add videos','h')+pill(60,80,180,'Film a video')+fing(222,60,'a-tap2'),
+  pause:`<defs><pattern id="tuS" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#55585d"/></pattern></defs><g class="a-l">${cl(26,74)}${wv(36,7)}</g><g class="a-gone"><rect x="104" y="50" width="22" height="60" rx="6" fill="url(#tuS)"/><rect x="174" y="50" width="22" height="60" rx="6" fill="url(#tuS)"/></g>${cl(130,40)}${wv(138,4)}<g class="a-r">${cl(200,74)}${wv(210,7)}</g>`,
+  rec:`<circle cx="150" cy="80" r="36" fill="none" stroke="#55585d" stroke-width="6"/><circle class="a-ring" cx="150" cy="80" r="36" fill="none" stroke="var(--hot)" stroke-width="6" stroke-dasharray="226" stroke-dashoffset="70" transform="rotate(-90 150 80)" style="transform-box:view-box"/><circle class="a-dot" cx="150" cy="80" r="26" fill="#ff4b44"/><rect class="a-sq" x="137" y="67" width="26" height="26" rx="6" fill="#ff4b44"/>`,
+  oops:`<circle cx="100" cy="80" r="36" fill="none" stroke="#55585d" stroke-width="6"/><path d="M100 44A36 36 0 0 1 131 98" fill="none" stroke="var(--hot)" stroke-width="6"/><path class="a-gone" d="M127 104A36 36 0 0 1 82 111" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="80" r="26" fill="#ff4b44"/><circle class="k" cx="200" cy="80" r="26"/><path class="s" d="M195 70h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-16l-9-10zM199 76l8 8m0-8l-8 8"/>${fing(206,90,'a-tap')}`,
+  done:pill(26,46,118,'Next video')+pill(156,46,118,'Done','h')+'<text x="85" y="108" style="font-weight:400;fill:#adb0b5">start another</text><text x="215" y="108" style="font-weight:400;fill:#adb0b5">all finished</text>',
+  trim:`${cl(50,200)}${wv(64,22)}<rect class="a-cover" x="194" y="46" width="60" height="68" fill="var(--bg)"/><path class="o" d="M50 50h144M50 110h144"/><g class="a-gone"><path class="o" d="M194 50h56M194 110h56"/></g><circle class="h" cx="50" cy="126" r="7"/><g class="a-trim"><path class="o" d="M250 50v60"/><circle class="h" cx="250" cy="126" r="7"/><circle class="fg" cx="252" cy="130" r="13"/></g>`,
+  move:`<g class="a-back">${cl(154,94)}<text x="201" y="85">2</text></g><g class="a-lift">${cl(56,94,'h')}<text class="on" x="103" y="85">1</text><circle class="fg" cx="120" cy="98" r="13"/></g>`,
+  zoom:`<g class="a-zoom">${cl(24,120)}${cl(150,126)}${wv(38,12)}${wv(164,13)}</g>${fing(84,96,'a-f1')}${fing(216,96,'a-f2')}`,
+  split:`${cl(30,78)}${wv(42,7)}<g class="a-gone">${cl(112,60)}${wv(122,6)}</g><rect class="a-late" x="113.500" y="51.500" width="57" height="57" rx="9" fill="none" stroke="#6d7177" stroke-width="2" stroke-dasharray="5 5"/>${cl(176,94)}${wv(188,9)}<path class="s" d="M110 38v84M174 38v84" style="stroke:var(--hot)"/>`,
+  tools:[['Vol','M-9-4h4l6-5v18l-6-5h-4zM6-5a7 7 0 0 1 0 10'],['Flip','M0-10v20M-4-7v14h-8zM4-7v14h8z'],['Overlay','M-9-4h12v13h-12zM-4-9h13v13'],['V.O.','M-3-6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM-7-1a7 7 0 0 0 14 0M0 6v4']].map(([t,d],i)=>`<g transform="translate(${20+i*67} 46)"><rect class="k" width="60" height="66" rx="14"/><path class="s" style="stroke-width:2" d="${d}" transform="translate(30 25)"/><text x="30" y="54" style="font-size:12px;font-weight:500">${t}</text></g>`).join(''),
+  mix:[['Hook 1',24,20,'k a-x'],['Hook 2',24,84,'k a-y'],['Middle',116,52,'h'],['Ending 1',208,20,'k a-x2'],['Ending 2',208,84,'k a-y2']].map(([t,x,y,c])=>`<g class="${c.split(' ')[1]||''}"><rect class="${c[0]}" x="${x}" y="${y}" width="68" height="54" rx="12"/><text x="${x+34}" y="${y+32}"${c==='h'?' class="on"':''} style="font-size:12px">${t}</text></g>`).join('')+'<path class="w" d="M96 78h14M190 78h12"/>',
+  shuffle:[1,2,3].map((n,i)=>`<g class="a-p${n}"><rect class="${n===1?'h':'k'}" x="${40+i*76}" y="50" width="68" height="60" rx="12"/><text x="${74+i*76}" y="85"${n===1?' class="on"':''}>${n}</text></g>`).join(''),
+  save:`<rect x="106" y="78" width="88" height="58" rx="14" fill="none" stroke="#6d7177" stroke-width="3"/><text x="150" y="128" style="font-size:12px;font-weight:400">Photos</text><g class="a-drop"><rect class="h" x="133" y="14" width="34" height="50" rx="8"/><path class="on" d="M145 31v16l12-8z"/></g>`,
+  space:`<rect class="k" x="62" y="38" width="50" height="78" rx="10"/><rect class="k" x="125" y="38" width="50" height="78" rx="10"/><g class="a-gone"><rect class="h" x="188" y="38" width="50" height="78" rx="10"/><path class="on" d="M206 66v22l17-11z"/></g><g class="a-late"><path class="s" d="M201 66h24M207 66l2 26h8l2-26M209 62h8"/></g>`};
+const TUTOR=[
+  ['Getting started','Add or film your first video',[['begin','Add or film','Tap Add videos to pick some from your photos, Google Drive or a hard drive. You can pick several at once. Or tap Film a video to use the camera.'],['pause','Pauses come out','Clip Desk listens to each video and cuts the long pauses for you. Nothing is lost. You can bring any part back.']]],
+  ['Filming','Record in short clips',[['rec','Stop and start','Tap the red button to record, and tap it again to stop. Film as many clips as you like. They join into one video.'],['oops','Made a mistake?','Tap the X button to delete your last clip, then film it again. Tap Undo if you change your mind.'],['done','Next video or Done','Next video finishes this one and starts a new one. Done means you are finished filming.']]],
+  ['Editing','Trim, move and cut',[['trim','Tap a clip to trim it','Then drag either end in or out. Tap the clip again when you are done.'],['move','Press and hold to move it','Hold a clip until it lifts, then drag it where you want it to play.'],['zoom','Pinch to zoom','Spread two fingers to see more detail. Tap All to see the whole video again.'],['split','Take out a part','Put the line where the part starts and tap Split. Do the same where it ends. Then tap Cut this on the piece in between.'],['tools','More you can do','Vol makes it louder. Flip mirrors the picture. Overlay puts a photo or video on top. V.O. records your voice over the video.']]],
+  ['Remix','Turn a few clips into many videos',[['mix','Mix and match','Add hooks, middles and endings. Clip Desk makes a finished video from every combination, so 2 hooks and 2 endings make 4 videos.'],['shuffle','Shuffle for more variety','If you film a middle in 2 or more clips, Remix can also play them in a different order.']]],
+  ['Saving','Get videos to your photos',[['save','Export, then save','Tap Export when your video looks right. When it is ready, tap Save, then Save Video to put it in your photos.'],['space','Free up space','After you save, Clip Desk asks if you want to delete what you no longer need. Check that the video is in your photos first.']]]];
+let tu=null;
+function tour(cards,end,menu){tu={cards,i:0,end,menu};tuDraw();if(!$('tut').open)$('tut').showModal()}
+function tuMenu(){tu=null;$('tuT').textContent='Tutorial';$('tuA').hidden=$('tuW').hidden=$('tuDots').hidden=$('tuNav').hidden=true;$('tuL').hidden=false;$('tuX').textContent='Close';
+  $('tuL').replaceChildren(...TUTOR.map(([t,s,c])=>{const b=el('button'),d=el('span');d.append(t,el('small','',s));b.append(d);b.onclick=()=>tour(c,tuMenu,true);return b}));if(!$('tut').open)$('tut').showModal()}
+function tuDraw(){const{cards,i,menu}=tu,[a,t,w]=cards[i],last=i===cards.length-1;$('tuA').hidden=$('tuW').hidden=$('tuDots').hidden=$('tuNav').hidden=false;$('tuL').hidden=true;
+  $('tuA').innerHTML=`<svg class="art" viewBox="0 0 300 150" aria-hidden="true">${ART[a]}</svg>`;$('tuT').textContent=t;$('tuW').textContent=w;$('tuDots').replaceChildren(...cards.map((_,k)=>el('i',k===i?'on':'')));
+  $('tuB').textContent='Back';$('tuB').style.visibility=i||menu?'visible':'hidden';$('tuN').textContent=last?menu?'Done':'Got it':'Next';$('tuX').textContent=menu?'Close':'Skip'}
+$('tuN').onclick=()=>{if(++tu.i<tu.cards.length)return tuDraw();const e=tu.end;tu=null;e?e():$('tut').close()};
+$('tuB').onclick=()=>{if(--tu.i<0)return tuMenu();tuDraw()};$('tuX').onclick=()=>$('tut').close();$('tut').onclose=()=>{tu=null;$('tuA').replaceChildren()};
+$('tutGo').onclick=tuMenu;
+/* the first time a video is opened: the three things no button shows */
+function tipsOnce(){if(set.tips||$('tut').open||cur?.segs==null)return;set.tips=true;saveSet();tour(TUTOR[2][2].slice(0,3))}
+/* say so when an export is done, with Save right there. Waits while something else is on screen */
+const fresh=new Set();
+function readyAsk(){
+  if(!fresh.size||cur||film||document.hidden||document.querySelector('dialog[open]')||vids.some(v=>!v.mix&&/queued|exporting/.test(v.status)))return;
+  const L=vids.filter(v=>fresh.has(v.id)&&v.status==='exported'&&!v.saved&&v.out);fresh.clear();const n=L.length;if(!n)return;
+  const D=$('rdy'),v=L[0],p=$('rdyP');p.style.backgroundImage=v.thumb?`url(${v.thumb})`:'';p.classList.toggle('flip',!!v.flip);
+  $('rdyT').textContent=n>1?`${n} videos are ready`:'Your video is ready';$('rdyW').textContent=n>1?'':v.name;$('rdyS').textContent=n>10?`Save the first 10 of ${n}`:n>1?`Save all ${n}`:'Save';$('rdyV').hidden=n>1;
+  $('rdyS').onclick=()=>{D.close();save(...L.slice(0,10))};$('rdyV').onclick=()=>watch(v);$('rdyN').onclick=()=>D.close();D.showModal()}
 
 if(set.camAsk&&!set.camOk){set.camAsk=false;saveSet();toast('If you just allowed the camera, tap Film a video again.')}
 showSet();draw();
