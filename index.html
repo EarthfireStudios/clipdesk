@@ -153,7 +153,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(76px + env(safe-area-in
 @keyframes aZoom{0%,15%{transform:scaleX(.62)}60%,85%{transform:none}100%{transform:scaleX(.62)}}@keyframes aF1{0%,15%{transform:translateX(34px)}60%,85%{transform:none}100%{transform:translateX(34px)}}@keyframes aF2{0%,15%{transform:translateX(-34px)}60%,85%{transform:none}100%{transform:translateX(-34px)}}
 @keyframes aX{0%,45%{opacity:1}50%,95%{opacity:.2}100%{opacity:1}}@keyframes aY{0%,45%{opacity:.2}50%,95%{opacity:1}100%{opacity:.2}}
 @keyframes aP1{0%,20%{transform:none}45%,85%{transform:translateX(152px)}100%{transform:none}}@keyframes aP2{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aP3{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aDrop{0%,20%{transform:none}55%,88%{transform:translateY(40px)}100%{transform:none}}
-#logo{display:block;height:132px;margin:44px auto 40px}#logo.sm{height:52px;margin:8px auto 18px}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
+#logo{display:block;height:clamp(110px,26svh,240px);margin:9svh auto 6.5svh}#logo.sm{height:clamp(72px,18svh,170px);margin:4svh auto 4.5svh}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.800 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4L21 7l-2.500 3M18.500 14l2.500 3-2.500 3'/%3E%3C/svg%3E")}#mixNew::before{content:none}
 </style></head><body>
 <div class="shell">
@@ -195,7 +195,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h2 id="lookT">Your color</h2>
   <div id="hues" role="radiogroup" aria-labelledby="lookT"></div>
   <h3>Filming</h3>
-  <div class="card"><div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></div>
+  <div class="card"><div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div>
   <label class="check"><input id="mirNew" type="checkbox" aria-describedby="mirN"><span>Mirror the front camera</span></label></div>
   <p class="soft small" id="mirN">On saves your video the way you see yourself while filming, so writing is backwards. Off saves it the way other people see you.</p>
   <h3>New videos</h3>
@@ -218,7 +218,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">33</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">34</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -270,7 +270,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="33"</script>
+<script>window.VER="34"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -753,7 +753,7 @@ function showHues(){
   $('hues').replaceChildren(...HUES.map(([name,h])=>{const b=btn('','',()=>pickHue(h),name);b.role='radio';b.setAttribute('role','radio');b.setAttribute('aria-checked',h===now);b.style.setProperty('--c',h);return b}),own)}
 for(const[i,k]of[['mirNew','mirror'],['tidyNew','tidy']]){$(i).checked=set[k];$(i).onchange=e=>{set[k]=e.target.checked;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}}}
 $('ringLen').onchange=e=>{set.ring=+e.target.value;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}};
-const showSet=()=>{showHues();$('ringLen').value=set.ring||300;for(const k of['gap','pad','sens','shape'])$(k).value=set[k];$('gapO').textContent=(+set.gap).toFixed(2)+' s';$('padO').textContent=(+set.pad).toFixed(2)+' s';$('sensO').textContent=set.sens<.3?'Only near silence':set.sens<.45?'Normal':'Quiet talking too';
+const showSet=()=>{if(set.ring>300)set.ring=300;showHues();$('ringLen').value=set.ring||300;for(const k of['gap','pad','sens','shape'])$(k).value=set[k];$('gapO').textContent=(+set.gap).toFixed(2)+' s';$('padO').textContent=(+set.pad).toFixed(2)+' s';$('sensO').textContent=set.sens<.3?'Only near silence':set.sens<.45?'Normal':'Quiet talking too';
   const own=!Object.values(PRESET).some(isPreset);$('autoNew').querySelector('[value=own]').hidden=!own;$('autoNew').value=!set.auto?'off':own?'own':Object.keys(PRESET).find(k=>isPreset(PRESET[k]))};
 /* auto cut strengths: each sets the pause length and the space around words shown in Settings */
 const PRESET={long:{gap:.7,pad:.1},normal:{gap:.35,pad:.08},tight:{gap:.2,pad:.06}},isPreset=p=>near(p.gap,set.gap)&&near(p.pad,set.pad);
@@ -1315,7 +1315,7 @@ function cvNew(){const n=cv.cloneNode(false);n.removeAttribute('style');n.muted=
 new ResizeObserver(camFit).observe($('camView'));
 /* the ring round the record button: one arc for each clip, with a gap between. A full turn is 30 seconds; when the video is longer the turn stands for more */
 /* how long one full turn of the ring is, chosen in Settings. Filming past it only makes the ring count twice as far */
-const turnFor=all=>{let t=+set.ring||300;while(all>t)t*=2;return t};
+const turnFor=all=>{let t=Math.min(+set.ring||300,300);while(all>t)t*=2;return t};
 function ringDraw(){
   if(!film)return;const L=film.v.takes.map(t=>t.dur),now=film.rec?(performance.now()-film.t0)/1000:film.saving?film.held||0:0,all=L.reduce((a,b)=>a+b,0)+now,turn=turnFor(all),R=42,C=2*Math.PI*R,gapOf=n=>Math.min(C*.012,n*.4);
   const arc=(from,len,c)=>{const o=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const[k,x]of Object.entries({cx:46,cy:46,r:R,stroke:c,'stroke-dasharray':`${len} ${C}`,'stroke-dashoffset':-from}))o.setAttribute(k,x);return o};
