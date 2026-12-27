@@ -70,7 +70,7 @@ progress::-webkit-progress-bar{background:var(--cut)}progress::-webkit-progress-
 #camMsg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:#0c0d0ee0;border-radius:8px;padding:14px;max-width:460px;margin:auto!important}
 #camLive,#camLook{padding:8px 12px 12px;display:grid;gap:8px;max-width:560px;width:100%;margin:0 auto}.cr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:center;justify-items:center}.cr>button{width:100%}
 #cam #rec{position:absolute;inset:12px;width:68px;height:68px;min-height:0;border-radius:34px;background:transparent;border:0;padding:0;display:grid;place-items:center}#recBox{position:relative;width:92px;height:92px;grid-column:2}#ring{position:absolute;inset:0;transform:rotate(-90deg);filter:drop-shadow(0 0 2px #0009)}#ring circle{fill:none;stroke-width:6}#camNext{grid-column:1}#recEnd{grid-column:3;width:100%;display:flex;gap:8px}#recEnd #camCut{flex:0 0 48px;padding:0;display:grid;place-items:center}#recEnd #camCut[hidden]{display:none}#recEnd #camDone{flex:1 1 0;min-width:0;padding:0 4px}.cr:has(#rec){grid-auto-flow:row;grid-template-columns:1fr 92px 1fr;grid-auto-rows:92px}.cr:has(#rec)>*{grid-row:1}#camGone{display:flex;gap:12px;align-items:center;justify-content:center;font-size:15px;text-shadow:0 0 4px #000}#camGone[hidden]{display:none}#camGone button{min-height:44px;padding:0 18px}
-#rec i{width:56px;height:56px;border-radius:28px;background:#ff3b30;transition:.15s}#rec.on i{width:28px;height:28px;border-radius:6px}
+#rec i{width:56px;height:56px;border-radius:28px;background:#ff3b30;transition:.15s}#rec.on i{width:28px;height:28px;border-radius:6px}#rec>*{grid-area:1/1}#dotRec{width:68px;height:68px;pointer-events:none}:root:not(.nodot) #recBox.dotty #rec i{visibility:hidden}.nodot .dotc{display:none!important}.nodot #tuH{grid-template-columns:1fr!important}
 #ed{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .top{display:flex;align-items:center;gap:4px;padding:4px 8px}.top .nm{flex:1;text-align:center}
 #stage{flex:1;min-height:90px;background:#000;position:relative}
@@ -153,6 +153,10 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(76px + env(safe-area-in
 @keyframes aZoom{0%,15%{transform:scaleX(.62)}60%,85%{transform:none}100%{transform:scaleX(.62)}}@keyframes aF1{0%,15%{transform:translateX(34px)}60%,85%{transform:none}100%{transform:translateX(34px)}}@keyframes aF2{0%,15%{transform:translateX(-34px)}60%,85%{transform:none}100%{transform:translateX(-34px)}}
 @keyframes aX{0%,45%{opacity:1}50%,95%{opacity:.2}100%{opacity:1}}@keyframes aY{0%,45%{opacity:.2}50%,95%{opacity:1}100%{opacity:.2}}
 @keyframes aP1{0%,20%{transform:none}45%,85%{transform:translateX(152px)}100%{transform:none}}@keyframes aP2{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aP3{0%,20%{transform:none}45%,85%{transform:translateX(-76px)}100%{transform:none}}@keyframes aDrop{0%,20%{transform:none}55%,88%{transform:translateY(40px)}100%{transform:none}}
+.dotc{display:block;touch-action:manipulation}.dotc[hidden]{display:none}#dotSave,#dotMix,#dotWork{width:100%;max-width:320px;height:150px;margin:4px auto 8px}#dotWork{height:120px}#dotWs{text-align:center;margin:0 0 12px}
+#dotCard[hidden]{display:none}#dotCard{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;padding:10px 0;margin-left:-8px}#dotCard>*+*{border:0}#dotSet{width:110px;height:96px}#dotCard label,#tuNmB label{display:block;margin-bottom:6px}.nmIn{width:100%;min-height:46px;border:0;border-radius:14px;background:#45474b;color:var(--ink);font:inherit;font-size:17px;padding:0 14px}.nmIn::placeholder{color:#a9acb1}
+#rdyTop{display:flex;justify-content:center;align-items:center;gap:0;margin-bottom:12px}#rdyTop #rdyP{width:84px;height:150px;margin:0}#dotRdy{width:176px;height:176px;margin-right:-24px}
+#tuH{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:12px}#tut #tuH h3{margin:0}#dotTut{width:52px;height:52px}#tut.big #tuH{grid-template-columns:1fr;justify-items:center;text-align:center;margin-top:0;gap:0}#tut.big #dotTut{width:220px;height:132px}#tut.meet #dotTut{height:170px}#tut.big #tuW{text-align:center;margin:6px 4px 0}#tut.big #tuW{min-height:0}#tuNmB{margin:14px 4px 4px}#tuNav.one{grid-template-columns:1fr}#tut.meet #tuNav{margin-top:12px}
 #logo{display:block;height:clamp(110px,26svh,240px);margin:8svh auto 3svh}#hello{margin:0 0 5svh;text-align:center;text-wrap:balance;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em}#logo.sm{height:clamp(72px,18svh,170px);margin:3svh auto 2svh}#hello{opacity:0;transition:opacity .25s}#hello.on{opacity:1}#hello span{display:inline-block;white-space:nowrap}#hello i{display:inline-block;font-style:normal;position:relative}#hello .w{z-index:1;border-radius:7px}#logo.sm+#hello{font-size:18px;margin-bottom:3svh}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.800 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4L21 7l-2.500 3M18.500 14l2.500 3-2.500 3'/%3E%3C/svg%3E")}#mixNew::before{content:none}
 </style></head><body>
@@ -173,17 +177,20 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
 <main id="pMix" hidden>
   <section id="mixHome"><h2>Remix</h2>
+    <canvas hidden class="dotc" id="dotMix" data-mood="nap" data-k="0.25" aria-hidden="true"></canvas>
     <p class="soft" id="mixEmpty">Add a few hooks, a middle and a few endings. Clip Desk makes a finished video out of every combination, so 3 hooks and 2 endings turn one video into 6.</p>
     <button id="mixNew" class="go" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">New remix</button><ul id="mixList"></ul></section>
   <section id="mixOne" hidden><div class="mh"><button id="mixBack" class="quiet icon" aria-label="All remixes" style="font-size:24px">‹</button><input id="mixName" aria-label="Name of this remix" autocomplete="off" maxlength="60"></div>
     <div id="mixG"></div>
     <div id="mixVar" class="card"><label class="check"><input id="mxS" type="checkbox"><span>Shuffle the clips inside a middle</span></label><label class="check"><input id="mxK" type="checkbox"><span>Also use middle clips as hooks</span></label><p id="mxN" class="soft small"></p><div class="field"><label for="mxM">How many videos</label><select id="mxM"><option value="5">Up to 5</option><option value="10">Up to 10</option><option value="15">Up to 15</option><option value="25">Up to 25</option><option value="50">Up to 50</option><option value="0">All of them</option></select></div></div>
     <div id="mixHead" class="gh" style="justify-content:space-between;align-items:center"><h3 id="mixN"></h3><button id="mixAll" class="quiet"></button></div>
+    <canvas hidden class="dotc" id="dotWork" data-mood="work" data-k="0.25" aria-hidden="true"></canvas><p id="dotWs" class="soft" hidden></p>
     <p id="mixHint" class="soft"></p><div class="bar" style="flex-direction:column"><button id="mixGo" class="go" style="width:100%"></button><button id="mixStop" style="width:100%">Stop after this one</button><button id="mixSave" class="main" style="width:100%"></button></div><p id="mixSize" class="soft small"></p>
     <ul id="cmb"></ul><div class="bar" style="flex-direction:column"><button id="mixTidy" style="width:100%"></button><button id="mixDel" class="quiet" style="width:100%">Delete this remix</button></div></section>
 </main>
 
 <main id="pSave" hidden>
+  <canvas hidden class="dotc" id="dotSave" data-mood="nap" data-k="0.25" aria-hidden="true"></canvas>
   <div class="hs"><h2 id="saveHead">Nothing exported yet</h2><button id="selS" hidden>Select</button></div>
   <p class="soft" id="saveSub"></p>
   <div class="bar" id="saveBar" hidden><button id="saveAll" class="go"></button></div>
@@ -195,6 +202,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <main id="pSet" hidden>
   <h2 id="lookT">Your color</h2>
   <div id="hues" role="radiogroup" aria-labelledby="lookT"></div>
+  <div class="card"><label class="check"><input id="dotOnC" type="checkbox"><span id="dotOnT">Show Dot</span></label><div id="dotCard"><canvas class="dotc" id="dotSet" data-mood="hi" data-k="0.27" aria-hidden="true"></canvas><div><label for="dotNm">Name your mascot</label><input id="dotNm" class="nmIn" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="14" placeholder="Dot"></div></div></div>
   <h3>Filming</h3>
   <div class="card"><div class="field"><label for="ringLen">Record circle goes all the way around in</label><select id="ringLen"><option value="60">60 seconds</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div>
   <label class="check"><input id="mirNew" type="checkbox" aria-describedby="mirN"><span>Mirror the front camera</span></label></div>
@@ -219,7 +227,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">37</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">38</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -231,7 +239,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <div id="camLines"></div>
   <div id="camView"><video id="cv" autoplay muted playsinline></video><canvas id="cc" hidden aria-hidden="true"></canvas><video id="rv" playsinline hidden></video><div id="camMsg" role="status" hidden><p id="camMsgT"></p><p id="camWhy" class="small" style="opacity:.7;margin-top:8px"></p></div></div>
   <div id="camLive"><div id="mic" hidden><span>Mic</span><b><i></i></b></div><p id="camHint" class="small"></p><div id="camGone" role="status" hidden><span></span><button id="camUndo">Undo</button></div><label class="pick go" id="camOwn" hidden><span>Film with phone camera</span><input id="camFile" type="file" accept="video/*" capture="user"></label><div class="cr"><button id="camFlip"></button><button id="camQ"></button></div>
-    <div class="cr"><button id="camNext">Next video</button><div id="recBox"><svg id="ring" viewBox="0 0 92 92" aria-hidden="true"></svg><button id="rec"><i></i></button></div><div id="recEnd"><button id="camCut" aria-label="Delete the last clip"><svg viewBox="0 0 28 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 1h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L1 10z"/><path d="M13.5 6.5l7 7m0-7l-7 7"/></svg></button><button id="camDone" class="go">Done</button></div></div></div>
+    <div class="cr"><button id="camNext">Next video</button><div id="recBox"><svg id="ring" viewBox="0 0 92 92" aria-hidden="true"></svg><button id="rec"><i></i><canvas class="dotc" id="dotRec" data-mood="wait" data-k="0.42" aria-hidden="true"></canvas></button></div><div id="recEnd"><button id="camCut" aria-label="Delete the last clip"><svg viewBox="0 0 28 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 1h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L1 10z"/><path d="M13.5 6.5l7 7m0-7l-7 7"/></svg></button><button id="camDone" class="go">Done</button></div></div></div>
   <div id="camLook" hidden><p id="camLookT"></p><div class="cr"><button id="camDel">Delete clip</button><button id="camBack" class="go">Keep filming</button></div></div>
 </section>
 
@@ -264,14 +272,14 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="pm" aria-labelledby="pmT"><p id="pmT" style="margin:0 0 4px;font-weight:600"></p><p class="soft" id="pmW" style="margin:0 0 8px"></p><div style="display:grid;gap:8px;margin-top:8px"><button id="pmE"></button><button id="pmD">Remove</button><button id="pmX">Cancel</button></div></dialog>
 <dialog id="wd" aria-labelledby="wdT"><p id="wdT" style="margin:0 4px 10px;font-weight:600"></p><video id="wdV" playsinline controls></video><button id="wdX" class="main" style="width:100%;margin-top:10px">Done</button></dialog>
 <dialog id="td" aria-labelledby="tdT"><p id="tdT" style="margin:0 0 6px;font-weight:600"></p><p class="soft" id="tdW" style="margin:0"></p><div style="display:grid;gap:8px;margin-top:14px"><button id="tdN" class="main">Keep everything</button><button id="tdF"></button><button id="tdA"></button></div></dialog>
-<dialog id="tut" aria-labelledby="tuT"><div id="tuA"></div><h3 id="tuT"></h3><p id="tuW" class="soft" aria-live="polite"></p><div id="tuL" hidden></div><div id="tuDots" aria-hidden="true"></div><div id="tuNav"><button id="tuB">Back</button><button id="tuN" class="go">Next</button></div><button id="tuX">Close</button></dialog>
-<dialog id="rdy" aria-labelledby="rdyT"><div id="rdyP"></div><p id="rdyT" style="margin:0;font-weight:600;font-size:20px"></p><p id="rdyW" class="soft" style="margin:4px 0 0"></p><div style="display:grid;gap:8px;margin-top:16px"><button id="rdyS" class="go">Save</button><button id="rdyV">Watch it first</button><button id="rdyN">Not now</button></div></dialog>
+<dialog id="tut" aria-labelledby="tuT"><div id="tuA"></div><div id="tuH"><canvas class="dotc" id="dotTut" data-mood="hi" data-k="0.4" aria-hidden="true"></canvas><h3 id="tuT"></h3></div><p id="tuW" class="soft" aria-live="polite"></p><div id="tuNmB" hidden><label for="tuNm">My name</label><input id="tuNm" class="nmIn" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="14" placeholder="Dot"></div><div id="tuL" hidden></div><div id="tuDots" aria-hidden="true"></div><div id="tuNav"><button id="tuB">Back</button><button id="tuN" class="go">Next</button></div><button id="tuX">Close</button></dialog>
+<dialog id="rdy" aria-labelledby="rdyT"><div id="rdyTop"><div id="rdyP"></div><canvas class="dotc" id="dotRdy" data-mood="yay" data-k="0.24" aria-hidden="true"></canvas></div><p id="rdyT" style="margin:0;font-weight:600;font-size:20px"></p><p id="rdyW" class="soft" style="margin:4px 0 0"></p><div style="display:grid;gap:8px;margin-top:16px"><button id="rdyS" class="go">Save</button><button id="rdyV">Watch it first</button><button id="rdyN">Not now</button></div></dialog>
 <dialog id="ask"><p id="askT"></p><div class="row"><button id="askN">Cancel</button><button id="askY" class="main"></button></div></dialog>
 
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="25" max="1200" step="5" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="37"</script>
+<script>window.VER="38"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -314,7 +322,7 @@ function lost(v){if(v.status!=='missing')v.back=/waiting|cutting/.test(v.status)
 /* keep one video ready in memory, drop the others that are safely stored */
 const trimMem=v=>{for(const x of vids)if(x!==v&&x!==cur&&x.stored&&!/cutting|exporting/.test(x.status))x.file=null};
 
-const set=Object.assign({gap:.35,pad:.08,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,mirror:false,tidy:true,tips:false,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
+const set=Object.assign({gap:.35,pad:.08,sens:.35,shape:'tall',flip:false,loud:true,auto:true,rep:true,mirror:false,tidy:true,tips:false,met:false,dot:'',dotOn:true,camQ:1080,camF:'user'},(()=>{try{return JSON.parse(localStorage.getItem('cd-set'))}catch{}})());
 /* the presets became tighter: move anyone who was on one of the old ones */
 if(!set.cutV){for(const[g,p,G,P]of[[.8,.1,.7,.1],[.45,.1,.35,.08],[.25,.06,.2,.06]])if(Math.abs(set.gap-g)<.001&&Math.abs(set.pad-p)<.001){set.gap=G;set.pad=P;break}set.cutV=2;try{localStorage.setItem('cd-set',JSON.stringify(set))}catch{}}
 /* the accent colour. A very dark choice is lightened until it can be seen on charcoal, and the words on it turn black or white to suit */
@@ -691,7 +699,8 @@ function draw(){
   $('expAll').hidden=!a;$('expAll').textContent=a>1?`Export ${a} videos`:'Export 1 video';
   const o=vids.filter(v=>v.status==='exported'),left=o.filter(v=>!v.saved).length,going=n('queued')+n('exporting');
   $('saveHead').textContent=o.length?(left?`${left} ready to save`:'Everything is saved'):going?'Exporting now':'Nothing exported yet';
-  $('saveSub').textContent=going?`${going} still exporting. Keep this page open.`:o.length?'':a?'Tap Export below, and your finished video shows up here.':'Open a video and tap Export at the top right. Your finished video shows up here.';
+  $('saveSub').textContent=going?`${set.dotOn?dotName()+' is working on it. ':''}${going} still exporting. Keep this page open.`:o.length?'':a?'Tap Export below, and your finished video shows up here.':'Open a video and tap Export at the top right. Your finished video shows up here.';
+  dotMood('dotSave',going?'work':o.length||a?null:'nap');
   $('saveBar').hidden=left<2||!!picks;$('saveAll').textContent=left>10?`Save the first 10 of ${left}`:`Save all ${left}`;
   $('outs').replaceChildren(...vids.filter(v=>/exported|queued|exporting|approved/.test(v.status)).map(v=>{const li=row(v,v.status==='approved'?[btn('Export','go',()=>exportNow([v]),'Export '+v.name)]:v.status==='exported'?[btn(v.saved?'Save again':'Save',v.saved?'':'main',()=>save(v))]:[]);if(v.status!=='exporting')li.querySelector('.act').append(btn('⋯','icon quiet',()=>doneMenu(v),'Watch or delete '+v.name));
     if(v.status==='exported')li.querySelector('.st').textContent=`${v.saved?'Saved':'Not saved yet'}, ${fmt(lenOf(v))}, ${(v.outSize/1e6).toFixed(0)}\u00a0MB`;return pickRow(li,v)}));pickBar();
@@ -1372,7 +1381,7 @@ function camDraw(){
   ringDraw();$('camCut').disabled=!rec&&!busy&&!n;const gone=film.gone?.length&&!rec&&!busy;$('camGone').hidden=!gone;$('camHint').hidden=!!gone;if(gone)$('camGone').firstChild.textContent=`Clip ${n+1} deleted`;
   const seen=k!=null;$('camLook').hidden=!seen;$('camLive').hidden=seen;rv.hidden=!seen;
   if(seen)$('camLookT').textContent=`Clip ${k+1} of ${n}, ${fmt(v.takes[k].dur)}`;
-  $('rec').disabled=!rec&&(!film.ready||busy);$('rec').className=rec?'on':'';$('rec').setAttribute('aria-label',rec?'Stop recording':'Record');
+  $('rec').disabled=!rec&&(!film.ready||busy);$('rec').className=rec?'on':'';DOT.dotRec.mood=rec?'rec':'wait';$('rec').setAttribute('aria-label',rec?'Stop recording':'Record');
   $('camFlip').disabled=$('camQ').disabled=rec||busy; /* every button stays where it is, so nothing jumps when recording starts or stops */$('camFlip').textContent=film.dead?'Restart camera':set.camF==='user'?'Back camera':'Front camera';
   const w=cv.videoWidth,h=cv.videoHeight;$('camQ').textContent=film.ready&&w?`${Math.min(w,h)>=2160?'4K':Math.min(w,h)+'p'} picture`:FQ[set.camQ].name;
   $('camNext').textContent=v.to?'Next middle':'Next video';$('camNext').hidden=!!v.addTo||!!v.to&&v.to.k!=='m';$('camNext').disabled=$('camDone').disabled=!rec&&!busy&&!n;$('camX').disabled=rec||busy;
@@ -1671,7 +1680,7 @@ const pic=(t,src)=>{if(src)t.style.backgroundImage=`url(${src})`};
 function drawMix(){
   const r=mixes.find(x=>x.id===mixOn);$('mixHome').hidden=!!r;$('mixOne').hidden=!r;
   if(!r){
-    $('mixEmpty').hidden=!!mixes.length;
+    $('mixEmpty').hidden=!!mixes.length;dotMood('dotMix',mixes.length?null:'nap');
     $('mixList').replaceChildren(...mixes.map(r=>{const li=el('li','v'),th=el('div','th'),m=el('div'),a=el('div','act'),q=r.p.h[0]||r.p.m[0]||r.p.e[0],v=q&&vidOf(q),n=combos(r).length;pic(th,q?.th||v?.thumb);if(v?.flip)th.classList.add('flip');
       m.append(el('div','nm',r.name),el('div','st',GR.map(([k,one,many])=>`${r.p[k].length} ${(r.p[k].length===1?one:many).toLowerCase()}`).join(', ')+(n?`. Makes ${n} videos`:'')));a.append(btn('Open','main',()=>{mixOn=r.id;draw();scrollTo(0,0)},'Open '+r.name));li.append(th,m,a);return li}));return}
   if(document.activeElement!==$('mixName'))$('mixName').value=r.name;let wait=0;
@@ -1705,6 +1714,7 @@ function drawMix(){
   $('mixHint').textContent=wait?`Getting ${wait} ${wait>1?'pieces':'piece'} ready.`:L.length?'':'Put at least one piece in two of the rows, and every combination shows up here.';$('mixHint').hidden=!$('mixHint').textContent;
   const mb=todo.reduce((n,c)=>n+c.len,0)*1.28;$('mixGo').hidden=!todo.length;$('mixGo').textContent=`Make ${todo.length} ${todo.length>1?'videos':'video'}`;$('mixGo').disabled=!!wait;$('mixGo').onclick=()=>makeAll(r,todo,mb);
   $('mixSize').hidden=!todo.length;$('mixSize').textContent=`Uses about ${mb>=1000?(mb/1000).toFixed(1)+' GB':Math.max(1,Math.round(mb))+' MB'} on this device. Keep the app open while it works.`;
+  dotMood('dotWork',going?'work':null);$('dotWs').hidden=!going||!set.dotOn;$('dotWs').textContent=`${dotName()} is mixing your videos.`;
   $('mixStop').hidden=!going;$('mixStop').onclick=async()=>{for(const v of vids.filter(v=>v.mix?.r===r.id&&v.status==='queued'))await forget(v);draw();toast('Stopped. The ones already made are kept.')};
   $('mixSave').hidden=left.length<2;$('mixSave').textContent=left.length>10?`Save the first 10 of ${left.length}`:`Save all ${left.length}`;$('mixSave').onclick=()=>save(...left.slice(0,10));
   $('mixTidy').hidden=!saved;$('mixTidy').textContent=`Remove ${saved} saved ${saved>1?'videos':'video'} from Clip Desk`;$('mixTidy').onclick=async()=>{const G=vids.filter(v=>v.mix?.r===r.id&&v.saved&&v.status==='exported');if(await ask(`Remove ${G.length} saved ${G.length>1?'videos':'video'} from Clip Desk to free up space? The copies you saved are not touched.`,'Remove')){for(const v of G)await forget(v);draw()}};
@@ -1762,7 +1772,8 @@ const wv=(x,n)=>`<path class="w" d="${Array.from({length:n},(_,i)=>{const h=[5,9
 const ART={
   begin:pill(60,34,180,'Film a video','h')+pill(60,80,180,'Add videos')+fing(222,60,'a-tap2'),
   pause:`<defs><pattern id="tuS" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#55585d"/></pattern></defs><g class="a-l">${cl(26,74)}${wv(36,7)}</g><g class="a-gone"><rect x="104" y="50" width="22" height="60" rx="6" fill="url(#tuS)"/><rect x="174" y="50" width="22" height="60" rx="6" fill="url(#tuS)"/></g>${cl(130,40)}${wv(138,4)}<g class="a-r">${cl(200,74)}${wv(210,7)}</g>`,
-  rec:`<circle cx="150" cy="80" r="36" fill="none" stroke="#55585d" stroke-width="6"/><circle class="a-ring" cx="150" cy="80" r="36" fill="none" stroke="var(--hot)" stroke-width="6" stroke-dasharray="226" stroke-dashoffset="70" transform="rotate(-90 150 80)" style="transform-box:view-box"/><circle class="a-dot" cx="150" cy="80" r="26" fill="#ff4b44"/><rect class="a-sq" x="137" y="67" width="26" height="26" rx="6" fill="#ff4b44"/>`,
+  rec0:`<circle cx="150" cy="80" r="36" fill="none" stroke="#55585d" stroke-width="6"/><circle cx="150" cy="80" r="36" fill="none" stroke="var(--hot)" stroke-width="6" stroke-dasharray="226" stroke-dashoffset="70" transform="rotate(-90 150 80)" class="a-ring" style="transform-box:view-box"/><circle class="a-dot" cx="150" cy="80" r="26" fill="#ff4b44"/><rect class="a-sq" x="137" y="67" width="26" height="26" rx="6" fill="#ff4b44"/>`,
+  rec:`<circle cx="150" cy="80" r="36" fill="none" stroke="#55585d" stroke-width="6"/><circle class="a-ring" cx="150" cy="80" r="36" fill="none" stroke="var(--hot)" stroke-width="6" stroke-dasharray="226" stroke-dashoffset="70" transform="rotate(-90 150 80)" style="transform-box:view-box"/><g class="a-dot"><circle cx="150" cy="80" r="26" fill="#ff4b44"/><g fill="none" stroke="#1b1c1e" stroke-width="2.2" stroke-linecap="round"><path d="M138 79q3 4 6 0M156 79q3 4 6 0M148.500 85q1.500 1.500 3 0"/></g><ellipse cx="135" cy="85" rx="3" ry="1.8" fill="#ffb0a8"/><ellipse cx="165" cy="85" rx="3" ry="1.8" fill="#ffb0a8"/></g><g class="a-sq"><path d="M176.0 80.0L174.6 81.7L173.3 83.3L172.1 84.7L171.3 86.1L170.8 87.6L170.7 89.2L170.7 91.0L170.9 93.1L171.0 95.3L170.9 97.6L170.5 99.8L169.7 101.8L168.4 103.5L166.7 104.7L164.7 105.4L162.5 105.6L160.2 105.3L158.0 104.7L156.0 103.9L154.1 103.1L152.4 102.5L150.8 102.1L149.2 102.1L147.6 102.5L145.9 103.1L144.0 103.9L142.0 104.7L139.8 105.3L137.5 105.6L135.3 105.4L133.3 104.7L131.6 103.5L130.3 101.8L129.5 99.8L129.1 97.6L129.0 95.3L129.1 93.1L129.3 91.0L129.3 89.2L129.2 87.6L128.7 86.1L127.9 84.7L126.7 83.3L125.4 81.7L124.0 80.0L122.7 78.1L121.8 76.0L121.3 73.9L121.3 71.8L122.0 69.8L123.2 68.1L124.8 66.6L126.8 65.5L129.0 64.7L131.1 64.1L133.1 63.7L134.9 63.2L136.4 62.5L137.6 61.6L138.7 60.4L139.7 58.9L140.8 57.1L142.0 55.3L143.4 53.5L145.0 51.9L146.9 50.8L149.0 50.2L151.0 50.2L153.1 50.8L155.0 51.9L156.6 53.5L158.0 55.3L159.2 57.1L160.3 58.9L161.3 60.4L162.4 61.6L163.6 62.5L165.1 63.2L166.9 63.7L168.9 64.1L171.0 64.7L173.2 65.5L175.2 66.6L176.8 68.1L178.0 69.8L178.7 71.8L178.7 73.9L178.2 76.0L177.3 78.1Z" fill="#ff6d66"/><g fill="none" stroke="#1b1c1e" stroke-width="2.2" stroke-linecap="round"><path d="M138 80q3-5 6 0M156 80q3-5 6 0M146 84q4 5 8 0"/></g><ellipse cx="135" cy="85" rx="3" ry="1.8" fill="#ffb0a8"/><ellipse cx="165" cy="85" rx="3" ry="1.8" fill="#ffb0a8"/></g>`,
   oops:`<circle cx="100" cy="80" r="36" fill="none" stroke="#55585d" stroke-width="6"/><path d="M100 44A36 36 0 0 1 131 98" fill="none" stroke="var(--hot)" stroke-width="6"/><path class="a-gone" d="M127 104A36 36 0 0 1 82 111" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="80" r="26" fill="#ff4b44"/><circle class="k" cx="200" cy="80" r="26"/><path class="s" d="M195 70h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-16l-9-10zM199 76l8 8m0-8l-8 8"/>${fing(206,90,'a-tap')}`,
   done:pill(26,46,118,'Next video')+pill(156,46,118,'Done','h')+'<text x="85" y="108" style="font-weight:400;fill:#adb0b5">start another</text><text x="215" y="108" style="font-weight:400;fill:#adb0b5">all finished</text>',
   trim:`${cl(50,200)}${wv(64,22)}<rect class="a-cover" x="194" y="46" width="60" height="68" fill="var(--bg)"/><path class="o" d="M50 50h144M50 110h144"/><g class="a-gone"><path class="o" d="M194 50h56M194 110h56"/></g><circle class="h" cx="50" cy="126" r="7"/><g class="a-trim"><path class="o" d="M250 50v60"/><circle class="h" cx="250" cy="126" r="7"/><circle class="fg" cx="252" cy="130" r="13"/></g>`,
@@ -1776,28 +1787,30 @@ const ART={
   space:`<rect class="k" x="62" y="38" width="50" height="78" rx="10"/><rect class="k" x="125" y="38" width="50" height="78" rx="10"/><g class="a-gone"><rect class="h" x="188" y="38" width="50" height="78" rx="10"/><path class="on" d="M206 66v22l17-11z"/></g><g class="a-late"><path class="s" d="M194 63h38M206 63v-5a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v5M199 63l2 32a5 5 0 0 0 5 5h14a5 5 0 0 0 5-5l2-32M208 73v17M218 73v17"/></g>`};
 const TUTOR=[
   ['Getting started','Film or add your first video',[['begin','Film or add','Tap Film a video to use the camera. Or tap Add videos to pick some from your photos, Google Drive or a hard drive. You can pick several at once.'],['pause','Pauses come out','Clip Desk listens to each video and cuts the long pauses for you. Nothing is lost. You can bring any part back.']]],
-  ['Filming','Record in short clips',[['rec','Stop and start','Tap the red button to record, and tap it again to stop. Film as many clips as you like. They join into one video.'],['oops','Made a mistake?','Tap the X button to delete your last clip, then film it again. Tap Undo if you change your mind.'],['done','Next video or Done','Next video finishes this one and starts a new one. Done means you are finished filming.']]],
+  ['Filming','Record in short clips',[['rec','Stop and start','Tap {dot}, the red button, to record. {dot} turns into a star while you film. Tap again to stop. All your clips join into one video.'],['oops','Made a mistake?','Tap the X button to delete your last clip, then film it again. Tap Undo if you change your mind.'],['done','Next video or Done','Next video finishes this one and starts a new one. Done means you are finished filming.']]],
   ['Editing','Trim, move and cut',[['trim','Tap a clip to trim it','Then drag either end in or out. Tap the clip again when you are done.'],['move','Press and hold to move it','Hold a clip until it lifts, then drag it where you want it to play.'],['zoom','Pinch to zoom','Spread two fingers to see more detail. Tap All to see the whole video again.'],['split','Take out a part','Put the line where the part starts and tap Split. Do the same where it ends. Then tap Cut this on the piece in between.'],['tools','More you can do','Vol makes it louder. Flip mirrors the picture. Overlay puts a photo or video on top. V.O. records your voice over the video.']]],
   ['Remix','Turn a few clips into many videos',[['mix','Mix and match','Add hooks, middles and endings. Clip Desk makes a finished video from every combination, so 2 hooks and 2 endings make 4 videos.'],['shuffle','Shuffle for more variety','If you film a middle in 2 or more clips, Remix can also play them in a different order.']]],
   ['Saving','Get videos to your photos',[['save','Export, then save','Tap Export when your video looks right. When it is ready, tap Save, then Save Video to put it in your photos.'],['space','Free up space','After you save, Clip Desk asks if you want to delete what you no longer need. Check that the video is in your photos first.']]]];
 let tu=null;
-function tour(cards,end,menu){tu={cards,i:0,end,menu};tuDraw();if(!$('tut').open)$('tut').showModal()}
-function tuMenu(){tu=null;$('tuT').textContent='Tutorial';$('tuA').hidden=$('tuW').hidden=$('tuDots').hidden=$('tuNav').hidden=true;$('tuL').hidden=false;$('tuX').textContent='Close';
+/* how the pop-up is laid out: a card with Dot small beside its title, or Dot large on top */
+const tuLook=k=>{const D=$('tut');D.className=k;const d=DOT.dotTut;d.k=k?.27:.4;d.still=null};
+function tour(cards,end,menu){tu={cards,i:0,end,menu};tuDraw();if(!$('tut').open){$('tut').showModal();$('tuN').focus({preventScroll:true})}}
+function tuMenu(){tu=null;tuLook('big');dotSay();$('tuW').hidden=false;$('tuW').textContent='What would you like to learn?';$('tuNmB').hidden=true;$('tuA').hidden=$('tuDots').hidden=$('tuNav').hidden=true;$('tuL').hidden=false;$('tuX').hidden=false;$('tuX').textContent='Close';
   $('tuL').replaceChildren(...TUTOR.map(([t,s,c])=>{const b=el('button'),d=el('span');d.append(t,el('small','',s));b.append(d);b.onclick=()=>tour(c,tuMenu,true);return b}));if(!$('tut').open)$('tut').showModal()}
-function tuDraw(){const{cards,i,menu}=tu,[a,t,w]=cards[i],last=i===cards.length-1;$('tuA').hidden=$('tuW').hidden=$('tuDots').hidden=$('tuNav').hidden=false;$('tuL').hidden=true;
-  $('tuA').innerHTML=`<svg class="art" viewBox="0 0 300 150" aria-hidden="true">${ART[a]}</svg>`;$('tuT').textContent=t;$('tuW').textContent=w;$('tuDots').replaceChildren(...cards.map((_,k)=>el('i',k===i?'on':'')));
-  $('tuB').textContent='Back';$('tuB').style.visibility=i||menu?'visible':'hidden';$('tuN').textContent=last?menu?'Done':'Got it':'Next';$('tuX').textContent=menu?'Close':'Skip'}
+function tuDraw(){const{cards,i,menu}=tu,[a,t,w]=cards[i],last=i===cards.length-1;$('tuA').hidden=$('tuW').hidden=$('tuDots').hidden=$('tuNav').hidden=false;$('tuL').hidden=true;const meet=a==='meet';tuLook(meet?'big meet':'');$('tuA').hidden=meet;$('tuNmB').hidden=!meet;$('tuDots').hidden=cards.length<2;
+  $('tuA').innerHTML=meet?'':`<svg class="art" viewBox="0 0 300 150" aria-hidden="true">${ART[a==='rec'&&!set.dotOn?'rec0':a]}</svg>`;if(meet)dotSay();else $('tuT').textContent=t;$('tuW').textContent=a==='rec'&&!set.dotOn?'Tap the red button to record, and tap it again to stop. Film as many clips as you like. They join into one video.':w.replaceAll('{dot}',dotName());$('tuDots').replaceChildren(...cards.map((_,k)=>el('i',k===i?'on':'')));
+  $('tuB').textContent='Back';$('tuB').hidden=!(i||menu);$('tuNav').classList.toggle('one',!(i||menu));$('tuN').textContent=last?menu?'Done':'Got it':'Next';$('tuX').textContent=menu?'Close':'Skip';$('tuX').hidden=!menu&&cards.length<2}
 $('tuN').onclick=()=>{if(++tu.i<tu.cards.length)return tuDraw();const e=tu.end;tu=null;e?e():$('tut').close()};
 $('tuB').onclick=()=>{if(--tu.i<0)return tuMenu();tuDraw()};$('tuX').onclick=()=>$('tut').close();$('tut').onclose=()=>{tu=null;$('tuA').replaceChildren()};
 $('tutGo').onclick=tuMenu;
 /* the first time a video is opened: the three things no button shows */
-function tipsOnce(){if(set.tips||$('tut').open||cur?.segs==null)return;set.tips=true;saveSet();tour(TUTOR[2][2].slice(0,3))}
+function tipsOnce(){if(set.tips&&(set.met||!set.dotOn)||$('tut').open||cur?.segs==null)return;const L=[...(set.met||!set.dotOn?[]:[['meet','','I am here to help. Want to give me a new name? You can change it, or turn me off, any time in Settings.']]),...(set.tips?[]:TUTOR[2][2].slice(0,3))];set.tips=true;if(set.dotOn)set.met=true;saveSet();tour(L)}
 /* say so when an export is done, with Save right there. Waits while something else is on screen */
 const fresh=new Set();
 function readyAsk(){
   if(!fresh.size||cur||film||document.hidden||document.querySelector('dialog[open]')||vids.some(v=>!v.mix&&/queued|exporting/.test(v.status)))return;
   const L=vids.filter(v=>fresh.has(v.id)&&v.status==='exported'&&!v.saved&&v.out);fresh.clear();const n=L.length;if(!n)return;
-  const D=$('rdy'),v=L[0],p=$('rdyP');p.style.backgroundImage=v.thumb?`url(${v.thumb})`:'';p.classList.toggle('flip',!!v.flip);
+  DOT.dotRdy.t=0;DOT.dotRdy.still=null;const D=$('rdy'),v=L[0],p=$('rdyP');p.style.backgroundImage=v.thumb?`url(${v.thumb})`:'';p.classList.toggle('flip',!!v.flip);
   $('rdyT').textContent=n>1?`${n} videos are ready`:'Your video is ready';$('rdyW').textContent=n>1?'':v.name;$('rdyS').textContent=n>10?`Save the first 10 of ${n}`:n>1?`Save all ${n}`:'Save';$('rdyV').hidden=n>1;
   $('rdyS').onclick=()=>{D.close();save(...L.slice(0,10))};$('rdyV').onclick=()=>watch(v);$('rdyN').onclick=()=>D.close();D.showModal()}
 
@@ -1815,6 +1828,60 @@ async function hello(){
     const off={backgroundColor:'transparent',color:ink,boxShadow:'0 0 0 0 transparent'},lit={backgroundColor:hot,color:on,boxShadow:`0 0 0 3px ${hot}`},s=e===b?-1:1,tall=Math.abs(y)>9,up=tall?0:24*s,side=tall?-52*s:0;
     return e.animate([{transform:t(x,y),...off},{transform:t(x,y),...off,offset:.4,easing:'ease-out'},{transform:t(x,y,1.06),...lit,offset:.5,easing:'ease-in'},{transform:t(x/2+side,y/2+up,1.1),...lit,offset:.65,easing:'ease-out'},{transform:t(0,0,1.06),...lit,offset:.8},{transform:t(0,0),...lit,offset:.86,easing:'ease-out'},{transform:t(0,0),...off}],{duration:T})})}
 $('logo').onclick=hello;
+
+
+/* ---------- Dot, the mascot ----------
+   One flat shape with a tiny face. It melts from one shape into the next, takes the colour chosen in Settings, and goes by whatever name it is given.
+   Moods: hi, work (changes shape), yay (a glowing star), nap. Each .dotc canvas has its own; only the ones on screen are drawn */
+const dotName=()=>set.dot||'Dot',dotCalm=matchMedia('(prefers-reduced-motion:reduce)'),DOT={};
+for(const c of document.querySelectorAll('.dotc'))DOT[c.id]={c,g:c.getContext('2d'),mood:c.dataset.mood||'hi',k:+c.dataset.k||.27,t:0,T:Math.random()*9,S:{x:0,y:0,sx:1,sy:1,tri:0,sq:0,star:0,glow:0,happy:0,shut:0,lx:0,ly:0},V:{},blinkAt:1.2,blink:0,look:[0,0],lookAt:0,yay:0};
+function dotMood(id,m){const d=DOT[id];d.c.hidden=!m;if(m&&d.mood!==m){d.mood=m;d.t=0;d.still=null}}
+const dotSeen=d=>{if(d===DOT.dotRec)return !!film&&!d.bad&&d.c.offsetWidth>0;const D=d.c.closest('dialog');return D?D.open&&!d.c.hidden&&d.c.offsetWidth>0:!cur&&!film&&d.c.offsetParent!==null};
+function dotGoal(d,roam){
+  const t=d.t,m=d.yay>0?'yay':d.mood,G={x:0,y:0,sx:1,sy:1,tri:0,sq:0,star:0,glow:0,happy:0,shut:0,lx:d.look[0],ly:d.look[1]};
+  if(m==='hi'){const hop=Math.abs(Math.sin(t*2.7));G.x=Math.sin(t*.9)*roam;G.y=-hop*.3;G.sy=1+(hop-.45)*.11;G.sx=1-(hop-.45)*.1;G.lx=G.lx*.5+Math.cos(t*.9)*.35;if(t%7>5.6)G.happy=1}
+  else if(m==='work'){const p=(t/1.5)%4|0;G.tri=+(p===1);G.sq=+(p===3);if(p===0){G.sx=1.12;G.sy=.9}if(p===2){G.sx=.92;G.sy=1.1}G.ly=-.25;G.lx=Math.sin(t*2)*.6;G.y=Math.sin(t*2.1)*.06}
+  else if(m==='yay'){const b=.5+.5*Math.sin(t*6);G.star=.75+.25*b;G.glow=.55+.45*b;G.happy=1;G.y=-Math.abs(Math.sin(t*3))*.2;G.sx=G.sy=.92+.1*b;G.lx=G.ly=0}
+  else if(m==='rec'){const b=.5+.5*Math.sin(t*3.2);G.star=.8+.2*b;G.glow=.25+.35*b;G.happy=+(t%5<3.4);G.sx=G.sy=.94+.05*b;G.lx=G.ly=0}
+  else if(m==='wait'){const b=Math.sin(t*1.5);G.sx=1.02+b*.015;G.sy=.97+b*.03;G.shut=1;G.lx=0;G.ly=.1}
+  else{const b=Math.sin(t*1.5);G.sx=1.2+b*.03;G.sy=.74+b*.05;G.y=.3;G.shut=1;G.lx=0;G.ly=.25}
+  return G}
+function dotStep(d,dt,roam){
+  const S=d.S,V=d.V;d.t+=dt;d.T+=dt;if(d.yay>0){d.yay-=dt;if(d.yay<=0)d.t=0}
+  if(d.t>d.lookAt||d.lookAt-d.t>3){d.lookAt=d.t+1+Math.random()*2;d.look=Math.random()<.4?[0,0]:[Math.random()*1.4-.7,Math.random()*1.1-.6]}
+  if((d.blinkAt-=dt)<0){d.blink=.17;d.blinkAt=Math.random()<.25?.32:1.8+Math.random()*2.4}d.blink=Math.max(0,d.blink-dt);
+  const G=dotGoal(d,roam);for(const k in S){const s=k==='shut'||k==='happy'?260:k==='star'?210:k==='x'?60:150,q=k==='star'||k==='sx'||k==='sy'?13:20;V[k]=(V[k]||0)+((G[k]-S[k])*s-(V[k]||0)*q)*dt;S[k]+=V[k]*dt}}
+const dotPoly=(a,n)=>{const w=2*Math.PI/n,m=((a%w)+w)%w-w/2;return Math.cos(Math.PI/n)/Math.cos(m)};
+function dotPaint(d,W,H){
+  const{g,S,c}=d,r2=Math.min(3,devicePixelRatio||1),w=Math.round(W*r2),h=Math.round(H*r2);if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.setTransform(r2,0,0,r2,0,0);g.clearRect(0,0,W,H);
+  const small=d.k>.33,R=H*d.k,cx=W/2+S.x*R,cy=H/2+(d.col?0:small?R*.12:R*.05)+S.y*R+(d.col?0:(1-S.sy)*R*.9),rgb=[1,3,5].map(i=>parseInt((d.col||HOT).slice(i,i+2),16)),tint=t=>`rgb(${rgb.map(v=>Math.round(v+(255-v)*t)).join()})`,K='#1b1c1e';
+  if(!small){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx,H/2+R*1.32,Math.max(3,R*S.sx*(.8+Math.min(0,S.y)*.5)),R*.09,0,0,7);g.fill()}
+  if(S.glow>.02&&!small){const q=g.createRadialGradient(cx,cy,R*.6,cx,cy,Math.min(W/2,R*2.1));q.addColorStop(0,`rgba(${rgb},${.32*S.glow})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(0,0,W,H);
+    g.strokeStyle=tint(.45);g.lineCap='round';g.lineWidth=R*.1;g.globalAlpha=Math.min(1,S.glow*1.1);for(let i=0;i<10;i++){const a=(i+.5)*Math.PI/5,p=R*(1.38+.08*S.glow),q=p+R*(.08+.14*S.glow);g.beginPath();g.moveTo(cx+Math.cos(a)*p,cy+Math.sin(a)*p);g.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q);g.stroke()}g.globalAlpha=1}
+  const N=180,L=[],Q=14,soft=Math.max(0,Math.min(1,S.tri+S.sq));for(let i=0;i<N;i++){const a=i/N*2*Math.PI,u=a+Math.PI/2;L.push((1+(1.5*dotPoly(a,3)**.8-1)*S.tri)*(1+(1.17*dotPoly(a+Math.PI/4,4)**.78-1)*S.sq)*(1+S.star*(.15*Math.cos(5*u)+.02*Math.cos(10*u))))}
+  g.beginPath();for(let i=0;i<N;i++){const a=i/N*2*Math.PI;let r=L[i];if(soft>.01){let m=0;for(let k=-Q;k<=Q;k++)m+=L[(i+k+N)%N];r+=(m/(2*Q+1)-r)*soft}g.lineTo(cx+Math.cos(a)*r*R*S.sx,cy+Math.sin(a)*r*R*S.sy)}g.closePath();g.fillStyle=tint(.12+.22*S.glow);g.fill();
+  const fx=cx+S.lx*R*.16-S.tri*R*.02,fy=cy+S.ly*R*.12+R*.06,ew=R*.1,eh=R*.135,open=Math.max(.06,1-Math.sin(Math.min(1,d.blink/.17)*Math.PI)),my=fy+R*.12;
+  g.fillStyle='rgba(255,120,150,.6)';for(const s of[-1,1]){g.beginPath();g.ellipse(fx+s*R*.56,fy+R*.19,R*.1,R*.06,0,0,7);g.fill()}
+  g.lineCap='round';g.strokeStyle=K;for(const s of[-1,1]){const x=fx+s*R*.36;if(Math.max(S.happy,S.shut)<.5){g.fillStyle=K;g.beginPath();g.ellipse(x,fy,ew,eh*open,0,0,7);g.fill();if(open>.5){g.fillStyle='#fff';g.beginPath();g.arc(x+ew*.25,fy-eh*.36,ew*.36,0,7);g.fill()}}
+    else{const q=S.happy>S.shut?-1:1;g.lineWidth=R*.06;g.beginPath();g.moveTo(x-ew*1.15,fy-q*R*.03);g.quadraticCurveTo(x,fy+q*R*.2,x+ew*1.15,fy-q*R*.03);g.stroke()}}
+  if(S.star>.4){g.fillStyle=K;g.beginPath();g.moveTo(fx-R*.12,my-R*.03);g.quadraticCurveTo(fx,my+R*.02,fx+R*.12,my-R*.03);g.bezierCurveTo(fx+R*.12,my+R*.24,fx-R*.12,my+R*.24,fx-R*.12,my-R*.03);g.fill();g.fillStyle='#f29bb0';g.beginPath();g.ellipse(fx,my+R*.105,R*.06,R*.03,0,0,7);g.fill()}
+  else{const w=S.shut>.5?.04:.07;g.lineWidth=R*.05;g.beginPath();g.moveTo(fx-R*w,my);g.quadraticCurveTo(fx,my+R*w,fx+R*w,my);g.stroke()}
+  if(S.shut>.5&&d.yay<=0&&!small){g.fillStyle='#b4b7bc';for(let i=0;i<3;i++){const p=dotCalm.matches?.2+i*.3:(d.T*.35+i/3)%1;g.globalAlpha=Math.sin(p*Math.PI);g.font=`600 ${R*(.2+p*.2)}px Geist,system-ui`;g.fillText('z',cx+R*(.95+p*.5),cy-R*(.55+p*.75))}g.globalAlpha=1}}
+let dotOn=false,dotLast=0;
+function dotRun(now){
+  const L=Object.values(DOT).filter(dotSeen);if(!L.length||document.hidden){dotOn=false;return}
+  const gap=film?.rec?62:busy||film?32:15;if(now-dotLast<gap)return requestAnimationFrame(dotRun);const dt=Math.min(.08,(now-dotLast)/1000);dotLast=now;
+  for(const d of L){const W=d.c.offsetWidth,H=d.c.offsetHeight,roam=d.k>.33?0:Math.max(0,Math.min(.9,(W/2/(H*d.k)-1.2)));
+    if(dotCalm.matches){const key=d.mood+(d.yay>0)+HOT+W;if(d.still===key){if(d.yay>0)d.yay-=dt;continue}d.t=.3;for(let i=0;i<60;i++){d.t=d.mood==='work'?1.8:.3;const y=d.yay;dotStep(d,.03,0);d.yay=y}d.blink=0;d.still=key}else for(const n=dt>.04?2:1,q=[...Array(n)];q.length;q.pop())dotStep(d,dt/n,roam);
+    if(d!==DOT.dotRec)dotPaint(d,W,H);else try{dotPaint(d,W,H);$('recBox').classList.add('dotty')}catch(e){d.bad=true;d.c.hidden=true;$('recBox').classList.remove('dotty');note('dot button',e.message)}}
+  requestAnimationFrame(dotRun)}
+/* starts by itself whenever one comes into view, and stops when none is */
+setInterval(()=>{if(!dotOn&&!document.hidden&&Object.values(DOT).some(dotSeen)){dotOn=true;dotLast=performance.now();requestAnimationFrame(dotRun)}},200);
+for(const d of Object.values(DOT))if(d!==DOT.dotRec)d.c.onclick=()=>{d.yay=2.4;d.t=0};
+DOT.dotRec.col='#ff4b44'; /* red, so it still reads as the record button */
+const dotNames=[$('dotNm'),$('tuNm')],dotSay=()=>{$('tuT').textContent=set.dotOn?`Hi, I'm ${dotName()}!`:'Tutorial'},dotShow=()=>{document.documentElement.classList.toggle('nodot',!set.dotOn);$('dotCard').hidden=!set.dotOn;$('dotOnC').checked=set.dotOn;$('dotOnT').textContent='Show '+dotName()};
+$('dotOnC').onchange=e=>{set.dotOn=e.target.checked;saveSet();dotShow();draw();drawMix()};dotShow();
+for(const n of dotNames){n.value=set.dot||'';n.oninput=()=>{set.dot=n.value.trim().slice(0,14);saveSet();for(const m of dotNames)if(m!==n)m.value=set.dot;dotShow();if(n.id==='tuNm')dotSay()};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
 
 if(set.camAsk&&!set.camOk){set.camAsk=false;saveSet();toast('If you just allowed the camera, tap Film a video again.')}
 showSet();draw();
