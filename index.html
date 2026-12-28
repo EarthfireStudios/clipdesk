@@ -231,7 +231,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <details class="fold" data-f="help"><summary><h3>Help</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div></div></details>
   <details class="fold" data-f="about"><summary><h3>About</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">71</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div></div></details>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">72</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div></div></details>
 </main>
 </div>
 
@@ -300,7 +300,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="1" max="100" step="1" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="71"</script>
+<script>window.VER="72"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -366,16 +366,22 @@ let vids=[],cur=null;
 function hushOf(lv,o,all){
   const s=Array.from(lv).filter(x=>x>12).sort((x,y)=>x-y),q=p=>s[Math.min(s.length-1,Math.floor(p*s.length))]??0,dead=lv.length-s.length,lo=dead>lv.length*.02?Math.min(q(.08),q(.93)-38):q(.08),hi=q(.93);
   const th=Math.max(lo+(hi-lo)*o.sens,hi-45+34*o.sens);return all?{lo,hi,th}:th}
+/* the steady sound of the room, such as a fan or a refrigerator: the level the quiet parts sit at most of the time. A line drawn below it would call every pause sound */
+function humOf(lv,hi){
+  const n=new Float32Array(92),top=Math.floor(hi-13);let all=0;for(const l of lv)if(l>12){n[l]++;all++}
+  let at=0,most=0;for(let l=13;l<=top;l++){const c=n[l-1]+n[l]+n[l+1];if(c>most){most=c;at=l}}
+  let near=0;for(let l=Math.max(13,at-3);l<=at+3;l++)near+=n[l];/* it has to be steady: held more often than total silence, and with a dip between it and the voice */
+  let dip=1e9;for(let l=at+3;l<=Math.floor(hi-4);l++)dip=Math.min(dip,n[l-1]+n[l]+n[l+1]);return at&&near>all*.08&&near>lv.length-all&&dip<most*.45?at:0}
 /* cutting: segments cover the whole recording, each kept (on) or cut */
 function findCuts(lv,dur,o){
   if(!lv||!lv.length)return[{a:0,b:dur,on:true,flag:'No sound found, so nothing was cut'}];
-  const{lo,hi,th}=hushOf(lv,o,true);
+  let{lo,hi,th}=hushOf(lv,o,true);const hum=humOf(lv,hi);if(hum)th=Math.max(th,Math.min(hum+4+(o.sens-.35)*12,hi-13));
   if(hi-lo<8)return[{a:0,b:dur,on:true,flag:'Hard to tell speech from background noise, so nothing was cut'}];
   let runs=[],st=-1;
   for(let i=0;i<=lv.length;i++){const l=i<lv.length&&lv[i]>th;if(l&&st<0)st=i;if(!l&&st>=0){runs.push([st*HOP,i*HOP]);st=-1}}
   /* a click or a breath in the middle of a pause must not save the pause */
-  const quietBy=runs.map((r,i)=>Math.min(r[0]-(runs[i-1]?.[1]??-9),(runs[i+1]?.[0]??1e9)-r[1])),specks=[];
-  runs=runs.filter((r,i)=>{const len=r[1]-r[0];if(len>.115||quietBy[i]<.12)return true;let top=0;for(let k=Math.round(r[0]/HOP);k<r[1]/HOP;k++)top=Math.max(top,lv[k]);
+  const quietBy=runs.map((r,i)=>Math.min(r[0]-(runs[i-1]?.[1]??-9),(runs[i+1]?.[0]??1e9)-r[1])),specks=[],topOf=r=>{let t=0;for(let k=Math.round(r[0]/HOP);k<r[1]/HOP;k++)t=Math.max(t,lv[k]);return t};
+  runs=runs.filter((r,i)=>{const len=r[1]-r[0];if(quietBy[i]<.12)return true;const top=topOf(r);/* clothes or a breath, far below the voice */if(hum&&len<.3&&top<hi-12&&quietBy[i]>.2){specks.push([r,top]);return false}if(len>.115)return true;
     /* a short loud sound is far more likely the start of a word: keep it unless it is only a tick with nothing near it */
     if(top>hi-17&&(len>.035||quietBy[i]<.25))return true;specks.push([r,top]);return false});
   let m=[];for(const r of runs){const p=m.at(-1);if(p&&r[0]-p[1]<o.gap)p[1]=r[1];else m.push([...r])}
