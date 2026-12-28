@@ -234,7 +234,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <details class="fold" data-f="help"><summary><h3>Help</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div><label class="check" style="margin-top:12px"><input id="newC" type="checkbox"><span>Show the tutorial link on the Videos page</span></label></div></div></details>
   <details class="fold" data-f="about"><summary><h3>About</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">90</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy problem report</button></div></div></div></details>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">91</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy problem report</button></div></div></div></details>
 </main>
 </div>
 
@@ -337,7 +337,7 @@ if(lang==='es'){
 }
 }
 </script>
-<script>window.VER="90"</script>
+<script>window.VER="91"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1496,6 +1496,7 @@ function place(){const n=onIdx().length;lift.to=Math.max(0,Math.min(n-1,Math.flo
 function glide(){if(!lift||!cur)return;const W=wave.clientWidth,n=onIdx().length*BW,d=lift.x<44?-6:lift.x>W-44?6:0;
   if(d&&lift.moved){lift.sc=Math.max(Math.min(0,n-W)-60,Math.min(Math.max(0,n-W)+60,lift.sc+d));place();paint()}requestAnimationFrame(glide)}
 wave.onpointerdown=e=>{
+  if(e.isPrimary&&pts.size){pts.clear();clearTimeout(drag?.t);if(drag?.side&&drag.moved){cur.segs=JSON.parse(drag.before);sel=drag.sel}if(drag?.vo)drag.vo.at=drag.was;if(drag?.ov)cur.ov=JSON.parse(drag.ov);drag=lift=hold=pinch=null;if(wd)wd.d=null}
   if(rec||pts.size>1)return;const[X,Y]=local(e),hb=wave.clientHeight-laneH();pts.set(e.pointerId,X);wave.setPointerCapture(e.pointerId);halt();stopAt=null;
   if(wd&&pts.size===1)return wdDown(X);if(wd)wd.d=null;
   if(pts.size===2){ /* second finger: drop whatever the first one began and zoom instead */
@@ -1505,7 +1506,7 @@ wave.onpointerdown=e=>{
     const q=side?m:ovOrder(ovs(),cur.segs).findLast(o=>{const s=voStart(o);return E>=s&&E<s+voLen(o)});drag={x:X,pos,ox:ox(),moved:false,lane:'ov',hit:q};if(q&&q.k===osel&&ovm)Object.assign(drag,{ov:JSON.stringify(cur.ov),k:q.k,end:side,e:voStart(q)});return}
   if(Y>hb){const q=voHit(eAt(X));drag={x:X,pos,moved:false,lane:true,hit:q};if(q&&vo&&q===vsel)Object.assign(drag,{vo:q,was:q.at,e:voStart(q)});return}
   if(plusOn()&&Y<hb-20&&X>ox()+kept(cur)*px+(trim?16:4)&&X<ox()+kept(cur)*px+PLUS+14){drag={x:X,pos,ox:ox(),moved:false,plus:true};return}
-  const s=cur.segs[sel],l=lay()[sel],E=eAt(X),w=(trim?28:20)/px,ds=Math.abs(E-l.e0),de=Math.abs(E-l.e1),low=Y>hb-24,grip=(l.e1-l.e0)*px>=GRIP;
+  const s=cur.segs[sel],l=lay()[sel],E=eAt(X),far=p=>Math.abs(p-pos)*px<16?11:28,ds=Math.abs(E-l.e0),de=Math.abs(E-l.e1),w=far(ds<=de?l.e0:l.e1)/px,low=Y>hb-24,grip=(l.e1-l.e0)*px>=GRIP;
   drag={x:X,low,pos,ox:ox(),moved:false,side:trim&&s.on&&grip&&!low&&Math.min(ds,de)<w?(ds<=de&&!(E>l.e1)?'s':'e'):null,before:JSON.stringify(cur.segs),sel,mark:s.a+pos-l.e0};
   if(!drag.side&&!low&&!vo&&!ovm)drag.t=holdClip(X);
 };
@@ -1516,7 +1517,7 @@ wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;let[X]=local(e);pts.set(e
   if(wd)return wdDrag(X);
   if(!drag)return;const dx=X-drag.x;
   if(lift){if(Math.abs(dx)>4)lift.moved=true;lift.x=X;place();paint();return}
-  if(!drag.moved&&Math.abs(dx)<6)return;drag.moved=true;clearTimeout(drag.t);
+  if(!drag.moved&&Math.abs(dx)<(drag.after?12:6))return;if(!drag.moved&&drag.after)drag.x=X;drag.moved=true;clearTimeout(drag.t);
   if(drag.ov){cur.ov=JSON.parse(drag.ov);const q=oq();let n;
     if(drag.end){n=ovPull(q,drag.end,dx/px);const s=voStart(n);hold=drag.ox;pos=clamp(drag.end==='s'?s+.02:s+voLen(n)-.06,0,kept(cur));const h=at(pos);if(h){pi=h.i;jump(h.t)}}
     else n={...q,at:srcAt(clamp(drag.e+dx/px,0,Math.max(0,kept(cur)-Math.min(voLen(q),.3))))};cur.ov=ovs().map(o=>o===q?n:o);paint();return}
@@ -1526,7 +1527,7 @@ wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;let[X]=local(e);pts.set(e
     hold=drag.side==='s'?drag.ox+(lay0(drag)-l.e1)*px:drag.ox;pos=drag.side==='s'?l.e0:l.e1;jump(drag.side==='s'?n.a:Math.max(n.a,n.b-.04));paint()}
   else seekF(click(clamp(drag.pos-dx/px,0,kept(cur))))};
 const lay0=d=>{let e=0;const S=JSON.parse(d.before);for(let i=0;i<=d.sel;i++)if(S[i].on)e+=S[i].b-S[i].a;return e};
-wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;if(!trim)sel=at(pos)?.i??sel;paint()}return}if(wd)return wdUp(local(e)[0]);hold=null;const d=drag,f=lift;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);const[X]=local(e);
+wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(pts.size===1&&!wd){pinch=null;drag={x:[...pts.values()][0],pos,ox:ox(),moved:false,after:true};return paint()}if(!pts.size){pinch=null;if(!trim)sel=at(pos)?.i??sel;paint()}return}if(wd)return wdUp(local(e)[0]);hold=null;const d=drag,f=lift;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);const[X]=local(e);
   if(d.ov&&d.moved){const n=cur.ov,p=pos;cur.ov=JSON.parse(d.ov);pos=d.pos;voChange(()=>{cur.ov=ovOrder(n,cur.segs)});if(d.end)seekE(p);paint();return}
   if(d.lane==='ov'&&!d.moved){if(d.hit){ovm=true;vo=trim=false;vsel=null;osel=d.hit.k;const s=voStart(d.hit);if(pos<s||pos>=s+voLen(d.hit))seekE(s+.02)}else{osel=null;seekE(eAt(X))}paint();return}
   if(d.plus&&!d.moved)return addAsk();
@@ -1534,13 +1535,14 @@ wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;
   if(d.vo){const t=d.vo.at;d.vo.at=d.was;voChange(()=>{const q=d.vo;q.at=t;cur.vo.sort((a,b)=>voStart(a)-voStart(b))});vsel=d.vo;paint();return}
   if((vo||ovm)&&!d.moved){vsel=null;osel=null;seekE(eAt(X));sel=at(pos)?.i??sel;paint();return}
   if(f){if(f.to!==f.from)moveTo(f.i,f.to);else show(f.i);return}
+  if(d.after&&!d.moved)return paint();
   if(!d.moved){
     const L=lay();let m=null,best=16;if(d.low)L.forEach(l=>{if(cur.segs[l.i].on)return;const q=Math.abs(ox()+l.e0*px-X);if(q<best){best=q;m=l.i}});
     if(m!=null){trim=false;return show(m)}const E=eAt(X),i=clipAt(E);if(i==null){trim=false;paint();return}
     trim=!(trim&&sel===i);sel=i;if(trim&&(cur.segs[i].b-cur.segs[i].a)*px<GRIP)toast('Zoom in on this clip to trim it.');if(!trim)oldPx();if(at(pos)?.i===i){if(trim)nearEnd(i);paint()}else seekE(E);return}
   if(d.side){ /* settle on the quietest moment close to where the finger let go */
     let t=d.at;if(fine()&&!d.lock)t=Math.round(t*fr())/fr();else if(cur.lv&&!d.lock){const c=Math.round(t/HOP);let best=1e9;for(let i=c-8;i<=c+8;i++)if(i>=0&&i<cur.lv.length){const q=cur.lv[i]+Math.abs(i-c)*.4;if(q<best){best=q;t=i*HOP}}}
-    cur.segs=JSON.parse(d.before);sel=d.sel;change(()=>{sel=edge(d.sel,d.side,t)});const k=Math.min(sel,cur.segs.length-1),q=cur.segs[k],z=clamp(d.mark,q.a,q.b);sel=pi=k;pos=clamp(lay()[k].e0+z-q.a,0,kept(cur));jump(Math.max(q.a+.001,Math.min(z,q.b-.04)));lockAt=d.lock?pos:null;if(d.lock)oldPx();paint()}
+    cur.segs=JSON.parse(d.before);sel=d.sel;change(()=>{sel=edge(d.sel,d.side,t)});const k=Math.min(sel,cur.segs.length-1),q=cur.segs[k],z=clamp(d.mark,q.a,q.b);sel=pi=k;pos=clamp(lay()[k].e0+z-q.a,0,kept(cur));jump(Math.max(q.a+.001,Math.min(z,q.b-.04)));lockAt=d.lock?pos:null;if(d.lock){oldPx();trim=false}paint()}
   else{if(!trim)sel=at(pos)?.i??sel;paint()}};
 /* trackpad: pinch zooms, two-finger swipe scrolls */
 wave.addEventListener('wheel',e=>{if(!cur||rec)return;e.preventDefault();halt();const[X]=local(e);if(e.ctrlKey||e.metaKey)zoomAt({px,pos,e:eAt(X)},Math.exp(-e.deltaY*.01),X);else if(wd){wd.v+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/px;wdView();return paint()}else seekE(pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/px);if(!trim)sel=at(pos)?.i??sel;paint()},{passive:false});
