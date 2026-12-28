@@ -161,7 +161,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(76px + env(safe-area-in
 #sp{width:min(92vw,420px)}#sp h3{margin:0 0 4px;font-size:19px}#spS{margin:0 0 12px}#spF{display:grid;place-items:center;border-radius:16px;background:#000;overflow:hidden;margin-bottom:12px}#spV{display:block;max-width:100%;height:max(110px,min(320px,calc(100dvh - 530px)))}#spW{display:block;width:100%;height:68px;touch-action:none;margin-bottom:8px;-webkit-user-select:none;user-select:none}#spC{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin:10px 0 8px}#spC button{min-height:48px;border-radius:999px;padding:0}#spL,#spG{font-size:20px}#sp .mxT{font-size:14px;white-space:nowrap;gap:8px}@media(max-width:360px){#sp .mxT{font-size:12px}}#sp #spO{width:100%;margin:0 0 8px;min-height:46px}#sp #spZ{width:100%;margin:0;min-height:46px;background:#45474b}#sp button:disabled{opacity:.45}#spV.fl{transform:scaleX(-1)}.spP{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.spP button{padding-inline:8px;min-width:0}#sp .spP button:not(.go){background:#45474b}
 #camTop{display:grid}#cam #camLines{display:flex;gap:5px;padding:0 12px;min-height:44px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#camLines::-webkit-scrollbar{display:none}#cam #camLines button{flex:1 0 34px;min-width:34px;min-height:44px;padding:0;background:none;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);align-items:center}#camLines span{position:relative;display:grid;place-items:center;width:100%;height:22px;border-radius:11px;background:#34383ec4;overflow:hidden;color:#fff}#camLines i{position:absolute;inset:0;background:color-mix(in srgb,var(--hot) 60%,#14161a);transform:scaleX(0);transform-origin:left}#camLines b{position:relative;font-size:13px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #000a}#camLines .on span{box-shadow:inset 0 0 0 2px var(--hot)}#cam #camLines button:disabled{opacity:.6}#cam #camPick{margin-top:-6px;font-size:13px;pointer-events:none}#camPick{text-shadow:0 0 4px #000,0 1px 8px #000}
 #selDo{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}#selDo[hidden]{display:none}#selBar button:disabled{opacity:.45}.shell:has(~#selBar:not([hidden]) #selDo:not([hidden])){padding-bottom:calc(230px + env(safe-area-inset-bottom))}#cdS{margin:0 0 12px}#cdS[hidden]{display:none}
-#logo{display:block;height:clamp(110px,26svh,240px);margin:8svh auto 3svh}#hello{margin:0 0 5svh;text-align:center;text-wrap:balance;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em}#logo.sm{height:clamp(72px,18svh,170px);margin:3svh auto 2svh}#hello{opacity:0;transition:opacity .25s}#hello.on{opacity:1}#hello span{display:inline-block;white-space:nowrap}#hello i{display:inline-block;font-style:normal;position:relative}#hello .w{z-index:1;border-radius:7px}#logo.sm+#hello{font-size:18px;margin-bottom:3svh}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
+#logo{display:block;height:clamp(120px,29svh,260px);margin:8svh auto 3svh}#hello{margin:0 0 5svh;text-align:center;text-wrap:balance;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em}#logo.sm{height:clamp(80px,20svh,185px);margin:3svh auto 2svh}#hello{opacity:0;transition:opacity .25s}#hello.on{opacity:1}#hello span{display:inline-block;white-space:nowrap}#hello i{display:inline-block;font-style:normal;position:relative}#hello .w{z-index:1;border-radius:7px}#logo.sm+#hello{font-size:18px;margin-bottom:3svh}body:has(#pVideos:not([hidden])) header{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.800 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4L21 7l-2.500 3M18.500 14l2.500 3-2.500 3'/%3E%3C/svg%3E")}#mixNew::before{content:none}
 </style></head><body>
 <div class="shell">
@@ -170,7 +170,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <div id="inst" class="note" hidden><b>Put Clip Desk on your device.</b> <span id="instT"></span><button id="instGo" class="main" style="width:100%;margin-top:10px" hidden>Install Clip Desk</button></div>
 
 <main id="pVideos">
-  <svg id="logo" viewBox="17 14 66 72" role="img" aria-label="Clip Desk"><g fill="none" stroke-width="11.5"><path d="M75.294 70.074A30 30 0 0 1 34.530 73.640M34.530 26.360A30 30 0 0 1 75.294 29.926" stroke="var(--hot)"/><path d="M31.059 70.460A30 30 0 0 1 31.059 29.540" stroke="#f5f6f7"/></g><path transform="translate(53 50) scale(.84)" d="M-7-11 11 0-7 11Z" fill="#f5f6f7" stroke="#f5f6f7" stroke-width="5" stroke-linejoin="round"/></svg>
+  <svg id="logo" viewBox="1 1 98 98" role="img" aria-label="Clip Desk"><circle cx="50" cy="50" r="46.4" fill="none" stroke="#a274ff" stroke-width="3.2"/><path fill="#ffd166" d="M22.599 19.771A40.8 40.8 0 0 1 77.401 19.771L67.483 29.688A26.8 26.8 0 0 0 32.517 29.688Z"/><path fill="#30d5c8" d="M19.771 77.401A40.8 40.8 0 0 1 19.771 22.599L29.688 32.517A26.8 26.8 0 0 0 29.688 67.483Z"/><path fill="#74cbff" d="M77.401 80.229A40.8 40.8 0 0 1 22.599 80.229L32.517 70.312A26.8 26.8 0 0 0 67.483 70.312Z"/><path d="M46.2 38.9 64.2 50 46.2 61.1Z" fill="#fff" stroke="#ff8f9c" stroke-width="4" stroke-linejoin="round"/><path d="M46.2 38.9 64.2 50 46.2 61.1Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
   <p id="hello" role="img" aria-label="Less editing. More creating."><span><i>Less</i> <i class="w">editing</i><i>.</i></span> <span><i>More</i> <i class="w">creating</i><i>.</i></span></p>
   <button id="film" class="go" style="width:100%;min-height:56px;font-size:17px;margin-bottom:8px">Film a video</button>
   <label class="pick main"><span>Add videos</span><input id="files" type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" multiple></label>
@@ -192,7 +192,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
       <div id="mixCols"><div><b class="k-h">Hook</b>Grabs attention</div><div><b class="k-m">Middle</b>Shows the product</div><div><b class="k-e">Ending</b>Wraps it up</div></div>
       <canvas id="mixDemo" role="img" aria-label="2 hooks, 1 middle and 2 endings make 4 different videos"></canvas>
       <p class="soft" id="mixSay">Add your clips, and Clip Desk mixes them for you.</p></div>
-    <button id="mixNew" class="go" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">New remix</button><ul id="mixList"></ul><button id="mixHow" class="quiet" aria-expanded="false" hidden>How it works</button></section>
+    <button id="mixNew" class="go" style="width:100%;min-height:56px;font-size:17px;margin-top:8px">New remix</button><ul id="mixList"></ul><button id="mixHow" class="quiet" aria-expanded="false">How it works</button></section>
   <section id="mixOne" hidden><div class="mh"><button id="mixBack" class="quiet icon" aria-label="All remixes" style="font-size:24px">‹</button><input id="mixName" aria-label="Name of this remix" autocomplete="off" maxlength="60"></div>
     <div id="mixG"></div>
     <div id="mixVar" class="card"><label class="check"><input id="mxS" type="checkbox"><span>Shuffle the clips inside a middle</span></label><label class="check"><input id="mxK" type="checkbox"><span>Also use middle clips as hooks</span></label><p id="mxN" class="soft small"></p><div id="mxBox"><div class="mxT"><label for="mxM">How many videos</label><output id="mxO" for="mxM"></output></div><div class="mxR"><button id="mxL" aria-label="One less">−</button><input id="mxM" type="range" min="1" step="1"><button id="mxG" aria-label="One more">+</button></div><p id="mxW" class="soft small"></p></div></div>
@@ -232,7 +232,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <h3>Help</h3>
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div></div>
   <h3>About</h3>
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">66</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">67</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy report for Claude</button></div></div>
 </main>
 </div>
 
@@ -301,7 +301,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 <dialog id="vd" style="margin-bottom:calc(16px + env(safe-area-inset-bottom));width:400px"><div style="display:flex;justify-content:space-between"><label for="volR" id="volL">Volume of this video</label><output id="volO"></output></div><input id="volR" type="range" min="1" max="100" step="1" style="width:100%;height:48px;accent-color:var(--hot)"><div class="row"><button id="volA">Auto</button><button id="volP">Play</button><button id="volX" class="main">Done</button></div></dialog>
 <dialog id="od"><label for="ren">Name</label><input id="ren" autocomplete="off" maxlength="80" style="margin:6px 0 12px"><div class="row"><button id="recut">Cut again</button><button id="renOk" class="main">Done</button></div><button id="raw" style="width:100%;margin-top:8px;background:var(--bg)">Save the uncut original</button><button id="rep" class="quiet" style="width:100%;margin-top:8px">Copy report for Claude</button></dialog>
 
-<script>window.VER="66"</script>
+<script>window.VER="67"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1816,13 +1816,13 @@ async function piecePics(r){
 const keepMix=r=>{set.mx={sh:!!r.sh,hk:!!r.hk};saveSet();saveMix(r);drawMix()};
 const pic=(t,src)=>{if(src)t.style.backgroundImage=`url(${src})`};
 /* a remix left with nothing in it goes away by itself. Kept: any with a clip, a name of its own, finished videos, or a clip still being filmed or brought in */
-let loaded=false,howOn=false;const getting=new Set();
-$('mixHow').onclick=()=>{howOn=!howOn;draw();if(howOn)scrollTo({top:0,behavior:'smooth'})};
+let loaded=false;const howNow=()=>set.how??!mixes.length;const getting=new Set();
+$('mixHow').onclick=()=>{set.how=!howNow();saveSet();draw();if(set.how)scrollTo({top:0,behavior:'smooth'})};
 function tidyMix(){if(!loaded)return;for(const r of[...mixes])if(r.id!==mixOn&&GR.every(([k])=>!r.p[k].length)&&/^Remix \d+$/.test(r.name)&&!getting.has(r.id)&&film?.v?.to?.r!==r.id&&!vids.some(v=>v.mix?.r===r.id||v.to?.r===r.id)){mixes=mixes.filter(x=>x!==r);keep('meta',s=>s.delete(r.id))}}
 function drawMix(){
   tidyMix();const r=mixes.find(x=>x.id===mixOn);$('mixHome').hidden=!!r;$('mixOne').hidden=!r;
   if(!r){
-    $('mixEmpty').hidden=!!mixes.length&&!howOn;$('mixHow').hidden=!mixes.length;$('mixHow').textContent=howOn?'Hide how it works':'How it works';$('mixHow').setAttribute('aria-expanded',howOn);$('dotMix').classList.toggle('sm',!!mixes.length);
+    const howOn=howNow();$('mixEmpty').hidden=!howOn;$('mixHow').textContent=howOn?'Hide how it works':'How it works';$('mixHow').setAttribute('aria-expanded',howOn);$('dotMix').classList.toggle('sm',!!mixes.length);
     $('mixList').replaceChildren(...mixes.map(r=>{const li=el('li','v'),th=el('div','th'),m=el('div'),a=el('div','act'),q=r.p.h[0]||r.p.m[0]||r.p.e[0],v=q&&vidOf(q),n=combos(r).length;pic(th,q?.th||v?.thumb);if(v?.flip)th.classList.add('flip');
       m.append(el('div','nm',r.name),el('div','st',GR.map(([k,one,many])=>`${r.p[k].length} ${(r.p[k].length===1?one:many).toLowerCase()}`).join(', ')+(n?`. Makes ${n} ${n===1?"video":"videos"}`:'')));a.append(btn('Open','main',()=>{mixOn=r.id;draw();scrollTo(0,0)},'Open '+r.name),btn('⋯','icon quiet',()=>mixMenu(r),'Delete '+r.name));li.append(th,m,a);return li}));return}
   if(document.activeElement!==$('mixName'))$('mixName').value=r.name;let wait=0;
