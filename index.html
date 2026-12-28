@@ -234,7 +234,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <details class="fold" data-f="help"><summary><h3>Help</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div><label class="check" style="margin-top:12px"><input id="newC" type="checkbox"><span>Show the tutorial link on the Videos page</span></label></div></div></details>
   <details class="fold" data-f="about"><summary><h3>About</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">84</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy problem report</button></div></div></div></details>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">85</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy problem report</button></div></div></div></details>
 </main>
 </div>
 
@@ -335,7 +335,7 @@ if(lang==='es'){
 }
 }
 </script>
-<script>window.VER="84"</script>
+<script>window.VER="85"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -1221,6 +1221,13 @@ const PLUS=44,plusOn=()=>!vo&&!ovm&&!rec&&!lift,fitPx=()=>(wave.clientWidth/2-PL
 const onIdx=()=>cur.segs.flatMap((s,i)=>s.on?[i]:[]);
 const at=e=>{const L=lay().filter(l=>cur.segs[l.i].on);if(!L.length)return null;const l=L.find(l=>e<l.e1-1e-4);if(l)return{i:l.i,t:cur.segs[l.i].a+Math.max(0,e-l.e0)};const z=L.at(-1);return{i:z.i,t:cur.segs[z.i].b-.03}};
 const snap=()=>JSON.stringify({s:cur.segs,vo:cur.vo||[],ov:cur.ov||[]}),unsnap=x=>{x=JSON.parse(x);if(Array.isArray(x))cur.segs=x;else{cur.segs=x.s;cur.vo=x.vo;cur.ov=x.ov||[]}vsel=null;if(!oq())osel=null};
+/* sliding the timeline: the line clicks onto the nearest edge of a clip, voiceover or overlay. Close edges pull less, so a short clip can still be reached */
+let lockAt=null;
+function magnet(e){
+  const E=[...new Set([0,...lay().filter(l=>cur.segs[l.i].on).map(l=>l.e1),...[...vos(),...ovs()].flatMap(q=>[voStart(q),Math.min(kept(cur),voStart(q)+voLen(q))])])].sort((a,b)=>a-b);
+  let k=0;E.forEach((x,i)=>{if(Math.abs(x-e)<Math.abs(E[k]-e))k=i});const gap=Math.min(...[E[k]-E[k-1],E[k+1]-E[k]].filter(g=>g>1e-3),1e9),was=lockAt;
+  lockAt=Math.abs(E[k]-e)*px<=Math.min(8,gap*px/3)?E[k]:null;if(lockAt!=null&&lockAt!==was)try{navigator.vibrate?.(8)}catch{}
+  return lockAt??e}
 function seekE(e){pos=Math.max(0,Math.min(kept(cur),e));const h=at(pos);if(h){pi=h.i;jump(h.t)}paint()}
 function show(i){sel=i;pi=i;pos=lay()[i].e0;jump(cur.segs[i].a+.001);paint()}
 async function edit(v){
@@ -1395,7 +1402,7 @@ function paint(){
       if(b-a>50){const X=Math.max(a,0)+5,n=Lx('Voice '+(k+1));g.font='600 12px Geist,system-ui,sans-serif';g.fillStyle=me?HOT:'#6b6f75';box(X-2,y+2,g.measureText(n).width+5,15,3);g.fillStyle=me?HOTINK:'#fff';g.fillText(n,X,y+10)}});
     if(rec?.t0){g.fillStyle='#ff3b30';box(x(rec.e),y,Math.max(2,(pos-rec.e)*px),h,5)}
   }
-  g.fillStyle=HOT;g.fillRect(ph-1,0,2,laneH()?FH-4:bot);g.beginPath();g.moveTo(ph-7,0);g.lineTo(ph+7,0);g.lineTo(ph,9);g.fill();
+  {const z=laneH()?FH-4:bot,on=lockAt!=null&&Math.abs(pos-lockAt)<1e-4;g.fillStyle=HOT;if(on){g.globalAlpha=.3;g.fillRect(ph-6,0,12,z);g.globalAlpha=1}const w=on?2:1,h=on?10:7;g.fillRect(ph-w,0,w*2,z);g.beginPath();g.moveTo(ph-h,0);g.lineTo(ph+h,0);g.lineTo(ph,h+2);g.fill()}
   $('fit').textContent=fitted()?'Clip':'All';$('fit').ariaLabel=fitted()?'Zoom to the selected clip':'Show the whole video';
   $('clock').textContent=`${fmt(pos)} / ${fmt(kept(cur))}`;const k=on.indexOf(sel),len=(s.b-s.a).toFixed(1);
   $('info').textContent=(s.on?`${trim?'Trimming clip':'Clip'} ${k+1} of ${on.length}, ${len} s`:`Cut out here, ${len} s`)+(s.flag?'. '+s.flag:'');
@@ -1448,7 +1455,7 @@ wave.onpointermove=e=>{if(!pts.has(e.pointerId))return;const[X]=local(e);pts.set
   if(drag.side){cur.segs=JSON.parse(drag.before);const s=cur.segs[drag.sel];drag.at=(drag.side==='s'?s.a:s.b)+dx/px;sel=edge(drag.sel,drag.side,drag.at);const n=cur.segs[sel],l=lay()[sel];
     /* keep the strip still so the handle stays under the finger */
     hold=drag.side==='s'?drag.ox+(lay0(drag)-l.e1)*px:drag.ox;pos=drag.side==='s'?l.e0:l.e1;jump(drag.side==='s'?n.a:Math.max(n.a,n.b-.04));paint()}
-  else seekE(drag.pos-dx/px)};
+  else seekE(magnet(clamp(drag.pos-dx/px,0,kept(cur))))};
 const lay0=d=>{let e=0;const S=JSON.parse(d.before);for(let i=0;i<=d.sel;i++)if(S[i].on)e+=S[i].b-S[i].a;return e};
 wave.onpointerup=e=>{pts.delete(e.pointerId);if(pinch){if(!pts.size){pinch=null;if(!trim)sel=at(pos)?.i??sel;paint()}return}hold=null;const d=drag,f=lift;drag=lift=null;if(!d||!cur)return;clearTimeout(d.t);const[X]=local(e);
   if(d.ov&&d.moved){const n=cur.ov,p=pos;cur.ov=JSON.parse(d.ov);pos=d.pos;voChange(()=>{cur.ov=ovOrder(n,cur.segs)});if(d.end)seekE(p);paint();return}
