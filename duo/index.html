@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#2b2c2e"><link rel="icon" href="../icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Duo test</title><style>
+@font-face{font-family:Geist;src:url(../geist.woff2);font-weight:100 900}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#2b2c2e;color:#f0f0f1;font:16px/1.4 Geist,system-ui,sans-serif;color-scheme:dark;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);gap:10px;height:100dvh;-webkit-user-select:none;user-select:none}
+h1{font-size:20px;margin:0}p{margin:0;color:#c3c6ca}#say{min-height:44px}
+#box{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+#fr{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;border-radius:16px;overflow:hidden;background:#000}
+#fr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#fr.mir #cv,#fr.mir #ov{transform:scaleX(-1)}
+#dim{position:absolute;top:0;bottom:0;width:50%;background:#000a;display:grid;place-items:center;text-align:center;color:#fff;font-weight:600;padding:10px}
+#mid{position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed #fffc}
+#num{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:700;text-shadow:0 2px 20px #000}
+#dot{position:absolute;top:10px;right:12px;background:#e5484d;border-radius:99px;padding:3px 11px;font-weight:600;font-size:14px}
+button{font:inherit;font-weight:600;color:#fff;background:#45474b;border:0;border-radius:99px;min-height:50px;padding:0 16px;flex:1}button.go{background:#7db8e8;color:#101214}button.rec{background:#e5484d}button:disabled{opacity:.45}
+.r{display:flex;gap:8px}label{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#333437;border-radius:16px;padding:12px 14px}input[type=checkbox]{width:26px;height:26px;accent-color:#7db8e8}
+#nud{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px;color:#c3c6ca}#nud input{width:100%;accent-color:#7db8e8}
+</style></head><body>
+<h1>Duo</h1><p id="say" role="status">Play both people in one scene. Prop your phone up so it cannot move.</p>
+<div id="box"><div id="fr"><video id="cv" autoplay muted playsinline></video><video id="ov" playsinline hidden></video><div id="dim" hidden></div><div id="mid" hidden></div><div id="num" hidden></div><div id="dot" hidden></div><video id="end" playsinline controls loop hidden></video></div></div>
+<label id="earL" hidden><span>I have earbuds in</span><input type="checkbox" id="ear"></label>
+<div id="nud" hidden><span>Person 2 earlier</span><input id="nu" type="range" min="-0.5" max="0.5" step="0.02" value="0" aria-label="Move person 2 earlier or later"><span>later</span></div>
+<div class="r" id="r1"><button id="flip" hidden>Back camera</button><button id="main" class="go">Turn on camera</button></div>
+<div class="r" id="r2" hidden><button id="again">Start over</button><button id="save" class="go">Save</button></div>
+<button id="rep" style="flex:none;min-height:42px;background:none;color:#adb0b5;font-weight:500">Copy test report</button>
+<script type="module">
+const $=i=>document.getElementById(i),cv=$('cv'),ov=$('ov'),wait=n=>new Promise(r=>setTimeout(r,n)),log=['Duo test 1',navigator.userAgent],note=(...a)=>log.push(a.join(' '));
+const say=t=>$('say').textContent=t,show=(L,on)=>{for(const i of L.split(' '))$(i).hidden=!on};
+addEventListener('error',e=>note('error',e.message));addEventListener('unhandledrejection',e=>note('error',e.reason?.message||e.reason));
+let face='user',stream=null,A=null,B=null,off=0,rec=null,step='start',made=null,urlA='',urlE='',lock=null;
+const lib=()=>import('../mediabunny.min.mjs');
+const type=()=>['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+async function cam(){
+  stream?.getTracks().forEach(t=>t.stop());try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  cv.srcObject=stream;await cv.play().catch(()=>{});for(let i=0;i<40&&!cv.videoWidth;i++)await wait(100);
+  $('fr').classList.toggle('mir',face==='user');note('camera',face,cv.videoWidth+'x'+cv.videoHeight,'mic',stream.getAudioTracks()[0]?.label)}
+/* person 1 is always on the left of the screen while filming. The front camera shows you mirrored, so in the file that is the right side */
+const aRight=()=>face==='user';
+function side(n){const d=$('dim');d.style.left=n===1?'50%':'0';d.textContent=n===1?'Person 2 goes here':'';d.hidden=n!==1;$('mid').hidden=false;
+  const m=`linear-gradient(to ${aRight()?'left':'right'},#000 48%,transparent 52%)`;ov.style.maskImage=ov.style.webkitMaskImage=m;ov.hidden=n!==2}
+async function count(){for(const n of[3,2,1]){$('num').textContent=n;$('num').hidden=false;await wait(1000)}$('num').hidden=true}
+function start(){const c=[],t=type(),r=new MediaRecorder(stream,{...(t&&{mimeType:t}),videoBitsPerSecond:14e6,audioBitsPerSecond:192000});r.ondataavailable=e=>e.data?.size&&c.push(e.data);
+  const o={r,t0:0};o.done=new Promise(y=>r.onstop=()=>y(new Blob(c,{type:(r.mimeType||t||'video/mp4').split(';')[0]})));o.on=new Promise(y=>{r.onstart=()=>{o.t0=performance.now();y()};setTimeout(()=>{o.t0||=performance.now();y()},1500)});r.start(1000);
+  $('dot').hidden=false;o.tick=setInterval(()=>$('dot').textContent=((performance.now()-(o.t0||performance.now()))/1000).toFixed(0)+' s',200);return o}
+async function stop(o){clearInterval(o.tick);$('dot').hidden=true;if(o.r.state!=='inactive')o.r.stop();return o.done}
+function ui(s){step=s;const m=$('main');m.disabled=/count|busy/.test(s);m.className=/^(one?\d?|two|on2)$/.test(s)?'rec':'go';m.textContent={start:'Turn on camera',one:'Film person 1',on1:'Stop',two:'Film person 2',on2:'Stop',busy:'Working',count:'Get ready'}[s]||m.textContent;
+  $('flip').hidden=s!=='one';$('flip').textContent=face==='user'?'Back camera':'Front camera';show('earL',s==='two');show('r1',s!=='end');show('r2 nud',s==='end'||s==='end2');
+  if(s==='one'){side(1);say('Stay on the left. Leave a pause wherever person 2 will talk.')}
+  if(s==='two'){side(2);say($('ear').checked?'Now stay on the right. You will hear person 1, so just answer.':'Now stay on the right. Person 1 plays with no sound, so watch for your turn.')}
+  if(s==='on1')say('Tap Stop when person 1 is done.');if(s==='on2')say('This stops by itself when person 1 ends.')}
+$('ear').onchange=()=>{if(step==='two')ui('two')};
+$('flip').onclick=async()=>{face=face==='user'?'environment':'user';ui('busy');try{await cam()}catch(e){note('flip failed',e.name)}ui('one')};
+$('main').onclick=async()=>{
+  try{
+    if(step==='start'){ui('busy');await cam();navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});return ui('one')}
+    if(step==='one'){ui('count');await count();rec=start();await rec.on;return ui('on1')}
+    if(step==='on1'){ui('busy');A=await stop(rec);note('take 1',A.type,A.size);URL.revokeObjectURL(urlA);urlA=ov.src=URL.createObjectURL(A);ov.muted=true;ov.load();await new Promise(r=>{ov.onloadeddata=r;setTimeout(r,3000)});return ui('two')}
+    if(step==='two')return two();
+    if(step==='on2')return finish2();
+  }catch(e){note('failed',step,e.name,e.message);say(e.name==='NotAllowedError'?'Please allow the camera and microphone, then tap again.':'That did not work: '+(e.message||e.name));ui(A?'two':stream?'one':'start')}};
+async function two(){
+  const loud=$('ear').checked;ov.muted=!loud;ov.currentTime=0;ui('count');await count();
+  rec=start();await rec.on;const S=[],me=rec;let live=true;
+  const look=(now,m)=>{if(!live)return;if(m)S.push((m.expectedDisplayTime-me.t0)/1000-m.mediaTime);ov.requestVideoFrameCallback?.(look)};ov.requestVideoFrameCallback?.(look);
+  try{await ov.play()}catch(e){note('play with sound refused',e.name);ov.muted=true;await ov.play()}
+  if(!ov.requestVideoFrameCallback){await wait(400);for(let i=0;i<9;i++){S.push((performance.now()-me.t0)/1000-ov.currentTime);await wait(50)}}
+  note('person 1 sound',!ov.muted,'mic',stream.getAudioTracks()[0]?.label);ui('on2');ov.onended=()=>finish2();
+  me.sync=()=>{live=false;const L=S.slice(3).sort((a,b)=>a-b);note('sync samples',L.length,'from',L[0]?.toFixed(3),'to',L.at(-1)?.toFixed(3));return L.length?L[L.length>>1]:S[0]||0}}
+async function finish2(){
+  if(step!=='on2')return;const me=rec;ui('busy');ov.onended=null;await wait(ov.ended?250:0);B=await stop(me);ov.pause();off=me.sync();note('take 2',B.type,B.size,'offset',off.toFixed(3));$('nu').value=0;await make()}
+async function make(){
+  $('end').pause();ui('busy');show('r1',true);show('r2 nud',false);
+  try{const t=performance.now();made=await render(A,B,off-(+$('nu').value),p=>say(`Putting you both in one scene: ${Math.round(p*100)}%`));note('made',made.size,'in',((performance.now()-t)/1000).toFixed(1)+' s','moved',$('nu').value);
+    URL.revokeObjectURL(urlE);urlE=$('end').src=URL.createObjectURL(made);show('end',true);show('mid dim ov',false);ui('end');say('Here you both are! Timing off? Move the slider.')}
+  catch(e){note('making failed',e.name,e.message);ui('two');say('Putting it together failed: '+e.message+'. Tap Copy test report and send it to me.')}}
+$('nu').onchange=make;
+$('again').onclick=()=>{$('end').pause();$('end').removeAttribute('src');show('end',false);A=B=made=null;ui('one')};
+$('save').onclick=async()=>{const f=new File([made],'Duo.mp4',{type:'video/mp4'});try{if(navigator.canShare?.({files:[f]})&&navigator.maxTouchPoints)await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}catch(e){note('save',e.name)}};
+$('rep').onclick=async()=>{try{await navigator.clipboard.writeText(log.join('\n'));$('rep').textContent='Copied. Paste it in the chat.'}catch{$('rep').textContent='Could not copy'}setTimeout(()=>$('rep').textContent='Copy test report',2500)};
+/* one scene: each person's half of the picture, with a soft edge in the middle, and both sounds together. "off" is how far into take 2 person 1 begins */
+async function render(a,b,off,tell){
+  const M=await lib(),I=[a,b].map(x=>new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(x)}));let out;
+  try{
+    const V=await Promise.all(I.map(i=>i.getPrimaryVideoTrack())),D=await Promise.all(V.map(t=>t.computeDuration())),w=V[0].displayWidth,h=V[0].displayHeight,k=Math.min(1,1920/Math.max(w,h)),W=Math.round(w*k/2)*2,H=Math.round(h*k/2)*2,len=D[0],FPS=30,N=Math.max(1,Math.floor(len*FPS));note('sizes',W+'x'+H,'lengths',D.map(x=>x.toFixed(2)).join(' '));
+    const SR=48000,oc=new OfflineAudioContext(2,Math.ceil(len*SR),SR),mixOut=oc.createDynamicsCompressor();mixOut.threshold.value=-3;mixOut.ratio.value=20;mixOut.knee.value=0;mixOut.attack.value=.002;mixOut.release.value=.1;mixOut.connect(oc.destination);
+    for(const[i,inp]of I.entries()){const t=await inp.getPrimaryAudioTrack();if(!t){note('no sound in take',i+1);continue}
+      for await(const{buffer,timestamp}of new M.AudioBufferSink(t).buffers()){const at=timestamp-(i?off:0),s=oc.createBufferSource();s.buffer=buffer;s.connect(mixOut);if(at+buffer.duration<=0||at>=len)continue;at<0?s.start(0,-at):s.start(at)}}
+    const snd=await oc.startRendering();
+    const vc=await M.getFirstEncodableVideoCodec(['avc','hevc','vp9','av1'],{width:W,height:H,bitrate:1e7}),ac=await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:2,sampleRate:SR,bitrate:192000});if(!vc||!ac)throw new Error('this browser cannot make video');
+    const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},main=mk(),g=main.getContext('2d',{alpha:false}),ca=mk(),ga=ca.getContext('2d'),cb=mk(),gb=cb.getContext('2d',{alpha:false});
+    const r=aRight(),gr=ga.createLinearGradient(W*.46,0,W*.54,0);gr.addColorStop(r?0:1,'transparent');gr.addColorStop(r?1:0,'#000');
+    out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});const vs=new M.CanvasSource(main,{codec:vc,bitrate:1e7,keyFrameInterval:2}),as=new M.AudioBufferSource({codec:ac,bitrate:192000});out.addVideoTrack(vs,{frameRate:FPS});out.addAudioTrack(as);await out.start();
+    const o={width:W,height:H,fit:'cover',poolSize:2},first=await Promise.all(V.map(t=>t.getFirstTimestamp())),T=i=>(function*(){for(let n=0;n<N;n++)yield Math.min(D[i]-.02,Math.max(first[i],n/FPS+(i?off:0)))})();
+    const G=V.map((t,i)=>new M.CanvasSink(t,o).canvasesAtTimestamps(T(i))[Symbol.asyncIterator]());
+    const picture=async()=>{for(let n=0;n<N;n++){const[x,y]=await Promise.all(G.map(q=>q.next()));
+      if(x.value){ga.globalCompositeOperation='copy';ga.drawImage(x.value.canvas,0,0);ga.globalCompositeOperation='destination-in';ga.fillStyle=gr;ga.fillRect(0,0,W,H)}
+      if(y.value)gb.drawImage(y.value.canvas,0,0);g.drawImage(cb,0,0);g.drawImage(ca,0,0);await vs.add(n/FPS,1/FPS);if(n%10===0){tell(n/N);await wait(0)}}vs.close()};
+    const sound=async()=>{for(let p=0;p<snd.length;p+=SR){const n=Math.min(SR,snd.length-p),q=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:SR});for(let c=0;c<2;c++)q.copyToChannel(snd.getChannelData(c).subarray(p,p+n),c);await as.add(q)}as.close()};
+    await Promise.all([picture(),sound()]);await out.finalize();return new Blob([out.target.buffer],{type:'video/mp4'})
+  }catch(e){try{await out?.cancel()}catch{}throw e}finally{I.forEach(i=>i.dispose())}}
+</script></body></html>
