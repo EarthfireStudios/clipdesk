@@ -1,5 +1,5 @@
 /* keeps a copy of the app so it opens without internet. The version changes whenever any file does. */
-const V='clip-desk-20d835de89',FILES=['./','./mediabunny.min.mjs','./geist.woff2','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const V='clip-desk-08fba2ce22',FILES=['./','./mediabunny.min.mjs','./geist.woff2','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('clip-desk-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin||q.url.includes('?fresh='))return;
