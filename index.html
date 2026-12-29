@@ -234,7 +234,7 @@ nav [data-p=Mix]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   <details class="fold" data-f="help"><summary><h3>Help</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
   <div class="card"><div class="bar"><button id="tutGo" class="main" style="width:100%">Tutorial</button></div><label class="check" style="margin-top:12px"><input id="newC" type="checkbox"><span>Show the tutorial link on the Videos page</span></label></div></div></details>
   <details class="fold" data-f="about"><summary><h3>About</h3><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="fIn">
-  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">99</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy problem report</button></div></div></div></details>
+  <div class="card" id="about"><div class="field"><span>Version</span><b id="ver">100</b></div><div class="bar" style="display:grid;gap:8px"><button id="verGo">Check for updates</button><button id="rep2" style="width:100%">Copy problem report</button></div></div></div></details>
 </main>
 </div>
 
@@ -339,7 +339,7 @@ if(lang==='es'){
 }
 }
 </script>
-<script>window.VER="99"</script>
+<script>window.VER="100"</script>
 <script type="module">
 const LIB='./mediabunny.min.mjs';
 const $=i=>document.getElementById(i), HOP=.01, EPS=.02;
@@ -367,16 +367,18 @@ const safari=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Android/.test(nav
 const sizes=L=>{let d=0,f=0;for(const v of L){d+=(v.stored?.size||0)+[v.takes||[],Object.values(v.pics||{}),Object.values(v.voices||{})].flat().reduce((n,m)=>n+(m?.size||0),0);f+=v.outStored?.size||0}return[d,f]};
 /* Which container is in use: key 0 holds a number, written last, once every piece has been copied and checked. The first one has no number and counts as 0.
    One without it is an unfinished copy. The number is higher in the newer one, so a stop at any moment leaves one complete container to open. */
+let peak=0;const setPeak=z=>{peak=z;try{localStorage.setItem('cd-peak',Math.round(z))}catch{}},track=()=>{if(!safari||!loaded)return;const[d,f]=sizes(vids);if(d+f>peak)setPeak(d+f)};
 async function openFiles(){
+  try{peak=+localStorage.getItem('cd-peak')||0}catch{}
   const pick=async()=>{const A=await openBox(BOXES[0]),B=await openBox(BOXES[1]);if(!A||!B){B?.close();return[A,0]}
     const n=d=>btx(d,'readonly',s=>s.get(0)).catch(()=>undefined),x=await n(A)??0,y=await n(B)??-1,i=y>x?1:0;(i?A:B).close();return[i?B:A,i,Math.max(x,y)]};
   if(!navigator.locks)return(await pick())[0];
   return navigator.locks.request('cd-open',async()=>{
     let[d,i,n]=await pick();
     if(d)await navigator.locks.request('clip-desk',{ifAvailable:true},async l=>{if(l)await navigator.locks.request('cd-live',{ifAvailable:true},async l=>{if(!l)return;
-      await dropBox(BOXES[1-i]);let want=false,extra=0,m=[];try{want=sessionStorage.getItem('cd-free');sessionStorage.removeItem('cd-free')}catch{}
+      {const ok=await dropBox(BOXES[1-i]);if(!ok)note('old container still there')}let want=false,extra=0,m=[];try{want=sessionStorage.getItem('cd-free');sessionStorage.removeItem('cd-free')}catch{}
       if(!safari||!db)return;
-      try{m=await tx('meta','readonly',s=>s.getAll())||[];const[x,y]=sizes(m),e=await Promise.race([navigator.storage.estimate(),wait(2000)]);extra=(e?.usage||0)-x-y;
+      try{m=await tx('meta','readonly',s=>s.getAll())||[];const[x,y]=sizes(m),e=await Promise.race([navigator.storage.estimate(),wait(2000)]);setPeak(Math.max(x+y,peak||(n?0:e?.usage||0)));extra=peak-x-y;
         const last=+localStorage.getItem('cd-freed')||0;if(!want&&(extra<4e8||extra<(x+y)/2||Date.now()-last<216e5))return;if(e?.quota&&e.quota-e.usage<(x+y)*1.1)throw new Error('no room to copy')}
       catch(e){note('free up',e.name,e.message);if(want)toast('Could not free up space right now. Your videos are safe.');return}
       const D=$('cz');D.oncancel=e=>e.preventDefault();D.showModal();let N=null;const to=BOXES[1-i];
@@ -384,7 +386,7 @@ async function openFiles(){
         const K=(await btx(d,'readonly',s=>s.getAllKeys())).filter(k=>k!==0);let j=0;
         for(const k of K){const b=await btx(d,'readonly',s=>s.get(k));await btx(N,'readwrite',s=>s.put(b,k));const c=await btx(N,'readonly',s=>s.get(k));if(!c||c.byteLength!==b.byteLength)throw new Error('a piece did not copy');$('czP').textContent=Math.round(++j/K.length*100)+'%'}
         if((await btx(N,'readonly',s=>s.count()))!==K.length)throw new Error('pieces do not add up');
-        await btx(N,'readwrite',s=>s.put(n+1,0));const old=d;d=N;N=null;old.close();await dropBox(BOXES[i]);note('freed',big(extra),K.length);toast(extra>1e6?`Freed up about ${big(extra)}.`:'All tidy.')}
+        await btx(N,'readwrite',s=>s.put(n+1,0));const old=d;d=N;N=null;old.close();await dropBox(BOXES[i]);setPeak(peak-extra);note('freed',big(extra),K.length);toast(extra>1e6?`Freed up about ${big(extra)}.`:'All tidy.')}
       catch(e){note('free up failed',e.name,e.message);if(N){N.close();await dropBox(to)}if(want)toast('Could not free up space right now. Your videos are safe.')}
       finally{D.close()}})});
     await new Promise(r=>navigator.locks.request('cd-live',{mode:'shared'},()=>{r();return new Promise(()=>{})}).catch(r));return d})}
@@ -899,6 +901,7 @@ function doneRow(v){
   if(v.status==='exported')li.querySelector('.st').textContent=`${v.saved?'Exported':'Not exported yet'}, ${fmt(lenOf(v))}, ${(v.outSize/1e6).toFixed(0)}\u00a0MB`;
   if(v.status==='exported'&&!picks){const k=kitOf(v),b=btn(filled(k)?'Post kit ✓':'Post kit','kt'+(filled(k)?' on':''),()=>kitOpen(v),'Post kit for '+v.name);li.children[1].append(b)}return pickRow(li,v)}
 function draw(){
+  track();
   const n=s=>vids.filter(v=>v.status===s).length;
   const M=vids.filter(mine),box=boxNow(),fin=box==='done',L=inBox(box);
   for(const[k,b,t]of[['draft','boxD','Drafts'],['done','boxF','Finished']]){$(b).textContent=`${t} ${vids.filter(v=>folderOf(v)===k).length}`;$(b).setAttribute('aria-selected',k===box)}
@@ -930,7 +933,7 @@ const big=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>0&&n<1e6?'Under 1 MB':Math.round(
 async function usage(){
   const[d,f]=sizes(vids);
   $('useD').textContent=big(d);$('useF').textContent=big(f);
-  try{const e=await navigator.storage.estimate();$('used').textContent=big(e.usage);const x=e.usage-d-f;$('useW').hidden=x<1e8;$('useG').hidden=!safari||x<1e8;$('useG').textContent=`Free up ${big(x)}`}catch{}}
+  try{const e=await navigator.storage.estimate();const all=safari?Math.max(peak,d+f):e.usage,x=all-d-f;$('used').textContent=big(all);$('useW').hidden=x<1e8;$('useG').hidden=!safari||x<1e8;$('useG').textContent=`Free up ${big(x)}`}catch{}}
 /* Pieces of video that belong to nothing, left when the app was closed at the wrong moment. Only pieces that were there before this start are looked at,
    only when every video on record was read, and never while a second window is open. */
 async function sweep(keys,blobs){
