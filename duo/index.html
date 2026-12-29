@@ -24,12 +24,12 @@ button{font:inherit;font-weight:600;color:#fff;background:#45474b;border:0;borde
 <h1>Duo</h1><p id="say" role="status">Play both people in one scene. Prop your phone up so it cannot move.</p>
 <div id="box"><div id="fr"><video id="cv" autoplay muted playsinline></video><video id="ov" playsinline hidden></video><div id="dim" hidden></div><div id="mid" hidden></div><div id="num" hidden></div><div id="cue" hidden role="status"></div><div id="dot" hidden></div><video id="end" playsinline controls loop hidden></video></div></div>
 <label id="earL" hidden><span>I have earbuds in</span><input type="checkbox" id="ear"></label>
-<div id="nud" hidden><span>Person 2 earlier</span><input id="nu" type="range" min="-0.5" max="0.5" step="0.02" value="0" aria-label="Move person 2 earlier or later"><span>later</span></div>
+<div id="nud" hidden><span>Person 2 earlier</span><input id="nu" type="range" min="-1" max="1" step="0.02" value="0" aria-label="Move person 2 earlier or later"><span>later</span></div>
 <div class="r" id="r1"><button id="flip" hidden>Back camera</button><button id="main" class="go">Turn on camera</button></div>
 <div class="r" id="r2" hidden><button id="again">Start over</button><button id="save" class="go">Save</button></div>
 <button id="rep" style="flex:none;min-height:42px;background:none;color:#adb0b5;font-weight:500">Copy test report</button>
 <script type="module">
-const $=i=>document.getElementById(i),cv=$('cv'),ov=$('ov'),wait=n=>new Promise(r=>setTimeout(r,n)),log=['Duo test 3',navigator.userAgent],note=(...a)=>log.push(a.join(' '));
+const $=i=>document.getElementById(i),cv=$('cv'),ov=$('ov'),wait=n=>new Promise(r=>setTimeout(r,n)),log=['Duo test 4',navigator.userAgent],note=(...a)=>log.push(a.join(' '));
 const say=t=>$('say').textContent=t,show=(L,on)=>{for(const i of L.split(' '))$(i).hidden=!on};
 addEventListener('error',e=>note('error',e.message));addEventListener('unhandledrejection',e=>note('error',e.reason?.message||e.reason));
 let face='user',stream=null,A=null,B=null,off=0,rec=null,step='start',plain=false,made=null,urlA='',urlE='',lock=null;
@@ -50,15 +50,22 @@ const aRight=()=>face==='user';
 function side(n){const d=$('dim');d.style.left=n===1?'50%':'0';d.textContent=n===1?'Person 2 goes here':'';d.hidden=n!==1;$('mid').hidden=false;
   const m=`linear-gradient(to ${aRight()?'left':'right'},#000 48%,transparent 52%)`;ov.style.maskImage=ov.style.webkitMaskImage=m;ov.hidden=n!==2}
 const cue=(x,you)=>{const c=$('cue');c.hidden=!x;if(x){if(c.textContent!==x)c.textContent=x;c.classList.toggle('you',!!you)}};
-/* who is talking when in take 1. A second or more of quiet is person 2's turn */
-let plan=[];const HOP=.02;
-async function turns(blob){const M=await lib(),i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(blob)}),R=[];
+/* when somebody is talking in a take, as a list of from and to */
+let plan=[],talk1=[];const HOP=.02;
+async function talking(blob,who){const M=await lib(),i=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(blob)}),R=[];
   try{const t=await i.getPrimaryAudioTrack();if(!t)return[];for await(const{buffer,timestamp}of new M.AudioBufferSink(t).buffers()){const d=buffer.getChannelData(0),n=Math.round(buffer.sampleRate*HOP);for(let p=0;p<d.length;p+=n){let e=0,k=0;for(let j=p;j<Math.min(d.length,p+n);j++){e+=d[j]*d[j];k++}R[Math.max(0,Math.round((timestamp+p/buffer.sampleRate)/HOP))]=Math.sqrt(e/k)}}}finally{i.dispose()}
   const L=Array.from(R,x=>x||0),s=[...L].sort((a,b)=>a-b),lo=s[Math.floor(s.length*.1)]||0,hi=s[Math.floor(s.length*.95)]||0,th=Math.max(.0004,Math.min(hi*.6,Math.max(lo*2.2,Math.sqrt(lo*hi),hi*.12)));let T=[],on=null;
   L.forEach((x,k)=>{if(x>th)on??=k;else if(on!=null){T.push([on*HOP,k*HOP]);on=null}});if(on!=null)T.push([on*HOP,L.length*HOP]);
   const J=[];for(const q of T){const p=J.at(-1);if(p&&q[0]-p[1]<.35)p[1]=q[1];else J.push([...q])}T=J.filter(q=>q[1]-q[0]>.12);
-  const G=[],end=L.length*HOP;let at=0;for(const q of[...T,[end,end]]){if(q[0]-at>=1)G.push([at?at+.1:0,q[0]]);at=q[1]}
-  note('quiet',lo.toFixed(4),'talking',hi.toFixed(4),'person 2 turns',G.map(g=>g.map(x=>x.toFixed(1)).join('-')).join(' ')||'none');return G}
+  note('person',who,'quiet',lo.toFixed(4),'talking',hi.toFixed(4),'from',T.map(g=>g.map(x=>x.toFixed(1)).join('-')).join(' ')||'none');T.end=L.length*HOP;return T}
+/* person 1 always goes first, so quiet before the first word is not a turn. After each line there is a natural beat, and the light goes out a little before person 1 speaks again */
+const BEAT=.45;
+async function turns(blob){const T=talk1=await talking(blob,1),G=[];T.forEach((q,i)=>{const next=T[i+1]?.[0],to=next==null?T.end:next-.2;if((next??T.end)-q[1]>=1.2)G.push([q[1]+BEAT,to])});
+  note('person 2 turns',G.map(g=>g.map(x=>x.toFixed(1)).join('-')).join(' ')||'none');return G}
+/* how much later or earlier person 2 should go so the two are never talking at once. 0 stays 0 when nothing overlaps */
+async function settle(blob,off){const Q=(await talking(blob,2)).map(q=>q.map(x=>x-off));if(!Q.length||!talk1.length)return 0;
+  const cost=d=>{let c=0;for(const[a,b]of Q){for(const[x,y]of talk1)c+=Math.max(0,Math.min(b+d,y+.15)-Math.max(a+d,x-.1));c+=Math.max(0,b+d-talk1.end)+Math.max(0,-a-d)*.5}return c+Math.abs(d)*.04},all=[];for(let d=-1;d<=1.001;d+=.02)all.push([cost(d),+d.toFixed(2)]);
+  all.sort((p,q)=>p[0]-q[0]||Math.abs(p[1])-Math.abs(q[1]));const best=all[0][1];note('overlap before',cost(0).toFixed(2),'after',cost(best).toFixed(2),'moved by itself',best);return best}
 /* while person 1 films: count how long the pause has been, so person 2 gets enough time */
 let ears=null,earT=0;
 function listen(){try{ears??=new AudioContext();ears.resume();const n=ears.createAnalyser(),src=ears.createMediaStreamSource(stream),d=new Float32Array(n.fftSize=2048);src.connect(n);let lo=1,hi=0,last=0,go=false,heardAny=false;clearInterval(earT);
@@ -74,7 +81,7 @@ function start(){const c=[],t=type(),r=new MediaRecorder(stream,{...(t&&{mimeTyp
 async function stop(o){clearInterval(o.tick);$('dot').hidden=true;if(o.r.state!=='inactive')o.r.stop();return o.done}
 function ui(s){step=s;const m=$('main');m.disabled=/count|busy/.test(s);m.className=/^(one?\d?|two|on2)$/.test(s)?'rec':'go';m.textContent={start:'Turn on camera',one:'Film person 1',on1:'Stop',two:'Film person 2',on2:'Stop early',busy:'Working',count:'Get ready'}[s]||m.textContent;
   $('flip').hidden=!/^(one|two)$/.test(s);$('flip').textContent=s==='two'?'Redo person 1':face==='user'?'Back camera':'Front camera';show('earL',s==='two');show('r1',s!=='end');show('r2 nud',s==='end'||s==='end2');
-  if(s==='one'){side(1);say('Stay on the left. After each line, stay quiet while person 2 would answer.')}
+  if(s==='one'){side(1);say('Stay on the left. You talk first. After each line, stay quiet while person 2 would answer.')}
   if(s==='two'){side(2);say($('ear').checked?'Now stay on the right. You will hear person 1. Answer when it turns green.':'Now stay on the right. Talk only when it turns green and says Your turn.')}
   if(s==='on1')say('Tap Stop when person 1 is done.');if(s==='on2')say('This stops by itself when person 1 ends.')}
 $('ear').onchange=()=>{if(step==='two')ui('two')};
@@ -96,11 +103,11 @@ async function two(){
   note('person 1 sound',!ov.muted,'mic',stream.getAudioTracks()[0]?.label);ui('on2');cues();ov.onended=()=>finish2();
   me.sync=()=>{live=false;const L=S.slice(3).sort((a,b)=>a-b);note('sync samples',L.length,'from',L[0]?.toFixed(3),'to',L.at(-1)?.toFixed(3));return L.length?L[L.length>>1]:S[0]||0}}
 async function finish2(){
-  if(step!=='on2')return;const me=rec;ui('busy');ov.onended=null;await wait(ov.ended?250:0);B=await stop(me);ov.pause();off=me.sync();note('take 2',B.type,B.size,'offset',off.toFixed(3),'loudest',(await heard(B).catch(()=>-1)).toFixed(4));await camOff();$('nu').value=0;await make()}
+  if(step!=='on2')return;const me=rec;ui('busy');ov.onended=null;await wait(ov.ended?250:0);B=await stop(me);ov.pause();off=me.sync();note('take 2',B.type,B.size,'offset',off.toFixed(3),'loudest',(await heard(B).catch(()=>-1)).toFixed(4));await camOff();$('nu').value=await settle(B,off).catch(e=>(note('settle',e.message),0));await make()}
 async function make(){
   $('end').pause();ui('busy');show('r1',true);show('r2 nud',false);
   try{const t=performance.now();made=await render(A,B,off-(+$('nu').value),p=>say(`Putting you both in one scene: ${Math.round(p*100)}%`));note('made',made.size,'in',((performance.now()-t)/1000).toFixed(1)+' s','moved',$('nu').value);
-    URL.revokeObjectURL(urlE);urlE=$('end').src=URL.createObjectURL(made);show('end',true);show('mid dim ov',false);ui('end');say('Here you both are! Tap play to hear it. Timing off? Move the slider.')}
+    URL.revokeObjectURL(urlE);urlE=$('end').src=URL.createObjectURL(made);show('end',true);show('mid dim ov',false);ui('end');say('Here you both are! Tap play to hear it. Still a little off? Move the slider.')}
   catch(e){note('making failed',e.name,e.message);if(!stream)await cam().catch(()=>{});ui('two');say('Putting it together failed: '+e.message+'. Tap Copy test report and send it to me.')}}
 $('nu').onchange=make;
 $('again').onclick=async()=>{$('end').pause();$('end').removeAttribute('src');show('end',false);A=B=made=null;ui('busy');try{await cam();ui('one')}catch(e){note('camera again',e.name);ui('start')}};
